@@ -1,6 +1,6 @@
-// POST /api/otp/request  { "phone": "08123..." }
+// POST /api/otp/request  { "phone": "08123...", "purpose": "register" | "reset" }
 const crypto = require('crypto');
-const { cors, body, normPhone, hashOtp, sendWa, getOtp, saveOtp } = require('../../lib/shared');
+const { cors, body, normPhone, hashOtp, sendWa, getOtp, saveOtp, getUser } = require('../../lib/shared');
 
 const RESEND_MS = 60 * 1000;
 const OTP_TTL_MS = 5 * 60 * 1000;
@@ -11,8 +11,18 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });
 
   try {
-    const phone = normPhone(body(req).phone);
+    const b = body(req);
+    const phone = normPhone(b.phone);
     if (!phone) return res.status(400).json({ ok: false, error: 'Nomor ponsel tidak valid' });
+
+    const purpose = b.purpose === 'reset' ? 'reset' : 'register';
+    const user = await getUser(phone);
+    if (purpose === 'register' && user) {
+      return res.status(409).json({ ok: false, error: 'Nomor ini sudah terdaftar, silakan masuk' });
+    }
+    if (purpose === 'reset' && !user) {
+      return res.status(404).json({ ok: false, error: 'Nomor ini belum terdaftar' });
+    }
 
     const now = Date.now();
     const prev = await getOtp(phone);
