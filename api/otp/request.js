@@ -1,6 +1,6 @@
 // POST /api/otp/request  { "phone": "08123...", "purpose": "register" | "reset" }
 const crypto = require('crypto');
-const { cors, body, normPhone, hashOtp, sendWa, getOtp, saveOtp, getUser } = require('../../lib/shared');
+const { cors, body, normPhone, hashOtp, sendWa, getOtp, saveOtp, getUser, isGmail, getUserByEmail } = require('../../lib/shared');
 
 const RESEND_MS = 60 * 1000;
 const OTP_TTL_MS = 5 * 60 * 1000;
@@ -17,8 +17,10 @@ module.exports = async (req, res) => {
 
     const purpose = b.purpose === 'reset' ? 'reset' : 'register';
     const user = await getUser(phone);
-    if (purpose === 'register' && user) {
-      return res.status(409).json({ ok: false, error: 'Nomor ini sudah terdaftar, silakan masuk' });
+    if (purpose === 'register') {
+      if (!isGmail(b.email)) return res.status(400).json({ ok: false, error: 'Gunakan alamat Gmail (contoh: nama@gmail.com)' });
+      if (user) return res.status(409).json({ ok: false, error: 'Nomor ini sudah terdaftar, silakan masuk' });
+      if (await getUserByEmail(b.email)) return res.status(409).json({ ok: false, error: 'Gmail ini sudah terdaftar, silakan masuk' });
     }
     if (purpose === 'reset' && !user) {
       return res.status(404).json({ ok: false, error: 'Nomor ini belum terdaftar' });

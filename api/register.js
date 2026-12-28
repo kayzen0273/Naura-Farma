@@ -1,5 +1,5 @@
-// POST /api/register  { "phone", "code", "password" }  -> daftar sekali dengan OTP
-const { cors, body, normPhone, getUser, createUser, checkOtp, hashPassword, newSession } = require('../lib/shared');
+// POST /api/register  { "ticket", "password" }  -> buat akun setelah OTP WhatsApp terverifikasi
+const { cors, body, getUser, getUserByEmail, createUser, hashPassword, newSession, readTicket } = require('../lib/shared');
 
 module.exports = async (req, res) => {
   cors(res);
@@ -8,17 +8,15 @@ module.exports = async (req, res) => {
 
   try {
     const b = body(req);
-    const phone = normPhone(b.phone);
+    const t = readTicket(b.ticket);
+    if (!t) return res.status(400).json({ ok: false, error: 'Sesi pendaftaran sudah habis, ulangi dari awal' });
     const password = String(b.password || '');
-    if (!phone) return res.status(400).json({ ok: false, error: 'Nomor ponsel tidak valid' });
     if (password.length < 8) return res.status(400).json({ ok: false, error: 'Kata sandi minimal 8 karakter' });
-    if (await getUser(phone)) return res.status(409).json({ ok: false, error: 'Nomor ini sudah terdaftar, silakan masuk' });
+    if (await getUser(t.phone)) return res.status(409).json({ ok: false, error: 'Nomor ini sudah terdaftar, silakan masuk' });
+    if (await getUserByEmail(t.email)) return res.status(409).json({ ok: false, error: 'Gmail ini sudah terdaftar, silakan masuk' });
 
-    const c = await checkOtp(phone, String(b.code || '').trim());
-    if (!c.ok) return res.status(c.status).json({ ok: false, error: c.error });
-
-    await createUser({ phone, password_hash: hashPassword(password) });
-    const token = await newSession(phone);
+    await createUser({ phone: t.phone, email: t.email, password_hash: hashPassword(password) });
+    const token = await newSession(t.phone);
     return res.status(200).json({ ok: true, token });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });

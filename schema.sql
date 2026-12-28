@@ -27,3 +27,6 @@ create table if not exists users (
   created_at       timestamptz not null default now()
 );
 alter table users enable row level security;
+
+-- Gmail untuk pendaftaran (diisi sebelum verifikasi WhatsApp)
+alter table users add column if not exists email text unique;
