@@ -928,14 +928,17 @@ else if(x.beli){cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('ker
  else if(x.info)dialog(`<h3>${x.info}</h3><p style="margin-top:8px">${x.info==='Notifikasi'?'Belum ada notifikasi.':'Bagian ini belum diisi di contoh ini.'}</p>`);
 });
 const sah=v=>/^(08\d{8,11}|[^\s@]+@[^\s@]+\.[^\s@]+)$/.test(v.trim());
-let authPhone='';
+let authPhone='', regEmail='', regTicket='';
 const FIELD='width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin-top:8px';
 const BTN='width:100%;height:46px;border-radius:8px;background:var(--o);color:#fff;font-weight:800;margin-top:12px';
 const apiPost=async(path,body)=>{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));return {ok:r.ok,d}};
 const telValid=v=>/^08\d{8,11}$/.test(v.trim());
+const gmailValid=v=>/^[a-z0-9._%+-]+@gmail\.com$/.test(v.trim().toLowerCase());
 const sesiBaru=async(token,phone)=>{try{localStorage.setItem('naura_token',token)}catch{};await masukAkun(phone);save();stack.length=0;$('dlg').close();go('akun')};
-const formNomor=purpose=>dialog(`<h3 class="hf">${purpose==='reset'?'Lupa Kata Sandi':'Daftar Akun Baru'}</h3><p style="margin-top:8px">Masukkan nomor ponsel. Kode verifikasi akan dikirim lewat WhatsApp.</p><form id="fdaf" data-purpose="${purpose}"><input id="dafPhone" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" aria-label="Nomor ponsel" style="${FIELD}"><p id="dafErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="${BTN}">Kirim Kode</button></form>`);
-const formKode=(phone,purpose)=>dialog(`<h3 class="hf">${purpose==='reset'?'Atur Kata Sandi Baru':'Buat Kata Sandi'}</h3><p style="margin-top:8px">Kode 6 digit sudah dikirim ke ${phone}.</p><form id="fkode" data-purpose="${purpose}"><input id="kode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Kode 6 digit" aria-label="Kode verifikasi" style="${FIELD};letter-spacing:6px;text-align:center;font-size:20px"><input id="kataBaru" type="password" autocomplete="new-password" placeholder="Kata sandi baru (min. 8 karakter)" aria-label="Kata sandi baru" style="${FIELD}"><p id="kodeErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="${BTN}">${purpose==='reset'?'Simpan':'Daftar'}</button></form>`);
+const formNomor=purpose=>{const reg=purpose==='register';dialog(`<h3 class="hf">${reg?'Daftar Akun Baru':'Lupa Kata Sandi'}</h3><form id="fdaf" data-purpose="${purpose}">${reg?`<p style="margin-top:8px">Isi Gmail dulu, lalu nomor WhatsApp untuk verifikasi.</p><input id="dafEmail" type="email" autocomplete="email" placeholder="Alamat Gmail (nama@gmail.com)" aria-label="Gmail" style="${FIELD}">`:'<p style="margin-top:8px">Masukkan nomor WhatsApp. Kode verifikasi akan dikirim ke sana.</p>'}<input id="dafPhone" type="tel" inputmode="tel" placeholder="Nomor WhatsApp 08xxxxxxxxxx" aria-label="Nomor WhatsApp" style="${FIELD}"><p id="dafErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="${BTN}">${reg?'Kirim Kode WhatsApp':'Kirim Kode'}</button></form>`)};
+const formVerif=phone=>dialog(`<h3 class="hf">Verifikasi WhatsApp</h3><p style="margin-top:8px">Masukkan kode 6 digit yang dikirim ke ${phone}.</p><form id="fverif"><input id="kode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Kode 6 digit" aria-label="Kode verifikasi" style="${FIELD};letter-spacing:6px;text-align:center;font-size:20px"><p id="verErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="${BTN}">Verifikasi</button></form>`);
+const formPassword=()=>dialog(`<h3 class="hf">Buat Kata Sandi</h3><p style="margin-top:8px">WhatsApp sudah terverifikasi. Buat kata sandi untuk masuk.</p><form id="fpass"><input id="pass1" type="password" autocomplete="new-password" placeholder="Kata sandi (min. 8 karakter)" aria-label="Kata sandi" style="${FIELD}"><input id="pass2" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi" aria-label="Ulangi kata sandi" style="${FIELD}"><p id="passErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="${BTN}">Daftar</button></form>`);
+const formKodeReset=phone=>dialog(`<h3 class="hf">Atur Kata Sandi Baru</h3><p style="margin-top:8px">Kode 6 digit sudah dikirim ke ${phone}.</p><form id="fkode"><input id="kode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Kode 6 digit" aria-label="Kode verifikasi" style="${FIELD};letter-spacing:6px;text-align:center;font-size:20px"><input id="kataBaru" type="password" autocomplete="new-password" placeholder="Kata sandi baru (min. 8 karakter)" aria-label="Kata sandi baru" style="${FIELD}"><p id="kodeErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="${BTN}">Simpan</button></form>`);
 
 document.addEventListener('submit',async e=>{e.preventDefault();const t=e.target.id;
  if(t==='fm'){
@@ -950,19 +953,33 @@ document.addEventListener('submit',async e=>{e.preventDefault();const t=e.target
   return;
  }
  if(t==='fdaf'){
-  const v=$('dafPhone').value.trim(), purpose=e.target.dataset.purpose;
-  if(!telValid(v)){$('dafErr').textContent='Nomor ponsel tidak valid';return}
-  const {ok,d}=await apiPost('/api/otp/request',{phone:v,purpose});
+  const purpose=e.target.dataset.purpose, v=$('dafPhone').value.trim();
+  const email=purpose==='register'?$('dafEmail').value.trim().toLowerCase():'';
+  if(purpose==='register'&&!gmailValid(email)){$('dafErr').textContent='Gunakan alamat Gmail (contoh: nama@gmail.com)';return}
+  if(!telValid(v)){$('dafErr').textContent='Nomor WhatsApp tidak valid';return}
+  const {ok,d}=await apiPost('/api/otp/request',{phone:v,purpose,email});
   if(!ok){$('dafErr').textContent=d.error||'Kode belum bisa dikirim';return}
-  authPhone=v;formKode(v,purpose);return;
+  authPhone=v;regEmail=email;
+  if(purpose==='register')formVerif(v);else formKodeReset(v);
+  return;
+ }
+ if(t==='fverif'){
+  const {ok,d}=await apiPost('/api/register/verify',{phone:authPhone,email:regEmail,code:$('kode').value.trim()});
+  if(!ok){$('verErr').textContent=d.error||'Kode salah';return}
+  regTicket=d.ticket;formPassword();return;
+ }
+ if(t==='fpass'){
+  const p1=$('pass1').value, p2=$('pass2').value;
+  if(p1.length<8){$('passErr').textContent='Kata sandi minimal 8 karakter';return}
+  if(p1!==p2){$('passErr').textContent='Kata sandi tidak sama';return}
+  const {ok,d}=await apiPost('/api/register',{ticket:regTicket,password:p1});
+  if(!ok){$('passErr').textContent=d.error||'Gagal mendaftar, coba lagi';return}
+  await sesiBaru(d.token,authPhone);return;
  }
  if(t==='fkode'){
-  const purpose=e.target.dataset.purpose, code=$('kode').value.trim(), password=$('kataBaru').value;
-  if(password.length<8){$('kodeErr').textContent='Kata sandi minimal 8 karakter';return}
-  const {ok,d}=await apiPost(purpose==='reset'?'/api/password/reset':'/api/register',{phone:authPhone,code,password});
+  const {ok,d}=await apiPost('/api/password/reset',{phone:authPhone,code:$('kode').value.trim(),password:$('kataBaru').value});
   if(!ok){$('kodeErr').textContent=d.error||'Gagal, coba lagi';return}
-  if(purpose==='reset'){dialog('<h3>Berhasil</h3><p style="margin-top:8px">Kata sandi sudah diubah. Silakan masuk.</p>');return}
-  await sesiBaru(d.token,authPhone);return;
+  dialog('<h3>Berhasil</h3><p style="margin-top:8px">Kata sandi sudah diubah. Silakan masuk.</p>');return;
  }
 });
 document.addEventListener('input',e=>{
