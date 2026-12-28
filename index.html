@@ -586,7 +586,7 @@ function keranjang(){
  <div class="kbar"><div><div style="color:#777;font-size:12.5px">Total Pembelian</div><b class="kt">${rp(sum)}</b></div><button class="kbeli" ${alamat||metode==='ambil'?'':'disabled'} data-go="checkout">Beli</button></div>`;
 }
 
-// Halaman masuk (contoh): isian tidak dikirim atau disimpan ke mana pun
+// Halaman masuk: nomor ponsel dikirim ke /api/otp/request, lalu kode diverifikasi di /api/otp/verify
 const masuk=()=>`<div class="lg">
 <div class="logo"><img src="${LOGO}" alt="" height="48"><h1>Naura <span>Farma</span></h1></div>
 <form id="fm" novalidate><input id="idm" placeholder="Nomor Ponsel atau Email" aria-label="Nomor Ponsel atau Email" autocomplete="off"><p class="hint">Contoh: 08128128128</p><button id="next" class="hf" disabled>Selanjutnya</button></form>
@@ -922,11 +922,32 @@ else if(x.beli){cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('ker
  else if(x.go){if(x.go!==page){stack.push(page);go(x.go)}else go(page)}
  else if(x.scroll)$(x.scroll).scrollIntoView({behavior:'smooth'});
  else if(x.search){query=x.search.toLowerCase();qraw=x.search;render();scrollTo(0,0)}
- else if(x.info==='Logout'){akunKey=null;try{localStorage.removeItem('naura_akun')}catch{};masukSudah=false;cart={};wish=[];daftarAlamat=[];alamatIdx=-1;alamat=null;profil=null;save();stack.length=0;go('masuk')}
+ else if(x.info==='Logout'){try{localStorage.removeItem('naura_token')}catch{};akunKey=null;try{localStorage.removeItem('naura_akun')}catch{};masukSudah=false;cart={};wish=[];daftarAlamat=[];alamatIdx=-1;alamat=null;profil=null;save();stack.length=0;go('masuk')}
  else if(x.info)dialog(`<h3>${x.info}</h3><p style="margin-top:8px">${x.info==='Notifikasi'?'Belum ada notifikasi.':'Bagian ini belum diisi di contoh ini.'}</p>`);
 });
 const sah=v=>/^(08\d{8,11}|[^\s@]+@[^\s@]+\.[^\s@]+)$/.test(v.trim());
-document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==='fm'&&sah($('idm').value)){await masukAkun($('idm').value);save();stack.length=0;go('akun')}});
+let otpPhone='';
+const kirimOtp=async v=>{const r=await fetch('/api/otp/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:v})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Kode belum bisa dikirim, coba lagi');};
+document.addEventListener('submit',async e=>{e.preventDefault();
+ if(e.target.id==='fm'&&sah($('idm').value)){
+  const v=$('idm').value.trim();
+  if(!/^08\d{8,11}$/.test(v)){dialog('<h3>Belum tersedia</h3><p style="margin-top:8px">Masuk dengan email belum tersedia. Gunakan nomor ponsel 08xxxxxxxxxx.</p>');return}
+  const btn=$('next');btn.disabled=true;
+  try{
+   await kirimOtp(v);otpPhone=v;
+   dialog(`<h3 class="hf">Masukkan Kode</h3><p style="margin:8px 0 12px">Kode 6 digit sudah dikirim lewat WhatsApp ke ${v}.</p><form id="fotp"><input id="kode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" aria-label="Kode verifikasi" style="width:100%;font-size:20px;letter-spacing:6px;text-align:center;padding:10px;border:1px solid #ccc;border-radius:8px"><p id="kodeErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="width:100%;height:46px;border-radius:8px;background:var(--o);color:#fff;font-weight:800">Masuk</button></form>`);
+  }catch(err){dialog(`<h3>Gagal</h3><p style="margin-top:8px">${err.message}</p>`)}
+  finally{btn.disabled=false}
+  return;
+ }
+ if(e.target.id==='fotp'){
+  const r=await fetch('/api/otp/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:otpPhone,code:$('kode').value.trim()})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){$('kodeErr').textContent=d.error||'Kode salah';return}
+  try{localStorage.setItem('naura_token',d.token)}catch{}
+  await masukAkun(otpPhone);save();stack.length=0;$('dlg').close();go('akun');
+ }
+});
 document.addEventListener('input',e=>{
  if(e.target.id==='idm')$('next').disabled=!sah(e.target.value);
  const v=e.target.value.toLowerCase();
