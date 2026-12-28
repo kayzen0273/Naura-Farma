@@ -17,3 +17,13 @@ create table if not exists sessions (
 -- Tabel tidak boleh diakses publik. API memakai service key yang melewati RLS.
 alter table otp_codes enable row level security;
 alter table sessions enable row level security;
+
+-- Akun dengan kata sandi (dibuat saat daftar dengan OTP)
+create table if not exists users (
+  phone            text primary key,
+  password_hash    text not null,
+  failed_attempts  int not null default 0,
+  locked_until     timestamptz,
+  created_at       timestamptz not null default now()
+);
+alter table users enable row level security;

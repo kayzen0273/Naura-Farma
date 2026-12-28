@@ -589,7 +589,7 @@ function keranjang(){
 // Halaman masuk: nomor ponsel dikirim ke /api/otp/request, lalu kode diverifikasi di /api/otp/verify
 const masuk=()=>`<div class="lg">
 <div class="logo"><img src="${LOGO}" alt="" height="48"><h1>Naura <span>Farma</span></h1></div>
-<form id="fm" novalidate><input id="idm" placeholder="Nomor Ponsel atau Email" aria-label="Nomor Ponsel atau Email" autocomplete="off"><p class="hint">Contoh: 08128128128</p><button id="next" class="hf" disabled>Selanjutnya</button></form>
+<form id="fm" novalidate><input id="idm" type="tel" inputmode="tel" placeholder="Nomor Ponsel" aria-label="Nomor Ponsel" autocomplete="username"><p class="hint">Contoh: 08128128128</p><input id="pw" type="password" placeholder="Kata Sandi" aria-label="Kata Sandi" autocomplete="current-password" style="margin-top:10px"><button id="next" class="hf" disabled>Masuk</button></form><p class="help" style="margin-top:14px"><button data-daftar>Daftar akun baru</button> · <button data-lupa>Lupa kata sandi?</button></p>
 <div class="or">Atau Dengan</div>
 <button class="gpill" data-info="Masuk dengan Google"><i>n</i><span><b>Login sebagai Nama</b><small>nama@contoh.com ⌄</small></span><em>G</em></button>
 <p class="help">Butuh bantuan? Hubungi <button data-go="bantuan">Customer Service ${TOKO}</button></p></div>`;
@@ -883,6 +883,8 @@ document.addEventListener('click',e=>{
  if('clearq' in x){qraw='';query='';render();$('q')?.focus()}
  else if('close' in x)$('dlg').close();
  else if('salin' in x){copyText(x.salin,b)}
+ else if('daftar' in x){formNomor('register')}
+ else if('lupa' in x){formNomor('reset')}
  else if('member' in x){dialog(`<div class="mh hf">Membership</div><div class="mband"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2384c6"/><path d="M12 10.5v6.5M12 6.5v.1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span>Dapat digunakan untuk berbelanja di ${TOKO}.</span></div><div class="mqr"><svg viewBox="0 0 21 21" width="230" height="230" shape-rendering="crispEdges">${QRP}</svg></div><p class="mno hf">1220 2625 0013 9915</p><button class="mtut hf" data-close>Tutup</button>`);$('dlg').classList.add('mem')}
  else if(x.p){stack.push(page);go('produk/'+x.p)}
  else if('lebih' in x){semuaObat=true;render()}
@@ -926,30 +928,45 @@ else if(x.beli){cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('ker
  else if(x.info)dialog(`<h3>${x.info}</h3><p style="margin-top:8px">${x.info==='Notifikasi'?'Belum ada notifikasi.':'Bagian ini belum diisi di contoh ini.'}</p>`);
 });
 const sah=v=>/^(08\d{8,11}|[^\s@]+@[^\s@]+\.[^\s@]+)$/.test(v.trim());
-let otpPhone='';
-const kirimOtp=async v=>{const r=await fetch('/api/otp/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:v})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Kode belum bisa dikirim, coba lagi');};
-document.addEventListener('submit',async e=>{e.preventDefault();
- if(e.target.id==='fm'&&sah($('idm').value)){
-  const v=$('idm').value.trim();
-  if(!/^08\d{8,11}$/.test(v)){dialog('<h3>Belum tersedia</h3><p style="margin-top:8px">Masuk dengan email belum tersedia. Gunakan nomor ponsel 08xxxxxxxxxx.</p>');return}
+let authPhone='';
+const FIELD='width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin-top:8px';
+const BTN='width:100%;height:46px;border-radius:8px;background:var(--o);color:#fff;font-weight:800;margin-top:12px';
+const apiPost=async(path,body)=>{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));return {ok:r.ok,d}};
+const telValid=v=>/^08\d{8,11}$/.test(v.trim());
+const sesiBaru=async(token,phone)=>{try{localStorage.setItem('naura_token',token)}catch{};await masukAkun(phone);save();stack.length=0;$('dlg').close();go('akun')};
+const formNomor=purpose=>dialog(`<h3 class="hf">${purpose==='reset'?'Lupa Kata Sandi':'Daftar Akun Baru'}</h3><p style="margin-top:8px">Masukkan nomor ponsel. Kode verifikasi akan dikirim lewat WhatsApp.</p><form id="fdaf" data-purpose="${purpose}"><input id="dafPhone" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" aria-label="Nomor ponsel" style="${FIELD}"><p id="dafErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="${BTN}">Kirim Kode</button></form>`);
+const formKode=(phone,purpose)=>dialog(`<h3 class="hf">${purpose==='reset'?'Atur Kata Sandi Baru':'Buat Kata Sandi'}</h3><p style="margin-top:8px">Kode 6 digit sudah dikirim ke ${phone}.</p><form id="fkode" data-purpose="${purpose}"><input id="kode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Kode 6 digit" aria-label="Kode verifikasi" style="${FIELD};letter-spacing:6px;text-align:center;font-size:20px"><input id="kataBaru" type="password" autocomplete="new-password" placeholder="Kata sandi baru (min. 8 karakter)" aria-label="Kata sandi baru" style="${FIELD}"><p id="kodeErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="${BTN}">${purpose==='reset'?'Simpan':'Daftar'}</button></form>`);
+
+document.addEventListener('submit',async e=>{e.preventDefault();const t=e.target.id;
+ if(t==='fm'){
+  const v=$('idm').value.trim(), pw=$('pw').value;
   const btn=$('next');btn.disabled=true;
   try{
-   await kirimOtp(v);otpPhone=v;
-   dialog(`<h3 class="hf">Masukkan Kode</h3><p style="margin:8px 0 12px">Kode 6 digit sudah dikirim lewat WhatsApp ke ${v}.</p><form id="fotp"><input id="kode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" aria-label="Kode verifikasi" style="width:100%;font-size:20px;letter-spacing:6px;text-align:center;padding:10px;border:1px solid #ccc;border-radius:8px"><p id="kodeErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="width:100%;height:46px;border-radius:8px;background:var(--o);color:#fff;font-weight:800">Masuk</button></form>`);
-  }catch(err){dialog(`<h3>Gagal</h3><p style="margin-top:8px">${err.message}</p>`)}
+   const {ok,d}=await apiPost('/api/login',{phone:v,password:pw});
+   if(!ok){dialog(`<h3>Gagal masuk</h3><p style="margin-top:8px">${d.error||'Coba lagi'}</p>`);return}
+   await sesiBaru(d.token,v);
+  }catch{dialog('<h3>Gagal</h3><p style="margin-top:8px">Koneksi bermasalah, coba lagi.</p>')}
   finally{btn.disabled=false}
   return;
  }
- if(e.target.id==='fotp'){
-  const r=await fetch('/api/otp/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:otpPhone,code:$('kode').value.trim()})});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok){$('kodeErr').textContent=d.error||'Kode salah';return}
-  try{localStorage.setItem('naura_token',d.token)}catch{}
-  await masukAkun(otpPhone);save();stack.length=0;$('dlg').close();go('akun');
+ if(t==='fdaf'){
+  const v=$('dafPhone').value.trim(), purpose=e.target.dataset.purpose;
+  if(!telValid(v)){$('dafErr').textContent='Nomor ponsel tidak valid';return}
+  const {ok,d}=await apiPost('/api/otp/request',{phone:v,purpose});
+  if(!ok){$('dafErr').textContent=d.error||'Kode belum bisa dikirim';return}
+  authPhone=v;formKode(v,purpose);return;
+ }
+ if(t==='fkode'){
+  const purpose=e.target.dataset.purpose, code=$('kode').value.trim(), password=$('kataBaru').value;
+  if(password.length<8){$('kodeErr').textContent='Kata sandi minimal 8 karakter';return}
+  const {ok,d}=await apiPost(purpose==='reset'?'/api/password/reset':'/api/register',{phone:authPhone,code,password});
+  if(!ok){$('kodeErr').textContent=d.error||'Gagal, coba lagi';return}
+  if(purpose==='reset'){dialog('<h3>Berhasil</h3><p style="margin-top:8px">Kata sandi sudah diubah. Silakan masuk.</p>');return}
+  await sesiBaru(d.token,authPhone);return;
  }
 });
 document.addEventListener('input',e=>{
- if(e.target.id==='idm')$('next').disabled=!sah(e.target.value);
+ if(e.target.id==='idm'||e.target.id==='pw')$('next').disabled=!(telValid($('idm').value)&&$('pw').value.length>=8);
  const v=e.target.value.toLowerCase();
  if(e.target.id==='q'){if(page!=='home'){stack.push(page);page='home'}qraw=e.target.value;query=qraw.trim().toLowerCase();render();const q=$('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
  if(e.target.id==='wq')document.querySelectorAll('.grid .card').forEach(k=>k.hidden=!k.textContent.toLowerCase().includes(v));
