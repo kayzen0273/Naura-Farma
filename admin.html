@@ -29,6 +29,9 @@
   nav#tabs{display:flex;flex-direction:column;gap:4px}
   nav#tabs button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;color:#3d4b5c;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit}
   nav#tabs button:hover{background:#f0f5fb}
+  nav#tabs .badge,.burger .badge{margin-left:auto;background:#e8445a;color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:11px;font-weight:700;display:inline-grid;place-items:center;line-height:1}
+  nav#tabs button.on .badge{background:#fff;color:var(--b)}
+  .burger .badge{position:absolute;top:-6px;right:-6px;margin:0}
   nav#tabs button.on{background:var(--b);color:#fff;box-shadow:0 4px 12px rgba(35,132,198,.25)}
   nav#tabs svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .sfoot{margin-top:auto;padding-top:14px;border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:8px}
@@ -36,7 +39,7 @@
   .kanan{min-width:0;display:flex;flex-direction:column}
   .topbar{position:sticky;top:0;z-index:20;background:rgba(243,246,250,.94);backdrop-filter:blur(6px);display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--ln)}
   .topbar h1{font-size:18px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .burger{display:none;background:#fff;border:1px solid var(--ln);border-radius:10px;width:40px;height:40px;place-items:center;cursor:pointer;color:var(--tx);padding:0;flex:0 0 auto}
+  .burger{position:relative;display:none;background:#fff;border:1px solid var(--ln);border-radius:10px;width:40px;height:40px;place-items:center;cursor:pointer;color:var(--tx);padding:0;flex:0 0 auto}
   .burger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
   .keluar{background:#fff;color:var(--bad);border:1px solid var(--ln);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
   .chipkat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -250,6 +253,8 @@ async function mulai(){
   tabs.push(['profil','Profil saya']);
   document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" onclick="buka('${k}')">${ikon(k)}<span>${esc(n)}</span></button>`).join('');
   buka(tabs[0]?tabs[0][0]:null);
+  segarBadge();
+  if(!timerBadge)timerBadge=setInterval(segarBadge,30000);
 }
 
 function keluar(diam){
@@ -273,6 +278,24 @@ const ikon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IKON[k]||''}</svg>`
 function bukaMenu(){document.body.classList.add('menu-buka');document.getElementById('lapis').hidden=false}
 function tutupMenu(){document.body.classList.remove('menu-buka');const l=document.getElementById('lapis');if(l)l.hidden=true}
 function tandai(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))}
+// Angka notif: pesanan baru dan chat yang belum dibalas
+function tulisBadge(el,n){
+  if(!el)return;
+  el.querySelector('.badge')?.remove();
+  if(n>0){const b=document.createElement('span');b.className='badge';b.textContent=n>99?'99+':n;el.appendChild(b)}
+}
+async function segarBadge(){
+  if(!TOKEN())return;
+  try{
+    const [o,c]=await Promise.all([aksi('orders'),aksi('chats')]);
+    const baru=(o.orders||[]).filter(x=>x.status==='baru').length;
+    const belumBalas=(c.chats||[]).filter(x=>x.sender==='customer').length;
+    tulisBadge(document.querySelector('nav#tabs button[data-t="pesanan"]'),baru);
+    tulisBadge(document.querySelector('nav#tabs button[data-t="chat"]'),belumBalas);
+    tulisBadge(document.querySelector('.burger'),baru+belumBalas);
+  }catch{}
+}
+let timerBadge=null;
 async function buka(k){
   tandai(k);tutupMenu();
   document.getElementById('judul').textContent=JUDUL[k]||'Admin';
