@@ -273,6 +273,14 @@ details.more2 p{font-size:12.5px;line-height:17px;color:#555;margin-top:6px}
 .apg .wilayah.salah{border-bottom-color:#e53935}
 .apg .wilayah.salah .kosong{color:#e53935}
 .apg .simpan.mati{background:#cfcfcf}
+.wpage{background:#fff;min-height:calc(100vh - 110px)}
+.wgps{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 32px);margin:16px;height:52px;background:#fff;border:1px solid #e5e5e5;border-radius:10px;font-size:15px;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.wjudul{background:#f5f5f5;color:#888;font-size:14px;padding:12px 16px}
+.wgrupo{display:flex;align-items:stretch}
+.whuruf{width:52px;flex:0 0 52px;padding:16px 0 0 16px;color:#aaa;font-size:14px;box-sizing:border-box}
+.wbaris{flex:1;min-width:0}
+.wopt{display:block;width:100%;text-align:left;padding:16px 16px 16px 0;background:#fff;border:0;border-bottom:1px solid #eee;border-radius:0;font:inherit;font-size:15px;color:#111;text-transform:uppercase}
+.wpesan{padding:24px 16px;color:#888;font-size:14px;text-align:center}
 .fld{display:block;padding:8px 0 6px;border-bottom:1px solid #ddd;margin:0 15px 14px}
 .fld small{display:block;color:#aaa;font-size:12.5px}
 .fld input{width:100%;border:0;outline:0;font:inherit;font-size:15px;padding:5px 0 3px;background:transparent;color:#111}
@@ -818,6 +826,7 @@ function render(){
  else if(a==='pilihalamat'){title='Pilih Alamat';body=pilihAlamat()}
  else if(a==='pinpoint'){title='Pilih Lokasi';body=pinpoint()}
  else if(a==='alamat'){title='Alamat Baru';body=alamatForm()}
+ else if(a==='wilayah'){title='Pilih Wilayah';body=wilayahPage()}
  else if(a==='produk'){title='Detail Produk';body=produk(+b)}
  else{const p=PAGES[a]||PAGES.home;title=p[0];body=p[1]()}
  const cartB=`<button class="ib" data-go="keranjang" aria-label="Keranjang">${total()?`<span class="count">${total()}</span>`:''}${line('M2 3h3l2.5 12h11L21 7H6M9 19v2M17 19v2')}</button>`;
@@ -825,7 +834,7 @@ function render(){
  const backB=`<button class="ib back" data-back aria-label="Kembali">${line('M20 12H4M11 5l-7 7 7 7')}</button>`;
  const search=`<label class="search">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',17)}<input id="q" type="search" placeholder="Cari obat di ${TOKO}" aria-label="Cari obat" autocomplete="off" value="${qraw.replace(/[&"<>]/g,'')}">${qraw?`<button type="button" class="sx" data-clearq aria-label="Hapus pencarian">${line('M6 6l12 12M18 6L6 18',16)}</button>`:''}</label>`;
  $('head').innerHTML = a==='home'?search+cartB+`<button class="ib" data-go="notifikasi" aria-label="Notifikasi">${line('M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4')}</button>`
-  : a==='masuk'?`<h2 style="font-size:15px">${title}</h2>` : page==='cat/diabetes'?backB+`<h2>${title}</h2>`+cartB+`<button class="ib" data-filter aria-label="Filter">${line('M3 4h18l-7 8v8l-4-2v-6z')}</button>`+homeB : a==='kupon'?backB+`<h2>Gunakan Kupon</h2><button class="tambahA hf" data-kodebuka>Kode Kupon</button>`:a==='daftaralamat'?backB+`<h2>Alamat</h2><button class="tambahA hf" data-tambah>Tambah Alamat</button>`:a==='pilihalamat'?`<button class="ib back" data-back aria-label="Tutup">${line('M5 5l14 14M19 5L5 19',22)}</button><h2>Pilih Alamat</h2><button class="tambahA hf" data-tambah>Tambah</button>`:a==='pinpoint'?backB+`<label class="search" style="flex:1">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',17)}<input id="pq" type="search" placeholder="Tulis Jalan / Perumahan / Gedung" autocomplete="off"></label>`:a==='produk'?backB+search+`<button class="ib" aria-label="Bagikan">${line('M4 12v8h16v-8M12 3v12M7 8l5-5 5 5')}</button>`+cartB+homeB : a==='kategori'||a==='cat'||a==='sub'?backB+search+cartB+homeB : a==='akun'?`<h2>${title}</h2>`+cartB+homeB : backB+`<h2>${title}</h2>`+(a==='keranjang'?homeB:'');
+  : a==='masuk'?`<h2 style="font-size:15px">${title}</h2>` : page==='cat/diabetes'?backB+`<h2>${title}</h2>`+cartB+`<button class="ib" data-filter aria-label="Filter">${line('M3 4h18l-7 8v8l-4-2v-6z')}</button>`+homeB : a==='kupon'?backB+`<h2>Gunakan Kupon</h2><button class="tambahA hf" data-kodebuka>Kode Kupon</button>`:a==='daftaralamat'?backB+`<h2>Alamat</h2><button class="tambahA hf" data-tambah>Tambah Alamat</button>`:a==='pilihalamat'?`<button class="ib back" data-back aria-label="Tutup">${line('M5 5l14 14M19 5L5 19',22)}</button><h2>Pilih Alamat</h2><button class="tambahA hf" data-tambah>Tambah</button>`:a==='wilayah'?`<button class="ib back" data-wback aria-label="Kembali">${line('M20 12H4M11 5l-7 7 7 7')}</button><label class="search" style="flex:1">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',17)}<input id="wq" type="search" placeholder="Cari Kota, Kecamatan, atau Kode Pos" autocomplete="off"></label>`:a==='pinpoint'?backB+`<label class="search" style="flex:1">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',17)}<input id="pq" type="search" placeholder="Tulis Jalan / Perumahan / Gedung" autocomplete="off"></label>`:a==='produk'?backB+search+`<button class="ib" aria-label="Bagikan">${line('M4 12v8h16v-8M12 3v12M7 8l5-5 5 5')}</button>`+cartB+homeB : a==='kategori'||a==='cat'||a==='sub'?backB+search+cartB+homeB : a==='akun'?`<h2>${title}</h2>`+cartB+homeB : backB+`<h2>${title}</h2>`+(a==='keranjang'?homeB:'');
  if(hapusIdx!==null&&a==='keranjang')body+=hapusSheet();
  if(izinOpen)body+=izinSheet();
  if(kodeOpen&&a==='kupon')body+=kuponSheet();
@@ -873,23 +882,18 @@ async function ambilJson(url){const c=new AbortController();const t=setTimeout((
  try{return await (await fetch(url,{signal:c.signal,headers:{'Accept-Language':'id'}})).json()}finally{clearTimeout(t)}}
 async function isiAlamatDariPeta(lat,lng){
  if(!alamatDraft)return;
- const bersih=v=>(v||'').replace(/^(Kabupaten|Kota|Kecamatan|Kelurahan|Desa|Kec\.|Kel\.)\s+/i,'').trim();
  try{
   const d=await ambilJson(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=id&lat=${lat}&lon=${lng}`);
   const a=d.address||{};
-  alamatDraft.prov=a.state||alamatDraft.prov;
-  alamatDraft.kota=bersih(a.county||a.city||a.town||a.municipality)||alamatDraft.kota;
-  alamatDraft.kec=bersih(a.subdistrict||a.district||a.city_district)||alamatDraft.kec;
-  alamatDraft.kel=bersih(a.village||a.hamlet||a.suburb||a.neighbourhood||a.quarter)||'';
+  const kotaRaw=a.county||a.city||a.town||a.municipality||'';
+  const kecRaw=a.subdistrict||a.district||a.city_district||'';
+  alamatDraft.prov=a.state?tt(a.state):alamatDraft.prov;
+  alamatDraft.kota=kotaRaw?namaKota(kotaRaw):alamatDraft.kota;
+  alamatDraft.kec=kecRaw?namaWil(kecRaw):alamatDraft.kec;
+  alamatDraft.kel=namaWil(a.village||a.hamlet||a.suburb||a.neighbourhood||a.quarter||'');
   alamatDraft.pos=a.postcode||'';
   alamatDraft.alamatPeta=d.display_name||'';
-  // Kode pos sering kosong di titik OSM: cari dari nama kelurahan + kecamatan + kota
-  if(!alamatDraft.pos&&alamatDraft.kel){
-   const q=[alamatDraft.kel,alamatDraft.kec,alamatDraft.kota,'Indonesia'].filter(Boolean).join(', ');
-   const hasil=await ambilJson(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=id&accept-language=id&q=${encodeURIComponent(q)}`);
-   const ada=(Array.isArray(hasil)?hasil:[]).find(h=>h.address&&h.address.postcode);
-   if(ada)alamatDraft.pos=ada.address.postcode;
-  }
+  if(!alamatDraft.pos&&alamatDraft.kel)alamatDraft.pos=await kodePosDari(alamatDraft.kel,alamatDraft.kec,alamatDraft.kota);
  }catch(e){}
 }
 async function pinOk(){
@@ -901,11 +905,85 @@ function syncDraftDariForm(){
  if(!alamatDraft)return;
  ['detail','patokan','nama','telp'].forEach(k=>{const el=document.getElementById('a_'+k);if(el)alamatDraft[k]=el.value});
 }
-function bukaWilayah(){
- const a=alamatDraft||{};
- const f=(id,label,val,ph)=>`<label class="fld"><small>${label}</small><input id="${id}" value="${esc(val||'')}" placeholder="${ph}"></label>`;
- dialog(`<h3 style="padding:6px 15px 6px">Provinsi, Kota, Kecamatan, Kode Pos</h3>${f('w_prov','Provinsi',a.prov,'Provinsi')}${f('w_kota','Kota / Kabupaten',a.kota,'Kota / Kabupaten')}${f('w_kec','Kecamatan',a.kec,'Kecamatan')}${f('w_kel','Kelurahan',a.kel,'Kelurahan')}${f('w_pos','Kode Pos',a.pos,'Kode Pos')}<button class="simpan hf" data-wilayah-ok>Selesai</button>`);
+const tt=s=>(s||'').toLowerCase().replace(/(^|[\s.\-\/(])([a-z])/g,(m,p,c)=>p+c.toUpperCase());
+function namaKota(raw){const r=(raw||'').trim().replace(/\s+/g,' ');const m=r.match(/^(kabupaten|kab\.?|kota)\s+(.*)$/i);if(!m)return tt(r);return (/^kota/i.test(m[1])?'Kota ':'Kab. ')+tt(m[2])}
+function namaWil(raw){return tt((raw||'').replace(/^(kecamatan|kec\.|kelurahan|kel\.|desa)\s+/i,'').trim())}
+async function kodePosDari(kel,kec,kota){
+ try{const q=[kel,kec,kota,'Indonesia'].filter(Boolean).join(', ');
+  const hasil=await ambilJson(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=id&accept-language=id&q=${encodeURIComponent(q)}`);
+  const ada=(Array.isArray(hasil)?hasil:[]).find(h=>h.address&&h.address.postcode);
+  return ada?ada.address.postcode:'';
+ }catch(e){return ''}
 }
+const WIL_URL='https://emsifa.github.io/api-wilayah-indonesia/api/';
+const wilCache={};
+async function wilAmbil(path){if(!wilCache[path])wilCache[path]=await (await fetch(WIL_URL+path+'.json')).json();return wilCache[path]}
+let wil={lvl:'prov',prov:null,kab:null,kec:null,list:undefined,cari:'',req:0};
+function bukaWilayah(){
+ if(!alamatDraft)return;
+ wil={lvl:'prov',prov:null,kab:null,kec:null,list:undefined,cari:'',req:0};
+ stack.push('alamat');go('wilayah');
+ wilMuat();
+}
+async function wilMuat(){
+ const r=++wil.req;
+ const wq=document.getElementById('wq');if(wq)wq.value='';wil.cari='';
+ wil.list=undefined;wilIsi();
+ try{
+  let list;
+  if(wil.lvl==='prov')list=await wilAmbil('provinces');
+  else if(wil.lvl==='kab')list=await wilAmbil('regencies/'+wil.prov.id);
+  else if(wil.lvl==='kec')list=await wilAmbil('districts/'+wil.kab.id);
+  else list=await wilAmbil('villages/'+wil.kec.id);
+  if(r!==wil.req||page!=='wilayah')return;
+  wil.list=list;
+ }catch(e){if(r!==wil.req)return;wil.list=null}
+ wilIsi();
+}
+function wilIsi(){const l=document.getElementById('wlist');if(l)l.innerHTML=wilList()}
+function wilList(){
+ if(wil.list===undefined)return '<p class="wpesan">Memuat…</p>';
+ if(wil.list===null)return '<p class="wpesan">Gagal memuat data wilayah. Coba lagi.</p>';
+ const q=wil.cari.trim().toLowerCase();
+ const daftar=wil.list.filter(x=>!q||x.name.toLowerCase().includes(q)).sort((x,y)=>x.name.localeCompare(y.name,'id'));
+ if(!daftar.length)return '<p class="wpesan">Tidak ada hasil</p>';
+ let huruf='',out='',grup='';
+ const tutup=()=>{if(grup){out+=`<div class="wgrupo"><div class="whuruf">${huruf}</div><div class="wbaris">${grup}</div></div>`;grup=''}};
+ for(const x of daftar){
+  const h=x.name[0].toUpperCase();
+  if(h!==huruf){tutup();huruf=h}
+  grup+=`<button class="wopt hf" data-wpilih="${esc(x.id)}">${esc(x.name)}</button>`;
+ }
+ tutup();
+ return out;
+}
+function wilayahPage(){
+ const judul={prov:'Provinsi',kab:'Kota / Kabupaten',kec:'Kecamatan',kel:'Kelurahan'}[wil.lvl]||'Provinsi';
+ return `<div class="wpage"><button class="wgps hf" data-wgps>${line('M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3',22)}<span>Gunakan Lokasi Saat Ini</span></button>
+ <div class="wjudul">${judul}</div><div id="wlist">${wilList()}</div></div>`;
+}
+function wilPilih(id){
+ const item=(wil.list||[]).find(x=>String(x.id)===String(id));if(!item)return;
+ if(wil.lvl==='prov'){wil.prov=item;wil.lvl='kab'}
+ else if(wil.lvl==='kab'){wil.kab=item;wil.lvl='kec'}
+ else if(wil.lvl==='kec'){wil.kec=item;wil.lvl='kel'}
+ else{wilSelesai(item);return}
+ wilMuat();
+}
+async function wilSelesai(kel){
+ const d=alamatDraft;
+ if(!d){go(stack.pop()||'alamat');return}
+ d.prov=tt(wil.prov.name);d.kota=namaKota(wil.kab.name);d.kec=tt(wil.kec.name);d.kel=tt(kel.name);d.pos='';
+ go(stack.pop()||'alamat');
+ const kode=await kodePosDari(d.kel,d.kec,d.kota);
+ if(kode&&alamatDraft===d){d.pos=kode;if(page==='alamat')render()}
+}
+function wilKembali(){
+ if(wil.lvl==='prov'){go(stack.pop()||'alamat');return}
+ wil.lvl={kab:'prov',kec:'kab',kel:'kec'}[wil.lvl];
+ wilMuat();
+}
+document.addEventListener('input',e=>{if(e.target.id==='wq'){wil.cari=e.target.value;wilIsi()}});
 function alamatForm(){
  if(!alamatDraft)alamatDraft=Object.assign({prov:'Jawa Barat',kota:'Indramayu',kec:'Kertasemaya',kel:'',pos:'',detail:'',nama:'',telp:'',label:'Rumah'},(editIdx!==null?daftarAlamat[editIdx]:null)||{});
  const a=alamatDraft;
@@ -1106,7 +1184,7 @@ const KM_PER_UNIT=0.005, GRATIS_KM=1;
 const kmTxt=km=>km.toFixed(1).replace('.',',')+' km';
 const jarakTxt=km=>'Jarak dari apotek: '+kmTxt(km);
 function kurirGratis(){return !!(alamat&&alamat.jarak!==undefined&&alamat.jarak<=GRATIS_KM)}
-function go(p){if(p==='masuk')lgView='splash';hapusIdx=null;kodeOpen=false;if(p!=='alamat'&&p!=='pinpoint'){editIdx=null;alamatDraft=null}page=p;query='';qraw='';semuaObat=false;try{history.replaceState(null,'','#'+p.replace('/','-'))}catch{}render();scrollTo(0,0)}
+function go(p){if(p==='masuk')lgView='splash';hapusIdx=null;kodeOpen=false;if(p!=='alamat'&&p!=='pinpoint'&&p!=='wilayah'){editIdx=null;alamatDraft=null}page=p;query='';qraw='';semuaObat=false;try{history.replaceState(null,'','#'+p.replace('/','-'))}catch{}render();scrollTo(0,0)}
 const stack=[];
 const dialog=html=>{$('dlg').className='';$('dBody').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()};
 function detail(i){const f=P[i][5]||{};dialog(`${f.rx?'<p style="color:#c0362c;font-weight:700">Obat keras: wajib resep dokter, diverifikasi apoteker.</p>':''}<img src="${P[i][2]}" alt="" style="display:block;margin:auto;height:170px;max-width:100%;object-fit:contain"><p style="margin-top:12px">${P[i][0]}</p><h3>${rp(P[i][1])}</h3><p style="display:flex;gap:8px;margin-top:12px"><button class="btn hf" ${f.habis?'disabled style="background:#c8c9cd"':`data-add="${i}"`}>${f.habis?'Stok Habis':'+ Keranjang'}</button><button class="btn hf" data-wish="${i}" style="background:var(--b)">${wish.includes(i)?'♥ Tersimpan':'♡ Wishlist'}</button></p>`)}
@@ -1133,10 +1211,14 @@ document.addEventListener('click',e=>{
  else if(x.wish){const i=+x.wish;wish=wish.includes(i)?wish.filter(v=>v!==i):[...wish,i];save();render()}
  else if(x.q){cart[x.q]+=+x.n;if(cart[x.q]<=0)delete cart[x.q];save();render()}
  else if('wilayah' in x){bukaWilayah()}
- else if('wilayahOk' in x){
-  const g=id=>(document.getElementById(id)?.value||'').trim();
-  alamatDraft.prov=g('w_prov');alamatDraft.kota=g('w_kota');alamatDraft.kec=g('w_kec');alamatDraft.kel=g('w_kel');alamatDraft.pos=g('w_pos');
-  syncDraftDariForm();$('dlg').close();render();
+ else if('wback' in x){wilKembali()}
+ else if('wpilih' in x){wilPilih(x.wpilih)}
+ else if('wgps' in x){
+  if(!navigator.geolocation){dialog('<h3>Lokasi tidak tersedia</h3><p style="margin-top:8px">Perangkat ini tidak mendukung lokasi.</p>');return}
+  navigator.geolocation.getCurrentPosition(async pos=>{
+   if(alamatDraft){alamatDraft.koor=[pos.coords.latitude,pos.coords.longitude];await isiAlamatDariPeta(pos.coords.latitude,pos.coords.longitude)}
+   go(stack.pop()||'alamat');
+  },()=>dialog('<h3>Lokasi tidak tersedia</h3><p style="margin-top:8px">Izinkan akses lokasi di pengaturan browser.</p>'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
  }
  else if('simpan' in x){
  syncDraftDariForm();
