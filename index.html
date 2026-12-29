@@ -60,6 +60,32 @@ main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
 .ckirim input{flex:1;min-width:0;border:0;background:#f2f2f2;border-radius:22px;padding:10px 16px;font:inherit;font-size:14px;outline:none}
 .ckirim button{background:var(--o);color:#fff;border-radius:22px;padding:9px 18px;font-weight:700}
 }
+.rtabs-geser{overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.rtabs-geser::-webkit-scrollbar{display:none}
+.rtabs-geser{gap:0}.rtabs-geser button{flex:0 0 auto;height:38px;padding:0 11px;font-size:13px;white-space:nowrap}
+.kosong{padding:56px 20px 24px;text-align:center}
+.kosong-j{font-size:16px;color:#777;margin-top:18px}
+.kosong-s{font-size:13px;color:#999;margin-top:4px}
+.sisip{display:flex;align-items:center;gap:14px;margin:22px 15px 12px;font-size:17px;color:#111}
+.sisip b{font-weight:700;white-space:nowrap}
+.sisip span{flex:1;height:1px;background:#333}
+#daftarPesanan{background:#f5f5f5;padding:10px 0 4px;min-height:40vh}
+.po{background:#fff;margin:0 10px 10px;border-radius:10px;padding:12px 12px 14px}
+.po-h{display:flex;align-items:center;gap:8px;font-size:15px;color:#222}
+.po-h b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.po-star{background:#ee4d2d;color:#fff;font-size:12px;font-weight:700;padding:2px 5px;border-radius:3px;font-style:italic}
+.po-st{color:#ee4d2d;font-size:14px;white-space:nowrap}
+.po-it{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #f2f2f2}
+.po-th{width:88px;height:88px;object-fit:contain;background:#fff;border:1px solid #eee;border-radius:4px;flex:0 0 88px}
+.po-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.po-nm{font-size:15px;color:#222;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.po-q{font-size:14px;color:#888;text-align:right;margin-top:auto}
+.po-pr{text-align:right;font-size:15px;color:#222;margin-top:6px}
+.po-pr s{color:#999;font-size:13px;margin-right:4px}
+.po-tot{text-align:right;font-size:14px;color:#333;padding-top:10px}
+.po-tot b{font-size:16px}
+.po-aksi{display:flex;justify-content:flex-end;margin-top:10px}
+.po-btn{border:1px solid #ee4d2d;background:#fff;color:#ee4d2d;border-radius:3px;padding:7px 18px;font-size:14px}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="id">
@@ -751,8 +777,11 @@ const STATUS=[
  ['Beri Penilaian','M12 2a10 10 0 100 20 10 10 0 000-20zM12 6.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z']
 ];
 let pesananTab=0;
-const pesananSaya=()=>`<div class="psaya"><div class="pshd"><b>Pesanan Saya</b><button class="hf" data-go="transaksi">Lihat Riwayat Pesanan ${line('M9 6l6 6-6 6',16)}</button></div><div class="psgrid">${STATUS.map(([t,p],i)=>`<button class="hf" ${i===3?'data-go="ulasan"':`data-pesanan="${i}"`}>${line(p,30)}<span>${t}</span></button>`).join('')}</div></div>`;
-const pesanan=()=>`<div class="rtabs hf">${STATUS.slice(0,3).map(([t],i)=>`<button class="${i===pesananTab?'on':''}" data-pesanan="${i}">${t}</button>`).join('')}</div><div id="daftarPesanan"></div><div id="kosongPesanan">`+empty(sad,'Belum Ada Pesanan',`Belum ada pesanan dengan status ${STATUS[pesananTab][0]}.`,'Cari Produk')+'</div>';
+const pesananSaya=()=>`<div class="psaya"><div class="pshd"><b>Pesanan Saya</b><button class="hf" data-go="transaksi">Lihat Riwayat Pesanan ${line('M9 6l6 6-6 6',16)}</button></div><div class="psgrid">${STATUS.map(([t,p],i)=>`<button class="hf" ${i===3?'data-go="ulasan"':`data-pesanan="${i+1}"`}>${line(p,30)}<span>${t}</span></button>`).join('')}</div></div>`;
+const TAB_PESANAN=[['Semua',null],['Belum Bayar',['baru']],['Dikemas',['diproses']],['Dikirim',['dikirim']],['Selesai',['selesai']],['Pembatalan',['dibatalkan']]];
+const ilustrasiKosong=`<svg viewBox="0 0 200 160" width="170" height="136" aria-hidden="true"><circle cx="100" cy="82" r="62" fill="#ececec"/><rect x="62" y="38" width="76" height="92" rx="6" fill="#fff" stroke="#e9c46a" stroke-width="6"/><rect x="82" y="28" width="36" height="16" rx="5" fill="#7fb8b0"/><g fill="#e5e5e5"><rect x="74" y="60" width="10" height="10"/><rect x="74" y="80" width="10" height="10"/><rect x="74" y="100" width="10" height="10"/></g><g stroke="#e5e5e5" stroke-width="5" stroke-linecap="round"><path d="M92 65h30M92 85h30M92 105h22"/></g><path d="M118 118l30-30 8 8-30 30-12 3z" fill="#7fb8b0"/><path d="M148 88l8-8 8 8-8 8z" fill="#e9c46a"/></svg>`;
+const pesanan=()=>`<div class="rtabs rtabs-geser hf">${TAB_PESANAN.map(([t],i)=>`<button class="${i===pesananTab?'on':''}" data-pesanan="${i}">${t}</button>`).join('')}</div><div id="daftarPesanan"></div><div id="kosongPesanan" class="kosong">${ilustrasiKosong}<p class="kosong-j">Belum ada pesanan</p><p class="kosong-s">Pesanan dengan status ini akan muncul di sini.</p></div>${rekomendasiPesanan()}`;
+const rekomendasiPesanan=()=>{const ids=(SECTIONS.rek?SECTIONS.rek[1]:[0,1,2,3]).slice(0,6);return `<div class="sisip"><span></span><b>Kamu mungkin juga suka</b><span></span></div><div class="grid">${ids.map(card).join('')}</div>`};
 const nomorWA=()=>KONTAK.wa.replace(/\D/g,'').replace(/^0/,'62');
 const TANYA_CHAT=['Apakah obat ini tersedia?','Saya mau tanya soal resep','Kapan pesanan saya dikirim?'];
 const chatPage=()=>`<div class="chat"><div class="cbanner"><i>!</i><span>Pesan kamu akan diteruskan ke tim apotek. Balasan akan muncul di sini.</span></div><div class="cwrap" id="riwayatChat"><div class="crow"><div class="bub2"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div></div><div class="cwrap"><div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div></div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off"><button class="hf">Kirim</button></form></div>`;
@@ -942,7 +971,7 @@ function render(){
  const backB=`<button class="ib back" data-back aria-label="Kembali">${line('M20 12H4M11 5l-7 7 7 7')}</button>`;
  const search=`<label class="search">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',17)}<input id="q" type="search" placeholder="Cari obat di ${TOKO}" aria-label="Cari obat" autocomplete="off" value="${qraw.replace(/[&"<>]/g,'')}">${qraw?`<button type="button" class="sx" data-clearq aria-label="Hapus pencarian">${line('M6 6l12 12M18 6L6 18',16)}</button>`:''}</label>`;
  $('head').innerHTML = a==='home'?search+cartB+`<button class="ib" data-go="notifikasi" aria-label="Notifikasi">${line('M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4')}</button>`+chatB
-  : a==='masuk'?`<h2 style="font-size:15px">${title}</h2>` : page==='cat/diabetes'?backB+`<h2>${title}</h2>`+cartB+`<button class="ib" data-filter aria-label="Filter">${line('M3 4h18l-7 8v8l-4-2v-6z')}</button>`+homeB : a==='kupon'?backB+`<h2>Gunakan Kupon</h2><button class="tambahA hf" data-kodebuka>Kode Kupon</button>`:a==='daftaralamat'?backB+`<h2>Alamat</h2><button class="tambahA hf" data-tambah>Tambah Alamat</button>`:a==='pilihalamat'?`<button class="ib back" data-back aria-label="Tutup">${line('M5 5l14 14M19 5L5 19',22)}</button><h2>Pilih Alamat</h2><button class="tambahA hf" data-tambah>Tambah</button>`:a==='wilayah'?`<button class="ib back" data-wback aria-label="Kembali">${line('M20 12H4M11 5l-7 7 7 7')}</button><h2>Pilih Wilayah</h2>`:a==='pinpoint'?backB+`<label class="search" style="flex:1">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',17)}<input id="pq" type="search" placeholder="Tulis Jalan / Perumahan / Gedung" autocomplete="off"></label>`:a==='produk'?backB+search+`<button class="ib" aria-label="Bagikan">${line('M4 12v8h16v-8M12 3v12M7 8l5-5 5 5')}</button>`+cartB+homeB : a==='kategori'||a==='cat'||a==='sub'?backB+search+cartB+homeB : a==='akun'?`<h2>${title}</h2>`+chatB+cartB+homeB : backB+`<h2>${title}</h2>`+(a==='keranjang'?homeB:'');
+  : a==='pesanan'?backB+'<h2>Pesanan Saya</h2>'+`<button class="ib" data-go="home" aria-label="Cari">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',22)}</button>`+chatB : a==='masuk'?`<h2 style="font-size:15px">${title}</h2>` : page==='cat/diabetes'?backB+`<h2>${title}</h2>`+cartB+`<button class="ib" data-filter aria-label="Filter">${line('M3 4h18l-7 8v8l-4-2v-6z')}</button>`+homeB : a==='kupon'?backB+`<h2>Gunakan Kupon</h2><button class="tambahA hf" data-kodebuka>Kode Kupon</button>`:a==='daftaralamat'?backB+`<h2>Alamat</h2><button class="tambahA hf" data-tambah>Tambah Alamat</button>`:a==='pilihalamat'?`<button class="ib back" data-back aria-label="Tutup">${line('M5 5l14 14M19 5L5 19',22)}</button><h2>Pilih Alamat</h2><button class="tambahA hf" data-tambah>Tambah</button>`:a==='wilayah'?`<button class="ib back" data-wback aria-label="Kembali">${line('M20 12H4M11 5l-7 7 7 7')}</button><h2>Pilih Wilayah</h2>`:a==='pinpoint'?backB+`<label class="search" style="flex:1">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',17)}<input id="pq" type="search" placeholder="Tulis Jalan / Perumahan / Gedung" autocomplete="off"></label>`:a==='produk'?backB+search+`<button class="ib" aria-label="Bagikan">${line('M4 12v8h16v-8M12 3v12M7 8l5-5 5 5')}</button>`+cartB+homeB : a==='kategori'||a==='cat'||a==='sub'?backB+search+cartB+homeB : a==='akun'?`<h2>${title}</h2>`+chatB+cartB+homeB : backB+`<h2>${title}</h2>`+(a==='keranjang'?homeB:'');
  if(hapusIdx!==null&&a==='keranjang')body+=hapusSheet();
  if(izinOpen)body+=izinSheet();
  if(kodeOpen&&a==='kupon')body+=kuponSheet();
@@ -1499,6 +1528,14 @@ function pasangHeaderChat(){
 }
 const STATUS_KE_TAB={baru:0,diproses:1,dikirim:2};
 const LABEL_STATUS={baru:'Menunggu diproses',diproses:'Sedang dikemas',dikirim:'Sedang dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
+const LABEL_TAB={baru:'Belum Bayar',diproses:'Dikemas',dikirim:'Dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
+const kartuPesanan=o=>{
+ const items=o.items||[];
+ const jumlah=items.reduce((t,i)=>t+(+i.qty||1),0);
+ const isi=items.map(it=>{const pr=P.find(x=>x[0]===it.name);const img=pr?pr[2]:'';const was=pr?pr[3]:0;const hrg=it.price??(pr?pr[1]:0);
+  return `<div class="po-it"><img class="po-th" src="${img}" alt=""><div class="po-info"><div class="po-nm">${esc(it.name)}</div><div class="po-q">x${+it.qty||1}</div><div class="po-pr">${was&&was>hrg?`<s>${rp(was)}</s>`:''}<b>${rp(hrg)}</b></div></div></div>`}).join('');
+ return `<div class="po"><div class="po-h"><span class="po-star">Star</span><b>${esc(TOKO)}</b><span class="po-st">${LABEL_TAB[o.status]||o.status}</span></div>${isi}<div class="po-tot">Total ${jumlah} produk: <b>${rp(o.total)}</b></div>${o.status==='selesai'?'<div class="po-aksi"><button class="po-btn">Beli Lagi</button></div>':''}</div>`;
+};
 async function loadPesanan(){
  const box=document.getElementById('daftarPesanan'),kosong=document.getElementById('kosongPesanan');
  const token=tokenMasuk();
@@ -1507,8 +1544,8 @@ async function loadPesanan(){
   const r=await fetch('/api/orders',{headers:{Authorization:'Bearer '+token}});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok)return;
-  const daftar=d.orders.filter(o=>STATUS_KE_TAB[o.status]===pesananTab);
-  box.innerHTML=daftar.map(o=>`<div class="box" style="margin:10px 15px;padding:12px;border:1px solid #e5e5e5;border-radius:8px"><b>Pesanan #${o.id}</b> · ${esc(LABEL_STATUS[o.status]||o.status)}<div style="color:#666;font-size:13px;margin-top:6px">${o.items.map(i=>esc(i.name)+' × '+i.qty).join('<br>')}</div><div style="margin-top:6px"><b>${rp(o.total)}</b></div></div>`).join('');
+  const filt=TAB_PESANAN[pesananTab]?.[1];const daftar=d.orders.filter(o=>!filt||filt.includes(o.status));
+  box.innerHTML=daftar.map(kartuPesanan).join('');
   if(kosong)kosong.hidden=daftar.length>0;
  }catch{}
 }
