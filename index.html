@@ -643,7 +643,7 @@ const GROUPS={'Ethical':[['resep','Obat Resep'],['tools','Tools & Supplies'],['c
 // barang per kategori (nomor urut di P)
 const INCAT={otc:[0,1,5],covid:[2],tools:[4],diabetes:[4],face:[7,9],beauty:[3,8],vitamin:[6],lips:[0]};
 
-let cart={}, wish=[], query='', qraw='', revTab=0, masukSudah=false;
+let cart={}, cartNama={}, wish=[], query='', qraw='', revTab=0, masukSudah=false;
 let alamat=null, daftarAlamat=[], alamatIdx=-1, editIdx=null, profil=null, lokasiIzin=false, metode='kirim', kurir=null, bayar=null;
 try{ const s=JSON.parse(localStorage.getItem('toko3'))||{}; cart=s.cart||{}; wish=s.wish||[]; masukSudah=!!s.masuk; daftarAlamat=s.daftarAlamat||[]; alamatIdx=s.alamatIdx??-1; alamat=daftarAlamat[alamatIdx]||null; profil=s.profil||null; lokasiIzin=!!s.lokasiIzin; metode=s.metode||'kirim'; kurir=s.kurir||null; bayar=s.bayar||null; }catch{}
 const SB_URL='https://pwpbpcgxjcjlssphlpff.supabase.co';
@@ -654,7 +654,9 @@ const idKey=async s=>{const h=await crypto.subtle.digest('SHA-256',new TextEncod
 const ambilAkun=async()=>{if(!sb||!akunKey)return;try{const {data,error}=await sb.rpc('naura_get',{p_id:akunKey});if(!error&&data){cart=data.cart||{};wish=data.wish||[];daftarAlamat=data.daftarAlamat||[];alamatIdx=data.alamatIdx??-1;alamat=daftarAlamat[alamatIdx]||null;profil=data.profil||null;lokasiIzin=!!data.lokasiIzin;metode=data.metode||'kirim';kurir=data.kurir??null;bayar=data.bayar??null}}catch{}};
 const masukAkun=async ident=>{masukSudah=true;akunKey=await idKey(ident);try{localStorage.setItem('naura_akun',akunKey)}catch{};await ambilAkun()};
 const simpanAkun=()=>{if(!sb||!akunKey)return;try{sb.rpc('naura_put',{p_id:akunKey,p_data:{cart,wish,daftarAlamat,alamatIdx,profil,lokasiIzin,metode,kurir,bayar}}).then(()=>{},()=>{})}catch{}};
-const save=()=>{try{localStorage.setItem('toko3',JSON.stringify({cart,wish,masuk:masukSudah,daftarAlamat,alamatIdx,profil,lokasiIzin,metode,kurir,bayar}))}catch{}simpanAkun()};
+const namaKeranjang=()=>Object.fromEntries(Object.keys(cart).map(k=>[k,P[k]?P[k][0]:(cartNama[k]||null)]));
+const aktifIds=()=>Object.keys(cart).filter(i=>P[i]);
+const save=()=>{try{cartNama=namaKeranjang();localStorage.setItem('toko3',JSON.stringify({cart,cartNama,wish,masuk:masukSudah,daftarAlamat,alamatIdx,profil,lokasiIzin,metode,kurir,bayar}))}catch{}simpanAkun()};
 const total=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 
 const card=i=>{const [n,h,img,was,baru,f={}]=P[i];return `<button class="card" data-p="${i}">${baru?'<span class="new">Baru</span>':''}<span class="pic"><img src="${img}" alt="">${f.ongkir?'<span class="ongkir"><b>Gratis</b>Ongkir</span>':''}${f.rx?'<span class="rx"><b>Wajib!</b>Resep Dokter</span><i class="k">K</i>':''}${f.habis?'<span class="habis">Stok Habis</span>':''}</span><span class="info"><span class="name">${n}</span><span class="price">${rp(h)}</span><span class="sub">${was?`<s>${rp(was)}</s><span class="off">${Math.round((1-h/was)*100)}%</span>`:(f.sub!==undefined?f.sub:'★ Belum ada ulasan')}</span></span></button>`};
@@ -718,10 +720,10 @@ const STATUS=[
 ];
 let pesananTab=0;
 const pesananSaya=()=>`<div class="psaya"><div class="pshd"><b>Pesanan Saya</b><button class="hf" data-go="transaksi">Lihat Riwayat Pesanan ${line('M9 6l6 6-6 6',16)}</button></div><div class="psgrid">${STATUS.map(([t,p],i)=>`<button class="hf" ${i===3?'data-go="ulasan"':`data-pesanan="${i}"`}>${line(p,30)}<span>${t}</span></button>`).join('')}</div></div>`;
-const pesanan=()=>`<div class="rtabs hf">${STATUS.slice(0,3).map(([t],i)=>`<button class="${i===pesananTab?'on':''}" data-pesanan="${i}">${t}</button>`).join('')}</div>`+empty(sad,'Belum Ada Pesanan',`Belum ada pesanan dengan status ${STATUS[pesananTab][0]}.`,'Cari Produk');
+const pesanan=()=>`<div class="rtabs hf">${STATUS.slice(0,3).map(([t],i)=>`<button class="${i===pesananTab?'on':''}" data-pesanan="${i}">${t}</button>`).join('')}</div><div id="daftarPesanan"></div><div id="kosongPesanan">`+empty(sad,'Belum Ada Pesanan',`Belum ada pesanan dengan status ${STATUS[pesananTab][0]}.`,'Cari Produk')+'</div>';
 const nomorWA=()=>KONTAK.wa.replace(/\D/g,'').replace(/^0/,'62');
 const TANYA_CHAT=['Apakah obat ini tersedia?','Saya mau tanya soal resep','Kapan pesanan saya dikirim?'];
-const chatPage=()=>`<div class="chat"><div class="cbalon"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div><p class="cinfo">Pesan kamu akan diteruskan ke tim apotek.</p><div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off"><button class="hf">Kirim</button></form></div>`;
+const chatPage=()=>`<div class="chat"><div id="riwayatChat"></div><div class="cbalon"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div><p class="cinfo">Pesan kamu akan diteruskan ke tim apotek.</p><div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off"><button class="hf">Kirim</button></form></div>`;
 document.addEventListener('submit',e=>{if(e.target.id!=='fchat')return;e.preventDefault();const i=document.getElementById('chatTeks');const t=i.value.trim();if(!t)return;kirimChat(t,i)});
 function akun(){
  const qr=QRP;
@@ -741,7 +743,7 @@ const ulasan=()=>`<div class="rtabs hf">${['Menunggu Ulasan','Sudah Diulas'].map
 const wishlist=()=>`<label class="search" style="margin:11px 15px;background:#f4f4f4;color:#666;height:37px">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',18)}<input id="wq" placeholder="Cari Wishlist disini" aria-label="Cari Wishlist"></label>`+(wish.length?`<div class="grid">${wish.map(card).join('')}</div>`:empty(sad,'Oops! Belum ada produk favorit','Kamu belum memiliki produk favorit, yuk tambahkan produk favoritmu?','Cari Produk'));
 const KCHK=on=>`<span class="kchk" style="background:${on?'var(--o)':'#fff'};border-color:${on?'var(--o)':'#bbb'}">${on?sv(d('M5 12.5l4.5 4.5L19 7',0,'#fff',3),'0 0 24 24',14):''}</span>`;
 function keranjang(){
- const ids=Object.keys(cart);
+ const ids=aktifIds();
  if(!ids.length)return empty(sadcart,'Wah, keranjang belanjamu kosong','Daripada dianggurin, mending isi dengan barang-barang impianmu.<br>Yuk, cek sekarang !','Mulai Belanja');
  const sum=ids.reduce((a,i)=>a+P[i][1]*cart[i],0);
  return `<div class="kwrap">
@@ -1161,7 +1163,7 @@ function bayarPage(){
  return `<div class="kg byr">${BAYAR.map(([judul,daftar])=>`<h4>${judul}</h4>${daftar.map(([k,logo,nama,ket])=>{const info=k==='tunai'?ketTunai():ket;return `<button class="kopt hf" data-pilihbayar="${k}"><span class="logo">${logo}</span><span style="flex:1;min-width:0"><span class="nm">${nama}</span>${info?`<span class="est">${info}</span>`:''}</span>${radio2((pilihanBayar||bayarAktif())===k)}</button>`}).join('')}`).join('')}<div class="byr-ok"><button class="coBtn hf" data-okbayar>Konfirmasi</button></div></div>`;
 }
 function checkoutPage(){
- const ids=Object.keys(cart);
+ const ids=aktifIds();
  if(!ids.length)return '<p class="kosong">Keranjang kamu kosong.</p>';
  const sel=kurirSel(), gratis=sel==='jne'&&kurirGratis(), ongkir=sel==='jne'&&!gratis?18000:0;
  const sub=ids.reduce((a,i)=>a+P[i][1]*cart[i],0);
@@ -1398,7 +1400,7 @@ const minta=(teks)=>{dialog('<h3>Silakan masuk</h3><p style="margin-top:8px">'+t
 async function kirimPesanan(){
  const token=tokenMasuk();
  if(!token){minta('Masuk dulu untuk membuat pesanan.');return}
- const ids=Object.keys(cart);
+ const ids=aktifIds();
  if(!ids.length)return;
  const sel=kurirSel(), gratis=sel==='jne'&&kurirGratis(), ongkir=sel==='jne'&&!gratis?18000:0;
  const payload={items:ids.map(i=>({name:P[i][0],price:P[i][1],qty:cart[i]})),metode,kurir:sel,bayar,ongkir,alamat:metode==='kirim'?alamat:null};
@@ -1417,16 +1419,55 @@ async function kirimChat(t,input){
   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({body:t})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok){dialog('<h3>Pesan belum terkirim</h3><p style="margin-top:8px">'+esc(d.error||'Coba lagi.')+'</p>');return}
-  input.value='';dialog('<h3>Pesan terkirim</h3><p style="margin-top:8px">Tim apotek akan membalas pesanmu.</p>');
+  input.value='';loadChat();
  }catch{dialog('<h3>Pesan belum terkirim</h3><p style="margin-top:8px">Periksa koneksi internetmu.</p>')}
 }
+async function loadChat(){
+ const el=document.getElementById('riwayatChat');const token=tokenMasuk();
+ if(!el||!token)return;
+ try{
+  const r=await fetch('/api/chat',{headers:{Authorization:'Bearer '+token}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)return;
+  el.innerHTML=d.messages.map(m=>`<div class="cbalon${m.sender==='store'?'':' me'}"><b>${m.sender==='store'?esc(TOKO):'Kamu'}</b><p>${esc(m.body)}</p></div>`).join('');
+  el.scrollTop=el.scrollHeight;
+ }catch{}
+}
+const STATUS_KE_TAB={baru:0,diproses:1,dikirim:2};
+const LABEL_STATUS={baru:'Menunggu diproses',diproses:'Sedang dikemas',dikirim:'Sedang dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
+async function loadPesanan(){
+ const box=document.getElementById('daftarPesanan'),kosong=document.getElementById('kosongPesanan');
+ const token=tokenMasuk();
+ if(!box||!token)return;
+ try{
+  const r=await fetch('/api/orders',{headers:{Authorization:'Bearer '+token}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)return;
+  const daftar=d.orders.filter(o=>STATUS_KE_TAB[o.status]===pesananTab);
+  box.innerHTML=daftar.map(o=>`<div class="box" style="margin:10px 15px;padding:12px;border:1px solid #e5e5e5;border-radius:8px"><b>Pesanan #${o.id}</b> · ${esc(LABEL_STATUS[o.status]||o.status)}<div style="color:#666;font-size:13px;margin-top:6px">${o.items.map(i=>esc(i.name)+' × '+i.qty).join('<br>')}</div><div style="margin-top:6px"><b>${rp(o.total)}</b></div></div>`).join('');
+  if(kosong)kosong.hidden=daftar.length>0;
+ }catch{}
+}
+// Setelah halaman chat atau pesanan dibuat ulang, isi bagian yang datanya dari server
+const renderTanpaData=render;
+render=function(){renderTanpaData();if(page==='chat')loadChat();if(page==='pesanan')loadPesanan()};
+
 // Produk yang dikelola dari halaman admin ditambahkan setelah produk tetap
 (async()=>{try{
  const d=await (await fetch('/api/store')).json();
  if(!d.ok)return;
  if(d.settings&&d.settings.wa)KONTAK.wa=d.settings.wa;
  const ids=(d.products||[]).map(p=>P.push([p.name,p.price,p.image||kemasan(p.name,B),0,false,{habis:p.stock<=0,ongkir:true,sub:p.category||''}])-1);
- if(ids.length){SECTIONS.toko=['Produk Pilihan Apotek',ids];render()}
+ if(ids.length){SECTIONS.toko=['Produk Pilihan Apotek',ids]}
+ // Buang barang di keranjang yang posisinya sudah berubah atau produknya sudah dihapus
+ try{cartNama=JSON.parse(localStorage.getItem('toko3')||'{}').cartNama||cartNama}catch{}
+ let berubah=false;
+ for(const k of Object.keys(cart)){
+  const sekarang=P[k]?P[k][0]:null;
+  if(!sekarang||(cartNama[k]&&cartNama[k]!==sekarang)){delete cart[k];berubah=true}
+ }
+ if(berubah){save()}
+ render();
 }catch{}})();
 </script>
 </body>

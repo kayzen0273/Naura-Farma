@@ -12,8 +12,8 @@ module.exports = async (req, res) => {
     const phone = encodeURIComponent(me.phone);
 
     if (req.method === 'GET') {
-      const rows = await db('GET', 'chat_messages', { query: `?phone=eq.${phone}&select=sender,body,created_at&order=created_at.asc&limit=200` });
-      return res.status(200).json({ ok: true, messages: rows });
+      const rows = await db('GET', 'chat_messages', { query: `?phone=eq.${phone}&select=sender,body,created_at&order=created_at.desc&limit=200` });
+      return res.status(200).json({ ok: true, messages: rows.reverse() });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });

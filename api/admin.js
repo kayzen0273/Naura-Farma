@@ -61,6 +61,7 @@ module.exports = async (req, res) => {
           category: b.category ? String(b.category).slice(0, 100) : null,
           description: b.description ? String(b.description).slice(0, 4000) : null,
           image: b.image ? String(b.image).slice(0, 2_000_000) : null,
+          has_image: !!b.image,
           active: b.active !== false,
         };
         if (b.id) {
@@ -133,8 +134,8 @@ module.exports = async (req, res) => {
       case 'chat_thread': {
         const phone = String(req.query.phone || '');
         if (!/^\d{8,15}$/.test(phone)) return kirim(res, 400, { ok: false, error: 'Nomor tidak valid' });
-        const rows = await db('GET', 'chat_messages', { query: `?phone=eq.${q(phone)}&select=sender,body,created_at&order=created_at.asc&limit=300` });
-        return kirim(res, 200, { ok: true, messages: rows });
+        const rows = await db('GET', 'chat_messages', { query: `?phone=eq.${q(phone)}&select=sender,body,created_at&order=created_at.desc&limit=300` });
+        return kirim(res, 200, { ok: true, messages: rows.reverse() });
       }
       case 'chat_reply': {
         const phone = String(b.phone || '');

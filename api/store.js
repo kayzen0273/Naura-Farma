@@ -9,10 +9,12 @@ module.exports = async (req, res) => {
   try {
     const [settingRows, products] = await Promise.all([
       db('GET', 'store_settings', { query: '?select=key,value' }),
-      db('GET', 'products', { query: '?active=eq.true&select=id,name,price,stock,image,category,description&order=id.asc' }),
+      db('GET', 'products', { query: '?active=eq.true&select=id,name,price,stock,category,description,has_image&order=id.asc' }),
     ]);
     const settings = Object.fromEntries(settingRows.map(r => [r.key, r.value]));
-    return res.status(200).json({ ok: true, settings, products });
+    // Foto tidak ikut di daftar. Dimuat lewat /api/product-image?id=...
+    const ringan = products.map(p => ({ ...p, image: p.has_image ? `/api/product-image?id=${p.id}` : null, has_image: undefined }));
+    return res.status(200).json({ ok: true, settings, products: ringan });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });
   }

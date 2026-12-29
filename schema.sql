@@ -70,6 +70,7 @@ create table if not exists products (
   price        int not null check (price >= 0),
   stock        int not null default 0 check (stock >= 0),
   image        text,
+  has_image    boolean not null default false,
   category     text,
   description  text,
   active       boolean not null default true,
