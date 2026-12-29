@@ -30,6 +30,11 @@ main .co .mcek{width:20px;height:20px}
 main .co .infoB,main .co .warnB{margin:0 10px 8px;padding:8px 12px;font-size:12.5px;border-radius:10px}
 main .co .storehd .toko2{font-size:14px}
 main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
+.psaya{margin:14px 15px 0;border:1px solid #eee;border-radius:10px;background:#fff}
+.pshd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;font-size:14.5px}
+.pshd button{display:flex;align-items:center;gap:2px;color:#666;font-size:12px}
+.psgrid{display:grid;grid-template-columns:repeat(4,1fr);padding:2px 4px 10px}
+.psgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#222;text-align:center}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="id">
@@ -697,12 +702,22 @@ function bantuan(){return `<div style="background:#fdf1e7;padding:22px 12px 20px
 <h3 style="margin:30px 20px 8px;font-size:14px;font-family:Roboto">Hubungi Kami</h3><div class="list plain">${row(line(IC.surat),'Email<br>'+KONTAK.email,'data-info="Email"',0,'#e53945')}${row(line(IC.wa),'WhatsApp<br>'+KONTAK.wa,'data-info="WhatsApp"',0,'#128c7e')}</div>
 <p style="text-align:center;color:#777;padding:22px 30px 18px">Pelayanan Customer Service dilakukan jam 08:00 - 21:00 WIB, Senin s/d Minggu, termasuk hari libur nasional.</p><p style="background:var(--soft);text-align:center;color:#777;padding:25px">© 2026 ${TOKO}</p>`}
 
+const STATUS=[
+ ['Belum Bayar','M3 7h18v13H3zM6 7l10-4 2 4M21 11h-5v5h5'],
+ ['Dikemas','M4 8l2-4h12l2 4v12H4zM4 8h16M10 4v9l2-2 2 2V4'],
+ ['Dikirim','M2 5h12v11H2zM14 9h4l4 4v3h-8M6 16a2 2 0 100 4 2 2 0 000-4zM17 16a2 2 0 100 4 2 2 0 000-4z'],
+ ['Beri Penilaian','M12 2a10 10 0 100 20 10 10 0 000-20zM12 6.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z']
+];
+let pesananTab=0;
+const pesananSaya=()=>`<div class="psaya"><div class="pshd"><b>Pesanan Saya</b><button class="hf" data-go="transaksi">Lihat Riwayat Pesanan ${line('M9 6l6 6-6 6',16)}</button></div><div class="psgrid">${STATUS.map(([t,p],i)=>`<button class="hf" ${i===3?'data-go="ulasan"':`data-pesanan="${i}"`}>${line(p,30)}<span>${t}</span></button>`).join('')}</div></div>`;
+const pesanan=()=>`<div class="rtabs hf">${STATUS.slice(0,3).map(([t],i)=>`<button class="${i===pesananTab?'on':''}" data-pesanan="${i}">${t}</button>`).join('')}</div>`+empty(sad,'Belum Ada Pesanan',`Belum ada pesanan dengan status ${STATUS[pesananTab][0]}.`,'Cari Produk');
 function akun(){
  const qr=QRP;
  const box=list=>`<div class="list boxed">${list.map(([t,k,a,bang])=>row(line(IC[k]),t,a,bang)).join('')}</div>`;
  return `<div style="display:flex;gap:15px;align-items:center;padding:10px 15px">${sv(c(27,27,26,'#fff')+c(27,23,12,'#fbd3b0')+d('M14 22q-1-17 14-17 14 1 12 17-6-9-13-7t-13 7z','#7a3f10')+d('M10 46q17-22 34 0-17 13-34 0z',B)+d('M27 1a26 26 0 100 52 26 26 0 000-52',0,B),'0 0 54 54',54)}<div><h2 style="font-size:20px">aqua gelas</h2><button class="hf" data-info="Poin" style="color:var(--b);font-weight:700;margin-top:8px">● 0 Points ›</button></div></div>
 <div style="margin:12px 15px 0;height:114px;border-radius:9px;color:#fff;background:linear-gradient(115deg,#2b49ae,#1f9be0 55%,#8fd2ee);position:relative;padding:10px 12px"><h2>${TOKO}</h2><p class="hf" style="font-size:14px;margin-top:34px;letter-spacing:.5px;display:flex;align-items:center;gap:10px">1220 2625 0013 9915<button aria-label="Salin nomor kartu" data-salin="1220262500139915" style="display:grid;place-items:center;color:#fff"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#2b8fe0" stroke-width="1.6"/></svg></button></p><p>aqua gelas</p><button data-member aria-label="Lihat QR membership" style="position:absolute;right:11px;top:10px;background:#fff;border-radius:7px;padding:9px"><svg viewBox="0 0 21 21" width="70" height="70" shape-rendering="crispEdges">${qr}</svg></button></div>
 <div style="margin:16px 16px 0;border-radius:9px;color:#fff;background:linear-gradient(100deg,#2b49ae,#3f9ff0);display:flex;gap:8px;align-items:center;padding:12px"><p style="flex:1;line-height:18px">Ajak temanmu, dapatkan hadiah menarik!</p><b class="hf" style="border:1px solid #fff;border-radius:8px;padding:8px 14px;font-size:14px;letter-spacing:1px">AQUJTH</b><span style="display:flex;gap:8px"><button aria-label="Salin kode referral" data-salin="AQUJTH" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#7db7f0" stroke-width="1.6"/></svg></button><button aria-label="Bagikan kode referral" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.6 10.6l6.8-3.8M8.6 13.4l6.8 3.8" stroke="#fff" stroke-width="2"/><circle cx="18" cy="5.5" r="3" fill="#fff"/><circle cx="6" cy="12" r="3" fill="#fff"/><circle cx="18" cy="18.5" r="3" fill="#fff"/></svg></button></span></div>
+${pesananSaya()}
 <h3 class="sec" style="font-family:Roboto">Transaksi</h3>${box([['Transaksi','nota','data-go="transaksi"'],['Ulasan Produk','jempol','data-go="ulasan"']])}
 <h3 class="sec" style="font-family:Roboto">Akun</h3>${box([['Pengaturan Akun','orang','data-go="pengaturan"',1],['Wishlist','hati','data-go="wishlist"']])}
 <h3 class="sec" style="font-family:Roboto">Bantuan</h3>${box([['Pusat Bantuan','headset','data-go="bantuan"'],['Sarankan Produk','kubus','data-info="Sarankan Produk"']])}
@@ -847,9 +862,9 @@ function setView(v){
   kapsulPlay(ganti);
 }
 
-const PERLU_MASUK=['akun','pengaturan','ulasan','transaksi','wishlist'];
+const PERLU_MASUK=['pesanan','akun','pengaturan','ulasan','transaksi','wishlist'];
 
-const PAGES={masuk:['Masuk atau Daftar',masuk],home:['',home],kategori:['',kategori],promo:['Promo',promo],akun:['Akun Saya',akun],bantuan:['Pusat Bantuan',bantuan],pengaturan:['Pengaturan Akun',pengaturan],ulasan:['Ulasan Produk',ulasan],transaksi:['Transaksi',()=>empty(bags,'Belum Ada Transaksi',`Nikmati promo menarik untuk pembelian pertama Anda di ${TOKO}. Yuk, mulai belanja sekarang!`,'Kembali Belanja')],wishlist:['Wishlist',wishlist],keranjang:['Keranjang',keranjang],
+const PAGES={pesanan:['Pesanan Saya',pesanan],masuk:['Masuk atau Daftar',masuk],home:['',home],kategori:['',kategori],promo:['Promo',promo],akun:['Akun Saya',akun],bantuan:['Pusat Bantuan',bantuan],pengaturan:['Pengaturan Akun',pengaturan],ulasan:['Ulasan Produk',ulasan],transaksi:['Transaksi',()=>empty(bags,'Belum Ada Transaksi',`Nikmati promo menarik untuk pembelian pertama Anda di ${TOKO}. Yuk, mulai belanja sekarang!`,'Kembali Belanja')],wishlist:['Wishlist',wishlist],keranjang:['Keranjang',keranjang],
  apotek:['Apotek Kami',()=>`<img src="${FOTO_TOKO}" alt="" style="width:100%"><h3 style="margin:14px 15px 6px">${TOKO}</h3><p style="margin:0 15px;color:#555;line-height:19px">${ALAMAT}</p>`],
  artikel:['Artikel Kesehatan',()=>ARTIKEL.map(([k,t])=>row(line(IC.nota),t,`data-info="${t}"`)).join('')]};
 let page='home';
@@ -1245,6 +1260,7 @@ else if('izinya' in x){mintaLokasi()}
 else if('izintidak' in x){izinOpen=false;render()}
 else if(x.metode){metode=x.metode;save();render()}
 else if(x.pilihbayar){pilihanBayar=x.pilihbayar;const y=scrollY;render();scrollTo(0,y)}
+else if(x.pesanan!==undefined){pesananTab=+x.pesanan;if(page==='pesanan')render();else{stack.push(page);go('pesanan')}}
 else if(x.bayarlangsung){bayar=x.bayarlangsung;save();const y=scrollY;render();scrollTo(0,y)}
 else if('okbayar' in x){bayar=pilihanBayar||bayarAktif();pilihanBayar=null;save();go(stack.pop()||'checkout')}
 else if('pesan' in x){dialog('<h3>Pemesanan belum aktif</h3><p style="margin-top:8px">Pesanan dan pembayaran belum dikirim ke apotek.</p>')}
