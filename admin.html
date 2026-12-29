@@ -10,7 +10,9 @@
   body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
   header{background:linear-gradient(135deg,var(--b),var(--b2));color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(35,132,198,.25)}
   .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-  .logo{width:34px;height:34px;border-radius:10px;background:#fff;color:var(--b);display:grid;place-items:center;font-weight:800}
+  .logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+  .logo img{width:72%;height:auto;display:block}
+  .logo.big{width:64px;height:64px;border-radius:16px;margin:0 auto 12px;background:linear-gradient(135deg,var(--b),var(--b2));box-shadow:0 4px 14px rgba(35,132,198,.25)}
   .brand b{font-size:16px;letter-spacing:.2px}
   .brand small{display:block;opacity:.85;font-size:12px}
   .chip{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12px;white-space:nowrap}
@@ -55,7 +57,6 @@
   .toggle{display:flex;align-items:center;gap:10px;padding:8px 0}
   .toggle input{width:18px;height:18px;accent-color:var(--b)}
   .login{max-width:400px;margin:40px auto}
-  .login .logo{width:52px;height:52px;font-size:22px;margin:0 auto 10px;box-shadow:0 4px 14px rgba(35,132,198,.2)}
   .login h1{text-align:center;font-size:20px;margin:0 0 4px}
   .login p.sub{text-align:center}
   .status{font-weight:700}
@@ -93,14 +94,14 @@
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">N</div><div><b>Naura Farma</b><small>Panel admin</small></div></div>
+  <div class="brand"><div class="logo"><img src="assets/lambang.png" alt="Logo Naura Farma"></div><div><b>Naura Farma</b><small>Panel admin</small></div></div>
   <span id="who" class="chip" hidden></span>
   <button id="keluar" onclick="keluar()" hidden>Keluar</button>
 </header>
 
 <main id="masuk">
   <div class="card login">
-    <div class="logo">N</div>
+    <div class="logo big"><img src="assets/lambang.png" alt="Logo Naura Farma"></div>
     <h1>Masuk admin</h1>
     <p class="sub">Gunakan akun yang sudah diberi akses admin.</p>
     <label>Nomor WhatsApp atau Gmail</label>
