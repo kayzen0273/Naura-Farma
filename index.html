@@ -281,6 +281,9 @@ details.more2 p{font-size:12.5px;line-height:17px;color:#555;margin-top:6px}
 .byr .kopt .nm{font-size:14.5px}
 .byr .kopt .est{font-size:12px;margin-top:1px;line-height:16px}
 .byr .rc2{margin:0}
+.byr-ok{position:sticky;bottom:0;padding:10px 0 12px;background:#fff}
+.byr-ok .coBtn{margin-top:0}
+.byr-ok .coBtn:disabled{background:#cfcfcf}
 .fld{display:block;padding:8px 0 6px;border-bottom:1px solid #ddd;margin:0 15px 14px}
 .fld small{display:block;color:#aaa;font-size:12.5px}
 .fld input{width:100%;border:0;outline:0;font:inherit;font-size:15px;padding:5px 0 3px;background:transparent;color:#111}
@@ -1077,8 +1080,9 @@ const BAYAR=[
 ];
 const ketTunai=()=>metode==='ambil'?'Bayar di kasir saat mengambil pesanan':'Bayar ke kurir saat pesanan diterima';
 const namaBayar=()=>{const m=BAYAR.flatMap(g=>g[1]).find(x=>x[0]===bayar);return m?m[2]:''};
+let pilihanBayar=null;
 function bayarPage(){
- return `<div class="kg byr">${BAYAR.map(([judul,daftar])=>`<h4>${judul}</h4>${daftar.map(([k,logo,nama,ket])=>{const info=k==='tunai'?ketTunai():ket;return `<button class="kopt hf" data-pilihbayar="${k}"><span class="logo">${logo}</span><span style="flex:1;min-width:0"><span class="nm">${nama}</span>${info?`<span class="est">${info}</span>`:''}</span>${radio2(bayar===k)}</button>`}).join('')}`).join('')}</div>`;
+ return `<div class="kg byr">${BAYAR.map(([judul,daftar])=>`<h4>${judul}</h4>${daftar.map(([k,logo,nama,ket])=>{const info=k==='tunai'?ketTunai():ket;return `<button class="kopt hf" data-pilihbayar="${k}"><span class="logo">${logo}</span><span style="flex:1;min-width:0"><span class="nm">${nama}</span>${info?`<span class="est">${info}</span>`:''}</span>${radio2((pilihanBayar||bayar)===k)}</button>`}).join('')}`).join('')}<div class="byr-ok"><button class="coBtn hf" data-okbayar${pilihanBayar||bayar?'':' disabled'}>Konfirmasi</button></div></div>`;
 }
 function checkoutPage(){
  const ids=Object.keys(cart);
@@ -1135,7 +1139,7 @@ const KM_PER_UNIT=0.005, GRATIS_KM=1;
 const kmTxt=km=>km.toFixed(1).replace('.',',')+' km';
 const jarakTxt=km=>'Jarak dari apotek: '+kmTxt(km);
 function kurirGratis(){return !!(alamat&&alamat.jarak!==undefined&&alamat.jarak<=GRATIS_KM)}
-function go(p){if(p==='masuk')lgView='splash';hapusIdx=null;kodeOpen=false;if(p!=='alamat'&&p!=='pinpoint'&&p!=='wilayah'){editIdx=null;alamatDraft=null}page=p;query='';qraw='';semuaObat=false;try{history.replaceState(null,'','#'+p.replace('/','-'))}catch{}render();scrollTo(0,0)}
+function go(p){if(p!=='bayar')pilihanBayar=null;if(p==='masuk')lgView='splash';hapusIdx=null;kodeOpen=false;if(p!=='alamat'&&p!=='pinpoint'&&p!=='wilayah'){editIdx=null;alamatDraft=null}page=p;query='';qraw='';semuaObat=false;try{history.replaceState(null,'','#'+p.replace('/','-'))}catch{}render();scrollTo(0,0)}
 const stack=[];
 const dialog=html=>{$('dlg').className='';$('dBody').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()};
 function detail(i){const f=P[i][5]||{};dialog(`${f.rx?'<p style="color:#c0362c;font-weight:700">Obat keras: wajib resep dokter, diverifikasi apoteker.</p>':''}<img src="${P[i][2]}" alt="" style="display:block;margin:auto;height:170px;max-width:100%;object-fit:contain"><p style="margin-top:12px">${P[i][0]}</p><h3>${rp(P[i][1])}</h3><p style="display:flex;gap:8px;margin-top:12px"><button class="btn hf" ${f.habis?'disabled style="background:#c8c9cd"':`data-add="${i}"`}>${f.habis?'Stok Habis':'+ Keranjang'}</button><button class="btn hf" data-wish="${i}" style="background:var(--b)">${wish.includes(i)?'♥ Tersimpan':'♡ Wishlist'}</button></p>`)}
@@ -1192,7 +1196,8 @@ else if('tambah' in x){if(lokasiIzin)bukaPinTambah();else mintaLokasi()}
 else if('izinya' in x){mintaLokasi()}
 else if('izintidak' in x){izinOpen=false;render()}
 else if(x.metode){metode=x.metode;save();render()}
-else if(x.pilihbayar){bayar=x.pilihbayar;save();go(stack.pop()||'checkout')}
+else if(x.pilihbayar){pilihanBayar=x.pilihbayar;const y=scrollY;render();scrollTo(0,y)}
+else if('okbayar' in x){bayar=pilihanBayar||bayar;pilihanBayar=null;save();go(stack.pop()||'checkout')}
 else if('pesan' in x){dialog('<h3>Pemesanan belum aktif</h3><p style="margin-top:8px">Pesanan dan pembayaran belum dikirim ke apotek.</p>')}
 else if(x.pilihkurir){if(x.pilihkurir==='ambil'){metode='ambil'}else if(!alamat){dialog('<h3>Alamat belum ada</h3><p style="margin-top:8px">Tambahkan alamat pengiriman terlebih dahulu.</p>')}else{metode='kirim';kurir='jne'}save();go(stack.pop()||'checkout')}
 else if('kodebuka' in x){kodeOpen=true;render()}
