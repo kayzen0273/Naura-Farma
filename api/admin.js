@@ -145,6 +145,25 @@ module.exports = async (req, res) => {
         return kirim(res, 200, { ok: true });
       }
 
+      // ---------- Profil admin (foto) ----------
+      case 'profil': {
+        const [p] = await db('GET', 'admin_profiles', { query: `?phone=eq.${q(me.phone)}&select=avatar` });
+        return kirim(res, 200, { ok: true, phone: me.phone, role: me.role, avatar: p ? p.avatar : null });
+      }
+      case 'avatar_save': {
+        const gambar = b.avatar == null ? null : String(b.avatar);
+        if (gambar !== null && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(gambar)) {
+          return kirim(res, 400, { ok: false, error: 'Format foto tidak didukung' });
+        }
+        if (gambar !== null && gambar.length > 400000) return kirim(res, 400, { ok: false, error: 'Foto terlalu besar' });
+        await db('POST', 'admin_profiles', {
+          query: '?on_conflict=phone',
+          body: { phone: me.phone, avatar: gambar, updated_at: new Date().toISOString() },
+          prefer: 'resolution=merge-duplicates,return=minimal',
+        });
+        return kirim(res, 200, { ok: true });
+      }
+
       // ---------- Developer: role dan akses ----------
       case 'roles': {
         const rows = await db('GET', 'user_roles', { query: '?select=phone,role,updated_at&order=updated_at.desc' });

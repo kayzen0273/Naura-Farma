@@ -56,6 +56,15 @@
   .bub.store .muted{color:rgba(255,255,255,.8)}
   .toggle{display:flex;align-items:center;gap:10px;padding:8px 0}
   .toggle input{width:18px;height:18px;accent-color:var(--b)}
+  .avatar-btn{background:rgba(255,255,255,.2)!important;padding:0!important;width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+  .avatar-btn img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar-btn .inisial{color:#fff;font-weight:800;font-size:14px}
+  .profil{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .profil .foto{width:112px;height:112px;border-radius:50%;overflow:hidden;background:#eef3f9;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 2px 10px rgba(16,24,40,.12)}
+  .profil .foto img{width:100%;height:100%;object-fit:cover}
+  .profil .foto span{font-size:34px;font-weight:800;color:var(--b)}
+  .profil .info{flex:1;min-width:0}
+  .profil input[type=file]{width:100%;max-width:100%;font-size:13px}
   .login{max-width:400px;margin:40px auto}
   .login h1{text-align:center;font-size:20px;margin:0 0 4px}
   .login p.sub{text-align:center}
@@ -65,6 +74,10 @@
     .chatwrap{grid-template-columns:1fr}
   }
   @media (max-width:760px){
+    #who{display:none!important}
+    .profil{flex-direction:column;align-items:flex-start}
+    .profil .foto{width:96px;height:96px}
+    .brand b{font-size:15px}
     header{padding:12px 14px}
     main{padding:12px}
     .card{padding:14px;border-radius:12px}
@@ -96,6 +109,7 @@
 <header>
   <div class="brand"><div class="logo"><img src="assets/lambang.png" alt="Logo Naura Farma"></div><div><b>Naura Farma</b><small>Panel admin</small></div></div>
   <span id="who" class="chip" hidden></span>
+  <button id="avatarBtn" class="avatar-btn" onclick="buka('profil')" title="Profil admin" hidden><img id="avatarHdr" alt=""></button>
   <button id="keluar" onclick="keluar()" hidden>Keluar</button>
 </header>
 
@@ -161,9 +175,11 @@ async function mulai(){
   document.getElementById('masuk').hidden=true;
   document.getElementById('app').hidden=false;
   document.getElementById('keluar').hidden=false;
+  muatAvatar();
   const who=document.getElementById('who');who.hidden=false;who.innerHTML=(ME.role==='developer'?'<span class="tag dev">Developer</span> ':'')+esc(ME.phone);
   const tabs=ME.fitur.map(f=>[f,NAMA_FITUR[f]]);
   if(ME.role==='developer')tabs.push(['akses','Role & Akses']);
+  tabs.push(['profil','Profil saya']);
   document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" onclick="buka('${k}')">${esc(n)}</button>`).join('');
   buka(tabs[0]?tabs[0][0]:null);
 }
@@ -181,7 +197,7 @@ async function buka(k){
   if(!k){isi.innerHTML='<div class="card">Tidak ada fitur yang aktif untuk akunmu.</div>';return}
   isi.innerHTML='<p class="muted">Memuat...</p>';
   try{
-    await ({produk:panelProduk,pesanan:panelPesanan,pelanggan:panelPelanggan,pengaturan:panelPengaturan,chat:panelChat,akses:panelAkses})[k](isi);
+    await ({produk:panelProduk,pesanan:panelPesanan,pelanggan:panelPelanggan,pengaturan:panelPengaturan,chat:panelChat,akses:panelAkses,profil:panelProfil})[k](isi);
     labelKolom(isi);
   }catch(e){isi.innerHTML='<div class="card"><p class="msg err" style="display:block">'+esc(e.message)+'</p></div>'}
 }
@@ -330,6 +346,68 @@ async function beriRole(){
   const phone=document.getElementById('rPhone').value.replace(/\D/g,'');
   const role=document.getElementById('rRole').value;
   try{await kirimAksi('role_set',{phone,role});buka('akses')}catch(e){alert(e.message)}
+}
+
+// ===== Profil admin: foto =====
+function inisial(){return 'AD'}
+function pasangAvatar(url){
+  const btn=document.getElementById('avatarBtn'),img=document.getElementById('avatarHdr');
+  btn.hidden=false;
+  if(url){img.hidden=false;img.src=url;btn.querySelector('.inisial')?.remove()}
+  else{img.hidden=true;if(!btn.querySelector('.inisial')){const t=document.createElement('span');t.className='inisial';t.textContent=inisial();btn.appendChild(t)}}
+}
+async function muatAvatar(){
+  try{const d=await aksi('profil');ME.avatar=d.avatar;pasangAvatar(d.avatar)}catch{}
+}
+// Foto diubah ke kotak 256 px (dipotong di tengah) supaya ringan
+function fotoKecil(file){
+  return new Promise((ok,gagal)=>{
+    if(!file)return gagal(new Error('Pilih foto dulu'));
+    if(file.size>8e6)return gagal(new Error('Foto terlalu besar (maks. 8 MB)'));
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      const sisi=Math.min(img.width,img.height),ukuran=256;
+      const c=document.createElement('canvas');c.width=ukuran;c.height=ukuran;
+      const x=c.getContext('2d');
+      x.drawImage(img,(img.width-sisi)/2,(img.height-sisi)/2,sisi,sisi,0,0,ukuran,ukuran);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg',0.85));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);gagal(new Error('File bukan gambar yang bisa dibaca'))};
+    img.src=url;
+  });
+}
+async function panelProfil(isi){
+  const d=await aksi('profil');
+  ME.avatar=d.avatar;
+  isi.innerHTML=`<div class="card"><h2>Profil saya</h2><p class="sub">Foto ini tampil di pojok kanan atas halaman admin.</p>
+    <div class="profil">
+      <div class="foto">${d.avatar?`<img src="${d.avatar}" alt="Foto profil">`:`<span>${inisial()}</span>`}</div>
+      <div class="info">
+        <div><b>${esc(ME.phone)}</b></div>
+        <div style="margin:6px 0 14px"><span class="tag ${ME.role==='developer'?'dev':''}">${ME.role==='developer'?'Developer':'Admin'}</span></div>
+        <input type="file" id="fotoAdmin" accept="image/*" style="width:auto">
+        <p class="muted" style="margin:6px 0 12px">JPG, PNG, atau WebP. Foto akan dipotong jadi persegi.</p>
+        <button class="btn" onclick="simpanAvatar()">Simpan foto</button>
+        ${d.avatar?'<button class="btn ghost" style="margin-left:8px" onclick="hapusAvatar()">Hapus foto</button>':''}
+        <p class="msg" id="pesanProfil"></p>
+      </div>
+    </div></div>`;
+}
+async function simpanAvatar(){
+  const el=document.getElementById('pesanProfil');
+  try{
+    const url=await fotoKecil(document.getElementById('fotoAdmin').files[0]);
+    await kirimAksi('avatar_save',{avatar:url});
+    ME.avatar=url;pasangAvatar(url);
+    await panelProfil(document.getElementById('isi'));
+    pesan(document.getElementById('pesanProfil'),'Foto profil tersimpan','ok');
+  }catch(e){pesan(el,e.message)}
+}
+async function hapusAvatar(){
+  if(!confirm('Hapus foto profil?'))return;
+  try{await kirimAksi('avatar_save',{avatar:null});ME.avatar=null;pasangAvatar(null);await panelProfil(document.getElementById('isi'))}catch(e){alert(e.message)}
 }
 
 if(TOKEN())mulai();

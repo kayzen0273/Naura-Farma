@@ -115,6 +115,14 @@ create table if not exists chat_messages (
 alter table chat_messages enable row level security;
 create index if not exists chat_messages_phone_idx on chat_messages (phone, created_at);
 
+-- Foto profil admin (dikelola sendiri oleh tiap admin)
+create table if not exists admin_profiles (
+  phone       text primary key,
+  avatar      text,
+  updated_at  timestamptz not null default now()
+);
+alter table admin_profiles enable row level security;
+
 -- Stok produk diubah lewat fungsi ini supaya aman dari pesanan yang masuk bersamaan.
 create or replace function decrement_stock(p_id bigint, p_qty int) returns boolean
 language plpgsql as $$
