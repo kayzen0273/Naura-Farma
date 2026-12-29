@@ -43,14 +43,14 @@
   button.kat{border:1px solid #cfe2f3;background:#fff;color:var(--b);cursor:pointer;font-family:inherit}
   button.kat:hover{background:#e8f2fb}
   .lapis{position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:25}
-  main#isi{padding:24px;max-width:1120px;width:100%;margin:0 auto}
+  main#isi{padding:16px 20px;max-width:1120px;width:100%;margin:0 auto}
   main{padding:20px;max-width:1120px;margin:0 auto}
-  .card{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(16,24,40,.04)}
-  .card h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-  .sub{color:var(--mu);font-size:13px;margin:-6px 0 12px}
+  .card{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(16,24,40,.04)}
+  .card h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .sub{color:var(--mu);font-size:12.5px;margin:-4px 0 8px}
   .scroll{overflow-x:auto;margin:0 -4px}
   table{width:100%;border-collapse:separate;border-spacing:0;min-width:560px}
-  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--ln);vertical-align:top}
   th{color:var(--mu);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:#fafbfd}
   tr:hover td{background:#fbfdff}
   input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #d5dee9;border-radius:10px;width:100%;background:#fff;color:var(--tx)}
@@ -95,7 +95,7 @@
   .status.baru{color:var(--b)} .status.diproses{color:#b7791f} .status.dikirim{color:#6b46c1} .status.selesai{color:var(--ok)} .status.dibatalkan{color:var(--bad)}
   /* Tabel pesanan: kolom ringkas, harga & waktu tidak pecah */
   td.nw{white-space:nowrap}
-  td a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-top:6px;padding:5px 11px;border-radius:999px;background:#eaf4fc;color:var(--b);font-weight:700;font-size:12px;text-decoration:none;border:1px solid #cfe5f7}
+  td a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-top:4px;padding:4px 10px;border-radius:999px;background:#eaf4fc;color:var(--b);font-weight:700;font-size:12px;text-decoration:none;border:1px solid #cfe5f7}
   td a:hover{background:#dcedfa}
   td a::after{content:"\2197";font-size:13px;line-height:1}
   .alamat{font-weight:600;color:var(--tx)}
@@ -116,20 +116,20 @@
     .brand b{font-size:15px}
     header{padding:12px 14px}
     main{padding:12px}
-    .card{padding:14px;border-radius:12px}
+    .card{padding:10px 12px;border-radius:12px}
     .card h2{font-size:15px}
     .scroll{overflow:visible;margin:0}
     table,thead,tbody,tr,td{display:block;width:100%}
     table{min-width:0}
     thead,tr:has(>th){display:none}
-    tr{border:1px solid var(--ln);border-radius:12px;padding:6px 12px;margin-bottom:10px;background:#fff}
+    tr{border:1px solid var(--ln);border-radius:10px;padding:2px 10px;margin-bottom:8px;background:#fff}
     tr:hover td{background:none}
-    td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;text-align:right;word-break:break-word}
+    td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;text-align:right;word-break:break-word}
     td::before{content:attr(data-l);flex:0 0 40%;text-align:left;font-weight:600;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding-top:2px}
-    td.cell-alamat{display:block;text-align:left}
+    td.cell-alamat{display:block;text-align:left;padding:4px 0}
     td.cell-alamat::before{display:block;margin-bottom:4px}
     td.cell-alamat td,td.cell-alamat a{white-space:normal}
-    td a{white-space:normal;margin-top:8px}
+    td a{white-space:normal;margin-top:4px}
     td[data-l=""]::before,td[colspan]::before{display:none}
     td[colspan]{justify-content:center;text-align:center}
     td select{width:auto;max-width:60%}
