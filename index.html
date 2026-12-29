@@ -871,7 +871,7 @@ function alamatForm(){
  </div>`;
 }
 
-const TOKO_KOOR=[-6.3274,108.3225];
+const TOKO_KOOR=[-6.539649,108.352529];
 let lokasiKoor=null, peta=null;
 const muatLeaflet=()=>new Promise((ok,err)=>{if(window.L)return ok(window.L);const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);const js=document.createElement('script');js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';js.onload=()=>ok(window.L);js.onerror=err;document.head.appendChild(js)});
 function hitungKm(a,b){const R=6371,rad=x=>x*Math.PI/180;const dLa=rad(b[0]-a[0]),dLo=rad(b[1]-a[1]);const h=Math.sin(dLa/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLo/2)**2;return R*2*Math.asin(Math.sqrt(h))}
