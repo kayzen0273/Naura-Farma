@@ -1104,6 +1104,7 @@ function checkoutPage(){
    <div class="subrow"><span>Subtotal harga</span><span><b>${rp(sub)}</b> ${line('M6 9l6 6 6-6',20)}</span></div></div>
   </div>
   <button class="kuprow hf" data-go="kupon"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><rect x="1" y="6" width="38" height="22" rx="4" fill="#2f86de"/><rect x="20" y="2" width="16" height="10" rx="2" transform="rotate(-18 28 7)" fill="#ffb020"/><circle cx="10" cy="13" r="2.4" fill="#fff"/><circle cx="25" cy="21" r="2.4" fill="#fff"/><path d="M28 10L12 24" stroke="#fff" stroke-width="2"/></svg><b style="font-weight:800;font-size:17px">Gunakan Kupon</b><span style="margin-left:auto;color:#888">${line('M9 6l6 6-6 6',20)}</span></button>
+  <div class="blk p0"><div class="kpad"><button class="kurbox hf" data-go="bayar"><span>${namaBayar()||'Pilih Metode Pembayaran'}</span>${line('M9 6l6 6-6 6',20)}</button></div></div>
   <div class="blk p0"><div class="sec" style="border-bottom:0"><b>Rincian Pembelian</b></div>
    <div class="pad15" style="padding-bottom:14px">
    <div class="rinc"><span>Total harga</span><span>${rp(sub)}</span></div>
@@ -1113,7 +1114,6 @@ function checkoutPage(){
   </div>
   ${sel?'':`<div class="infoB"><span style="flex:none;display:flex"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#1e7fd1"/><circle cx="18" cy="11.5" r="2.3" fill="#fff"/><rect x="16.1" y="16" width="3.8" height="11.5" rx="1.6" fill="#fff"/></svg></span><span>Pilih pengiriman terlebih dahulu sebelum bayar</span></div>`}
   ${adaRx?`<div class="warnB"><span style="flex:none;display:flex"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L22.5 21h-21z" fill="#e53945"/><rect x="10.9" y="9" width="2.2" height="7" rx="1" fill="#fff"/><circle cx="12" cy="18.2" r="1.3" fill="#fff"/></svg></span><span>Ada produk yang memerlukan Konsultasi sebelum pesanan dapat di proses</span></div>`:''}
-  <div class="blk p0"><div class="kpad"><button class="kurbox hf" data-go="bayar"><span>${namaBayar()||'Pilih Metode Pembayaran'}</span>${line('M9 6l6 6-6 6',20)}</button></div></div>
   <div class="kbar cobar"><div><div class="ct">Total <b>${rp(sub+ongkir)}</b></div>${gratis?`<div class="ch">Hemat <b>${rp(18000)}</b></div>`:''}</div><button class="hf" ${namaBayar()&&sel?'data-pesan':`data-go="${sel?'bayar':'kurir'}"`}>Buat Pesanan</button></div>
  </div>`;
 }
