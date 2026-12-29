@@ -1,0 +1,184 @@
+[
+{
+"id": 0,
+"nama": "Betadine Mouthwash & Gargle 190 ml",
+"harga": 48500,
+"rx": false,
+"habis": false
+},
+{
+"id": 1,
+"nama": "Sterimar Nose Hygiene And Comfort Nasal Spray",
+"harga": 183700,
+"rx": false,
+"habis": false
+},
+{
+"id": 2,
+"nama": "New Lungene Swab Antigen Rapid Test isi 5",
+"harga": 102500,
+"rx": false,
+"habis": false
+},
+{
+"id": 3,
+"nama": "Banana Boat Simply Protect Aqua Daily Moisture",
+"harga": 186000,
+"rx": false,
+"habis": false
+},
+{
+"id": 4,
+"nama": "Accu-Fine Pen Needle 32G 4 mm",
+"harga": 3290,
+"rx": false,
+"habis": false
+},
+{
+"id": 5,
+"nama": "Sterimar Nose Prone To Cold Nasal Spray 50 ml",
+"harga": 185000,
+"rx": false,
+"habis": false
+},
+{
+"id": 6,
+"nama": "DHC Vitamin C + B2 14 Capsules",
+"harga": 40500,
+"rx": false,
+"habis": false
+},
+{
+"id": 7,
+"nama": "Cetaphil Gentle Skin Cleanser 1000 ml",
+"harga": 404400,
+"rx": false,
+"habis": false
+},
+{
+"id": 8,
+"nama": "Bio Oil 200 ml",
+"harga": 395000,
+"rx": false,
+"habis": false
+},
+{
+"id": 9,
+"nama": "Cetaphil Gentle Skin Cleanser 500 ml",
+"harga": 287000,
+"rx": false,
+"habis": false
+},
+{
+"id": 10,
+"nama": "Amaryl 3 mg",
+"harga": 17000,
+"rx": true,
+"habis": true
+},
+{
+"id": 11,
+"nama": "Forxiga 5 mg",
+"harga": 30500,
+"rx": true,
+"habis": true
+},
+{
+"id": 12,
+"nama": "Metformin 500 mg Hexp",
+"harga": 400,
+"rx": true,
+"habis": true
+},
+{
+"id": 13,
+"nama": "Gludepatic 500 mg",
+"harga": 8000,
+"rx": true,
+"habis": true
+},
+{
+"id": 14,
+"nama": "Renabetic 5 mg",
+"harga": 425,
+"rx": true,
+"habis": false
+},
+{
+"id": 15,
+"nama": "Sansulin Rapid Dispopen 100 IU Injection 3 ml",
+"harga": 245000,
+"rx": true,
+"habis": false
+},
+{
+"id": 16,
+"nama": "Sansulin Log-G Dispopen 100 IU Injection 3 ml",
+"harga": 280000,
+"rx": true,
+"habis": false
+},
+{
+"id": 17,
+"nama": "Tresiba Flex Touch 100 UI Injection 3 ml",
+"harga": 393600,
+"rx": true,
+"habis": true
+},
+{
+"id": 18,
+"nama": "Actos 15 mg",
+"harga": 10800,
+"rx": true,
+"habis": false
+},
+{
+"id": 19,
+"nama": "Forxiga 10 mg",
+"harga": 29100,
+"rx": true,
+"habis": false
+},
+{
+"id": 20,
+"nama": "Acarbose 100 mg Dexa",
+"harga": 2400,
+"rx": true,
+"habis": false
+},
+{
+"id": 21,
+"nama": "Amaryl 1 mg",
+"harga": 5800,
+"rx": true,
+"habis": false
+},
+{
+"id": 22,
+"nama": "Glucophage XR 500 mg",
+"harga": 4000,
+"rx": true,
+"habis": false
+},
+{
+"id": 23,
+"nama": "Diamicron MR 60 mg",
+"harga": 11400,
+"rx": true,
+"habis": false
+},
+{
+"id": 24,
+"nama": "Amadiab 3 mg",
+"harga": 10200,
+"rx": true,
+"habis": true
+},
+{
+"id": 25,
+"nama": "Janumet 50 mg/1000 mg",
+"harga": 13800,
+"rx": true,
+"habis": false
+}
+]

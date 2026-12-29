@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin Naura Farma</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 system-ui,sans-serif;background:#eef1f4;color:#111;max-width:640px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#fff;font-weight:800}
+nav{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid #e3e6ea;position:sticky;top:0}
+nav button{flex:1;background:none;color:#777;border-radius:0;padding:10px;white-space:nowrap}
+nav button.on{color:#f57c20;border-bottom:2px solid #f57c20}
+main{padding:10px}
+.k{background:#fff;border-radius:10px;padding:12px;margin-bottom:8px;overflow-wrap:anywhere}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+small{color:#777}
+button,select,input,textarea{font:inherit}
+button{border:0;border-radius:8px;background:#f57c20;color:#fff;font-weight:700;padding:8px 14px;cursor:pointer}
+button.abu{background:#eee;color:#333}
+input,select,textarea{width:100%;border:1px solid #ddd;border-radius:8px;padding:8px;margin:4px 0 8px;background:#fff}
+input[type=checkbox]{width:auto;margin:0 6px 0 0}
+a{color:#1d6fd1;font-weight:700}
+img.f{width:48px;height:48px;object-fit:contain;flex:none}
+.b{max-width:85%;padding:6px 10px;border-radius:10px;background:#f1f3f5;margin:4px 0;width:fit-content}
+.b.admin{margin-left:auto;background:#ffe9d6}
+</style>
+</head>
+<body>
+<header><span>Admin Naura Farma</span><button class="abu" id="keluar" hidden>Keluar</button></header>
+<nav id="nav" hidden></nav>
+<main id="main"></main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp. '+Number(n||0).toLocaleString('id-ID');
+const TAB={pesanan:'Pesanan',produk:'Produk',chat:'Chat',pelanggan:'Pelanggan',pengaturan:'Toko'};
+const STATUS={belum_bayar:'Belum Bayar',dikemas:'Dikemas',dikirim:'Dikirim',selesai:'Selesai',batal:'Batal'};
+const BAYAR={tunai:'COD',qris:'QRIS',bca:'BCA',bri:'BRI',bni:'BNI',mandiri:'Mandiri',dana:'DANA',gopay:'GoPay',ovo:'OVO'};
+const KAT=['otc','resep','beauty','care','baby','vitamin','covid','tools','diabetes'];
+let token=sessionStorage.getItem('naura_admin'), tab='pesanan', data=null, edit=null, lawan=null, foto=null;
+
+async function api(body,ambil){
+ const r=await fetch('/api/admin'+(ambil?'?data='+ambil:''),{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(token||'')},body:body?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401&&body?.aksi!=='masuk'){keluar();throw new Error('Silakan masuk lagi')}
+ if(!r.ok)throw new Error(d.error||'Gagal menghubungi server');
+ return d;
+}
+function keluar(){token=null;sessionStorage.removeItem('naura_admin');gambar()}
+async function muat(){
+ const t=tab;
+ try{const d=(await api(null,t)).data;if(t===tab){data=d;gambar()}}catch(e){if(token)$('main').innerHTML=`<div class="k">${esc(e.message)}</div>`}
+}
+const maps=a=>'https://www.google.com/maps?q='+encodeURIComponent(a.koor?a.koor.join(','):[a.detail,a.kel,a.kec,a.kota,a.prov].filter(Boolean).join(', '));
+
+const HAL={
+ pesanan:()=>data.map(p=>{const a=p.alamat;return `<div class="k"><div class="r"><b>#${p.id} · ${rp(p.total)}</b><small>${new Date(p.created_at).toLocaleString('id-ID')}</small></div>
+  <div>${p.items.map(i=>`${i.qty}× ${esc(i.nama)}${i.rx?' <b style="color:#c0362c">(resep)</b>':''}`).join('<br>')}</div>
+  <small>${esc(BAYAR[p.bayar]||p.bayar)} · ${p.pengiriman==='ambil'?'Ambil di apotek':'Ongkir '+rp(p.ongkir)} · ${esc(p.phone)}</small>
+  ${a?`<div style="margin-top:6px"><b>${esc(a.nama)}</b> ${esc(a.telp)}<br>${esc([a.detail,a.patokan,a.kel,a.kec,a.kota,a.prov,a.pos].filter(Boolean).join(', '))}<br><a href="${esc(maps(a))}" target="_blank" rel="noopener">Buka di Google Maps</a>${a.koor?'':' <small>(dari teks alamat, tanpa koordinat)</small>'}</div>`:''}
+  <select data-status="${p.id}">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${k===p.status?' selected':''}>${v}</option>`).join('')}</select></div>`}).join('')||'<div class="k">Belum ada pesanan.</div>',
+
+ produk:()=>{
+  if(edit){const p=edit;return `<form class="k" id="fprod"><b>${p.id===null?'Produk baru':'Ubah produk'}</b>
+   <input name="nama" placeholder="Nama produk" required value="${esc(p.nama)}">
+   <input name="harga" type="number" min="0" placeholder="Harga" required value="${esc(p.harga)}">
+   <input name="stok" type="number" min="0" placeholder="Stok (kosong = tidak dihitung)" value="${esc(p.stok)}">
+   <select name="kategori"><option value="">Kategori (tetap)</option>${KAT.map(k=>`<option${k===p.kategori?' selected':''}>${k}</option>`).join('')}</select>
+   <small>Foto</small><input type="file" accept="image/*" id="ffoto">
+   <label><input type="checkbox" name="rx"${p.rx?' checked':''}>Wajib resep</label><br>
+   <label><input type="checkbox" name="aktif"${p.aktif!==false?' checked':''}>Tampilkan di toko</label>
+   <div class="r" style="margin-top:10px"><button type="button" class="abu" data-batal>Batal</button><button>Simpan</button></div></form>`}
+  return '<button data-baru style="width:100%;margin-bottom:8px">+ Tambah produk</button>'+data.map(p=>`<div class="k r">${p.foto?`<img class="f" src="${esc(p.foto)}" alt="">`:''}<span style="flex:1">${esc(p.nama)}<br><small>${rp(p.harga)} · stok ${p.stok??'-'}${p.aktif?'':' · disembunyikan'}</small></span><button class="abu" data-edit="${p.id}">Ubah</button></div>`).join('');
+ },
+
+ chat:()=>{
+  const orang=[...new Set(data.map(c=>c.phone))];
+  if(lawan){return `<button class="abu" data-lawan="">← Semua chat</button><div class="k" style="margin-top:8px"><b>${esc(lawan)}</b>${data.filter(c=>c.phone===lawan).reverse().map(c=>`<div class="b ${c.dari}">${esc(c.teks)}</div>`).join('')}</div><form id="fbalas" class="k"><textarea name="teks" rows="2" placeholder="Tulis balasan" required></textarea><button>Kirim</button></form>`}
+  return orang.map(ph=>{const c=data.find(x=>x.phone===ph);return `<div class="k r"><span><b>${esc(ph)}</b><br><small>${c.dari==='admin'?'Anda: ':''}${esc(c.teks.slice(0,60))}</small></span><button data-lawan="${esc(ph)}">Buka</button></div>`}).join('')||'<div class="k">Belum ada chat.</div>';
+ },
+
+ pelanggan:()=>data.map(u=>`<div class="k"><b>${esc(u.name||'(tanpa nama)')}</b><br>${esc(u.phone)}${u.email?' · '+esc(u.email):''}<br><small>Daftar ${new Date(u.created_at).toLocaleDateString('id-ID')}</small></div>`).join('')||'<div class="k">Belum ada pelanggan.</div>',
+
+ pengaturan:()=>`<form class="k" id="fset"><small>Ongkir (Rp)</small><input name="ongkir" type="number" min="0" required value="${data.ongkir}">
+  <small>Kecamatan gratis ongkir (pisahkan dengan koma)</small><input name="kec" value="${esc(data.gratisKecamatan.join(', '))}">
+  <small>Nomor WhatsApp apotek</small><input name="wa" value="${esc(data.wa)}">
+  <small>Metode pembayaran aktif</small><br>${Object.entries(BAYAR).map(([k,v])=>`<label style="display:inline-block;margin:4px 12px 4px 0"><input type="checkbox" name="bayar" value="${k}"${data.bayar.includes(k)?' checked':''}>${v}</label>`).join('')}
+  <button style="display:block;margin-top:10px">Simpan</button></form>`
+};
+
+function gambar(){
+ $('nav').hidden=$('keluar').hidden=!token;
+ if(!token){$('main').innerHTML='<form class="k" id="fmasuk"><b>Masuk Admin</b><input name="pw" type="password" placeholder="Kata sandi admin" autocomplete="current-password" required><button>Masuk</button></form>';return}
+ $('nav').innerHTML=Object.entries(TAB).map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${v}</button>`).join('');
+ $('main').innerHTML=data===null?'<div class="k">Memuat…</div>':HAL[tab]();
+}
+function buka(t){tab=t;data=null;edit=null;lawan=null;gambar();muat()}
+async function kirim(body){try{await api(body);return true}catch(e){alert(e.message);return false}}
+
+$('keluar').onclick=keluar;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+ if(x.tab)buka(x.tab);
+ else if('baru' in x){edit={id:null,nama:'',harga:'',stok:'',aktif:true};foto=null;gambar()}
+ else if(x.edit){edit=data.find(p=>p.id===+x.edit);foto=edit.foto;gambar()}
+ else if('batal' in x){edit=null;gambar()}
+ else if('lawan' in x){lawan=x.lawan||null;gambar()}
+});
+document.addEventListener('change',async e=>{
+ if(e.target.dataset.status){await kirim({aksi:'status',id:+e.target.dataset.status,status:e.target.value});muat()}
+ if(e.target.id==='ffoto'&&e.target.files[0]){
+  const img=await createImageBitmap(e.target.files[0]),s=Math.min(1,400/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  foto=c.toDataURL('image/jpeg',.8);
+ }
+});
+document.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target,v=new FormData(f);
+ if(f.id==='fmasuk'){try{token=(await api({aksi:'masuk',password:v.get('pw')})).token;sessionStorage.setItem('naura_admin',token);buka(tab)}catch(x){alert(x.message)}}
+ else if(f.id==='fprod'){if(await kirim({aksi:'produk',produk:{id:edit.id,nama:v.get('nama'),harga:+v.get('harga'),stok:v.get('stok')===''?null:+v.get('stok'),kategori:v.get('kategori')||edit.kategori||null,foto,rx:v.has('rx'),aktif:v.has('aktif')}}))buka('produk')}
+ else if(f.id==='fbalas'){if(await kirim({aksi:'balas',phone:lawan,teks:v.get('teks')})){f.reset();muat()}}
+ else if(f.id==='fset'){if(await kirim({aksi:'pengaturan',nilai:{ongkir:+v.get('ongkir'),gratisKecamatan:v.get('kec').split(',').map(s=>s.trim()).filter(Boolean),wa:v.get('wa'),bayar:v.getAll('bayar')}}))alert('Tersimpan')}
+});
+// Pesanan dan chat diperbarui otomatis, kecuali sedang mengetik.
+setInterval(()=>{if(token&&!document.hidden&&(tab==='chat'||tab==='pesanan')&&!['TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!document.querySelector('textarea')?.value)muat()},10000);
+gambar();if(token)muat();
+</script>
+</body>
+</html>
