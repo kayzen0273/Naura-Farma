@@ -263,6 +263,21 @@ details.more2 p{font-size:12.5px;line-height:17px;color:#555;margin-top:6px}
 .apg .sakelar:checked::after{transform:translateX(20px)}
 .apg .simpan{margin:20px 16px 0;width:calc(100% - 32px)}
 .apg .akartu .fld.salah{border-bottom-color:#e53935}
+.apg .akartu .fld small{display:none}
+.apg .akartu .fld{padding:14px 0 10px}
+.apg .area{border-top:0;border-bottom:1px solid #eee;margin:0 16px;padding:0}
+.apg .area summary::after{content:none}
+.apg .area summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0;font-size:15px;color:#111;cursor:pointer}
+.apg .area summary::-webkit-details-marker{display:none}
+.apg .area summary::marker{content:'';font-size:0}
+.apg .area summary{display:flex}
+.apg .area summary .kosong{color:#999}
+.apg .area summary span{flex:1;min-width:0}
+.apg .area[open] summary svg{transform:rotate(90deg)}
+.apg .area summary svg{transition:transform .2s}
+.apg .area .fld:last-child{border-bottom:0}
+.apg .area .fld{margin:0}
+.apg .simpan.mati{background:#cfcfcf}
 .fld{display:block;padding:8px 0 6px;border-bottom:1px solid #ddd;margin:0 15px 14px}
 .fld small{display:block;color:#aaa;font-size:12.5px}
 .fld input{width:100%;border:0;outline:0;font:inherit;font-size:15px;padding:5px 0 3px;background:transparent;color:#111}
@@ -891,15 +906,19 @@ function alamatForm(){
  if(!alamatDraft)alamatDraft=Object.assign({prov:'Jawa Barat',kota:'Indramayu',kec:'Kertasemaya',kel:'',pos:'',detail:'',nama:'',telp:'',label:'Rumah'},(editIdx!==null?daftarAlamat[editIdx]:null)||{});
  const a=alamatDraft;
  const fld=(id,label,val,ph,type='text')=>`<label class="fld"><small>${label}</small><input id="${id}" type="${type}" value="${esc(val||'')}" placeholder="${ph}"></label>`;
+  const wilayah=[a.prov,a.kota,a.kec,a.kel,a.pos].filter(Boolean).join(', ');
  return `<div class="apg">
   <div class="akartu"><button class="cari hf" data-go="pinpoint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg><span>Cari alamatmu di sini</span></button></div>
   <div class="akartu"><h3 class="judul">Alamat</h3>
+  <details class="area"${a.kota&&a.kec&&a.kel&&a.pos?'':' open'}><summary><span class="${wilayah?'':'kosong'}">${wilayah?esc(wilayah):'Provinsi, Kota, Kecamatan, Kode Pos'}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
   ${fld('a_prov','Provinsi',a.prov,'Provinsi')}
   ${fld('a_kota','Kota / Kabupaten',a.kota,'Kota / Kabupaten')}
   ${fld('a_kec','Kecamatan',a.kec,'Kecamatan')}
   ${fld('a_kel','Kelurahan',a.kel,'Kelurahan')}
   ${fld('a_pos','Kode Pos',a.pos,'Kode Pos')}
+  </details>
   ${fld('a_detail','Nama Jalan, Gedung, No. Rumah',a.detail,'Nama Jalan, Gedung, No. Rumah')}
+  ${fld('a_patokan','Detail Lainnya',a.patokan,'Detail Lainnya (Cth: Blok / Unit No., Patokan)')}
   </div>
   <div class="akartu"><h3 class="judul">Informasi Penerima</h3>
   ${fld('a_nama','Nama Lengkap',a.nama,'Nama Lengkap')}
@@ -909,7 +928,7 @@ function alamatForm(){
   <label class="baris"><span>Atur sebagai Alamat Utama</span><input id="a_utama" class="sakelar" type="checkbox" checked></label>
   <div class="baris"><span>Tandai Sebagai:</span><div class="chips">${['Kantor','Rumah'].map(t=>`<button class="chip${a.label===t?' on':''}" data-lbl="${t}">${t}</button>`).join('')}</div></div>
   </div>
-  <button class="simpan hf" data-simpan>Simpan</button>
+  <button class="simpan hf${[a.detail,a.kota,a.nama,a.telp].some(v=>!v)?' mati':''}" data-simpan>Simpan</button>
  </div>`;
 }
 
@@ -1099,7 +1118,7 @@ function copyText(t,btn){
  const fallback=()=>{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()};
  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fallback)}else fallback()}catch(e){fallback()}
 }
-document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('.fld.salah');if(f&&e.target.value.trim())f.classList.remove('salah')});
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('.fld.salah');if(f&&e.target.value.trim())f.classList.remove('salah');const sb=document.querySelector('[data-simpan]');if(sb)sb.classList.toggle('mati',['a_detail','a_kota','a_nama','a_telp'].some(id=>{const el=document.getElementById(id);return el&&!el.value.trim()}))});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const x=b.dataset;
  if('clearq' in x){qraw='';query='';render();$('q')?.focus()}
@@ -1122,9 +1141,9 @@ document.addEventListener('click',e=>{
  const kosong=wajib.filter(id=>!v(id));
  if(kosong.length){
   kosong.forEach(id=>document.getElementById(id).closest('.fld').classList.add('salah'));
-  const f=document.getElementById(kosong[0]);f.scrollIntoView({behavior:'smooth',block:'center'});f.focus();
+  const f=document.getElementById(kosong[0]);const d=f.closest('details');if(d)d.open=true;f.scrollIntoView({behavior:'smooth',block:'center'});f.focus();
  }
- else{const na={label:alamatDraft.label||'Rumah',nama:v('a_nama'),telp:v('a_telp'),detail:v('a_detail'),kota:v('a_kota'),kec:v('a_kec'),prov:v('a_prov'),kel:v('a_kel'),pos:v('a_pos'),jarak:alamatDraft.jarak};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
+ else{const na={label:alamatDraft.label||'Rumah',nama:v('a_nama'),telp:v('a_telp'),detail:v('a_detail'),patokan:v('a_patokan'),kota:v('a_kota'),kec:v('a_kec'),prov:v('a_prov'),kel:v('a_kel'),pos:v('a_pos'),jarak:alamatDraft.jarak};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
 }
 else if('pinok' in x){pinOk()}
 else if(x.pilih!==undefined){alamatIdx=+x.pilih;alamat=daftarAlamat[alamatIdx]||null;save();render()}
