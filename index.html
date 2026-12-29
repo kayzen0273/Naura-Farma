@@ -160,6 +160,12 @@ details.more2 p{font-size:12.5px;line-height:17px;color:#555;margin-top:6px}
 .kbeli{width:190px;height:44px;border-radius:8px;background:var(--o);color:#fff;font-weight:700;font-size:15px;letter-spacing:1px}
 .kbeli:disabled{opacity:.5}
 .co{background:#eef1f4;padding-bottom:90px}
+.co .msemua{background:none;color:#555;font-size:14px;display:flex;align-items:center;gap:2px}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 15px;background:#fff;border:0;border-top:1px solid #eee;text-align:left;font-size:15px;color:#111}
+.mik{width:34px;flex:none;font-size:9px;font-weight:800;color:#444;display:flex;justify-content:center}
+.mnm{flex:1;min-width:0}.mnm small{display:block;color:#888;font-size:12px}
+.mcek{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid #ccc;box-sizing:border-box;display:grid;place-items:center;color:#fff}
+.mcek.on{background:#ee4d2d;border-color:#ee4d2d}
 .cobar{justify-content:flex-end;gap:14px;text-align:right;padding:10px 12px}
 .cobar .ct{font-size:14px;color:#222}.cobar .ct b{font-size:19px;color:var(--o)}
 .cobar .ch{font-size:13px;color:#222}.cobar .ch b{color:var(--o);font-weight:400}
@@ -1077,16 +1083,22 @@ function kurirSel(){return metode==='ambil'?'ambil':(alamat?'jne':null)}
 const tglEst=d=>new Date(Date.now()+d*864e5).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
 const radio2=on=>`<span class="rc2${on?' on':''}">${on?'<i></i>':''}</span>`;
 const BAYAR=[
- ['Bayar Tunai',[['tunai','TUNAI','Bayar Tunai','']]],
+ ['Bayar di Tempat',[['tunai','COD','COD','']]],
  ['QRIS',[['qris','QRIS','QRIS','Bayar dengan aplikasi bank atau e-wallet']]],
  ['Transfer Bank',[['bca','BCA','Bank BCA',''],['bri','BRI','Bank BRI',''],['bni','BNI','Bank BNI',''],['mandiri','MANDIRI','Bank Mandiri','']]],
  ['E-Wallet',[['dana','DANA','DANA',''],['gopay','GOPAY','GoPay',''],['ovo','OVO','OVO','']]]
 ];
 const ketTunai=()=>metode==='ambil'?'Bayar di kasir saat mengambil pesanan':'Bayar ke kurir saat pesanan diterima';
-const namaBayar=()=>{const m=BAYAR.flatMap(g=>g[1]).find(x=>x[0]===bayar);return m?m[2]:''};
+const bayarAktif=()=>BAYAR.some(g=>g[1].some(x=>x[0]===bayar))?bayar:'tunai';
+function blokBayar(){
+ const semua=BAYAR.flatMap(g=>g[1]), aktif=bayarAktif();
+ const ikon='<svg width="30" height="24" viewBox="0 0 30 24" aria-hidden="true"><rect x="1" y="2" width="28" height="20" rx="4" fill="#ee4d2d"/><circle cx="15" cy="12" r="7" fill="#fff"/><text x="15" y="15" font-size="8" font-weight="800" font-family="sans-serif" text-anchor="middle" fill="#ee4d2d">Rp</text></svg>';
+ const baris=semua.filter(x=>x[0]==='tunai'||x[0]===aktif).map(([k,logo,nama])=>`<button class="mrow hf" data-bayarlangsung="${k}"><span class="mik">${k==='tunai'?ikon:logo}</span><span class="mnm">${nama}${k==='tunai'?`<small>${ketTunai()}</small>`:''}</span><span class="mcek${k===aktif?' on':''}">${k===aktif?line('M5 12l5 5 9-10',16):''}</span></button>`).join('');
+ return `<div class="blk p0"><div class="sec" style="border-bottom:0"><b>Metode Pembayaran</b><button class="msemua hf" data-go="bayar">Lihat Semua ${line('M9 6l6 6-6 6',18)}</button></div>${baris}</div>`;
+}
 let pilihanBayar=null;
 function bayarPage(){
- return `<div class="kg byr">${BAYAR.map(([judul,daftar])=>`<h4>${judul}</h4>${daftar.map(([k,logo,nama,ket])=>{const info=k==='tunai'?ketTunai():ket;return `<button class="kopt hf" data-pilihbayar="${k}"><span class="logo">${logo}</span><span style="flex:1;min-width:0"><span class="nm">${nama}</span>${info?`<span class="est">${info}</span>`:''}</span>${radio2((pilihanBayar||bayar)===k)}</button>`}).join('')}`).join('')}<div class="byr-ok"><button class="coBtn hf" data-okbayar${pilihanBayar||bayar?'':' disabled'}>Konfirmasi</button></div></div>`;
+ return `<div class="kg byr">${BAYAR.map(([judul,daftar])=>`<h4>${judul}</h4>${daftar.map(([k,logo,nama,ket])=>{const info=k==='tunai'?ketTunai():ket;return `<button class="kopt hf" data-pilihbayar="${k}"><span class="logo">${logo}</span><span style="flex:1;min-width:0"><span class="nm">${nama}</span>${info?`<span class="est">${info}</span>`:''}</span>${radio2((pilihanBayar||bayarAktif())===k)}</button>`}).join('')}`).join('')}<div class="byr-ok"><button class="coBtn hf" data-okbayar>Konfirmasi</button></div></div>`;
 }
 function checkoutPage(){
  const ids=Object.keys(cart);
@@ -1104,7 +1116,7 @@ function checkoutPage(){
    <div class="subrow"><span>Subtotal harga</span><span><b>${rp(sub)}</b> ${line('M6 9l6 6 6-6',20)}</span></div></div>
   </div>
   <button class="kuprow hf" data-go="kupon"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><rect x="1" y="6" width="38" height="22" rx="4" fill="#2f86de"/><rect x="20" y="2" width="16" height="10" rx="2" transform="rotate(-18 28 7)" fill="#ffb020"/><circle cx="10" cy="13" r="2.4" fill="#fff"/><circle cx="25" cy="21" r="2.4" fill="#fff"/><path d="M28 10L12 24" stroke="#fff" stroke-width="2"/></svg><b style="font-weight:800;font-size:17px">Gunakan Kupon</b><span style="margin-left:auto;color:#888">${line('M9 6l6 6-6 6',20)}</span></button>
-  <div class="blk p0"><div class="kpad"><button class="kurbox hf" data-go="bayar"><span>${namaBayar()||'Pilih Metode Pembayaran'}</span>${line('M9 6l6 6-6 6',20)}</button></div></div>
+  ${blokBayar()}
   <div class="blk p0"><div class="sec" style="border-bottom:0"><b>Rincian Pembelian</b></div>
    <div class="pad15" style="padding-bottom:14px">
    <div class="rinc"><span>Total harga</span><span>${rp(sub)}</span></div>
@@ -1114,7 +1126,7 @@ function checkoutPage(){
   </div>
   ${sel?'':`<div class="infoB"><span style="flex:none;display:flex"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#1e7fd1"/><circle cx="18" cy="11.5" r="2.3" fill="#fff"/><rect x="16.1" y="16" width="3.8" height="11.5" rx="1.6" fill="#fff"/></svg></span><span>Pilih pengiriman terlebih dahulu sebelum bayar</span></div>`}
   ${adaRx?`<div class="warnB"><span style="flex:none;display:flex"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L22.5 21h-21z" fill="#e53945"/><rect x="10.9" y="9" width="2.2" height="7" rx="1" fill="#fff"/><circle cx="12" cy="18.2" r="1.3" fill="#fff"/></svg></span><span>Ada produk yang memerlukan Konsultasi sebelum pesanan dapat di proses</span></div>`:''}
-  <div class="kbar cobar"><div><div class="ct">Total <b>${rp(sub+ongkir)}</b></div>${gratis?`<div class="ch">Hemat <b>${rp(18000)}</b></div>`:''}</div><button class="hf" ${namaBayar()&&sel?'data-pesan':`data-go="${sel?'bayar':'kurir'}"`}>Buat Pesanan</button></div>
+  <div class="kbar cobar"><div><div class="ct">Total <b>${rp(sub+ongkir)}</b></div>${gratis?`<div class="ch">Hemat <b>${rp(18000)}</b></div>`:''}</div><button class="hf" ${sel?'data-pesan':'data-go="kurir"'}>Buat Pesanan</button></div>
  </div>`;
 }
 function kurirPage(){
@@ -1201,7 +1213,8 @@ else if('izinya' in x){mintaLokasi()}
 else if('izintidak' in x){izinOpen=false;render()}
 else if(x.metode){metode=x.metode;save();render()}
 else if(x.pilihbayar){pilihanBayar=x.pilihbayar;const y=scrollY;render();scrollTo(0,y)}
-else if('okbayar' in x){bayar=pilihanBayar||bayar;pilihanBayar=null;save();go(stack.pop()||'checkout')}
+else if(x.bayarlangsung){bayar=x.bayarlangsung;save();const y=scrollY;render();scrollTo(0,y)}
+else if('okbayar' in x){bayar=pilihanBayar||bayarAktif();pilihanBayar=null;save();go(stack.pop()||'checkout')}
 else if('pesan' in x){dialog('<h3>Pemesanan belum aktif</h3><p style="margin-top:8px">Pesanan dan pembayaran belum dikirim ke apotek.</p>')}
 else if(x.pilihkurir){if(x.pilihkurir==='ambil'){metode='ambil'}else if(!alamat){dialog('<h3>Alamat belum ada</h3><p style="margin-top:8px">Tambahkan alamat pengiriman terlebih dahulu.</p>')}else{metode='kirim';kurir='jne'}save();go(stack.pop()||'checkout')}
 else if('kodebuka' in x){kodeOpen=true;render()}
