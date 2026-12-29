@@ -1412,7 +1412,7 @@ addEventListener('hashchange',()=>fromHash(false));fromHash(true);
 
 // ===== Pesanan, chat, dan data toko dari server =====
 const tokenMasuk=()=>{try{return localStorage.getItem('naura_token')}catch{return null}};
-const minta=(teks)=>{dialog('<h3>Silakan masuk</h3><p style="margin-top:8px">'+teks+'</p>');go('masuk')};
+const minta=(teks)=>{masukSudah=false;save();dialog('<h3>Silakan masuk</h3><p style="margin-top:8px">'+teks+'</p>');go('masuk')};
 async function kirimPesanan(){
  const token=tokenMasuk();
  if(!token){minta('Masuk dulu untuk membuat pesanan.');return}
