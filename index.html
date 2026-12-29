@@ -838,20 +838,21 @@ document.addEventListener('input',e=>{if(alamatDraft&&e.target.id&&e.target.id.s
  if(id==='k_kode'){const t=document.getElementById('kgbtn');if(t)t.disabled=!e.target.value.trim()}
  if(id==='s1'||id==='s2'){const a=document.getElementById('s1').value,b=document.getElementById('s2').value,t=document.getElementById('sbtn');if(t)t.disabled=!(a.length>=6&&a===b)}
 });
+let petaForm=null;
+async function pasangPetaForm(){const el=document.getElementById('petaForm');if(!el)return;
+ try{const L=await muatLeaflet();if(!document.getElementById('petaForm'))return;if(petaForm){petaForm.remove();petaForm=null}
+  const pusat=(alamatDraft&&alamatDraft.koor)||lokasiKoor||TOKO_KOOR;
+  petaForm=L.map(el,{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false,attributionControl:true}).setView(pusat,16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(petaForm);
+ }catch(e){el.innerHTML='<p style="padding:16px;text-align:center;font-size:13px;color:#777">Peta belum bisa dimuat</p>'}
+}
 function alamatForm(){
  if(!alamatDraft)alamatDraft=Object.assign({prov:'Jawa Barat',kota:'Indramayu',kec:'Kertasemaya',kel:'',pos:'',detail:'',nama:'',telp:'',label:'Rumah'},(editIdx!==null?daftarAlamat[editIdx]:null)||{});
  const a=alamatDraft;
  const fld=(id,label,val,ph,type='text')=>`<label class="fld"><small>${label}</small><input id="${id}" type="${type}" value="${esc(val||'')}" placeholder="${ph}"></label>`;
+ setTimeout(pasangPetaForm,0);
  return `<div class="apg">
-  <div class="peta"><svg viewBox="0 0 430 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-   <rect width="430" height="250" fill="#f5f5f2"/>
-   <path d="M0 40 L430 120" stroke="#fff" stroke-width="7"/><path d="M0 170 L430 110" stroke="#fff" stroke-width="7"/>
-   <path d="M120 0 L160 250" stroke="#fff" stroke-width="7"/><path d="M300 0 L280 250" stroke="#fff" stroke-width="7"/>
-   <path d="M0 230 L120 200 L430 210" stroke="#fff" stroke-width="5" fill="none"/>
-   <path d="M330 0 C350 80 320 160 345 250" stroke="#a9cdea" stroke-width="22" fill="none"/>
-   <rect x="0" y="0" width="90" height="70" fill="#dcefd9"/><rect x="340" y="170" width="90" height="80" fill="#dcefd9"/>
-  </svg>
-  <span class="pin"><svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2a16 16 0 00-16 16c0 12 16 24 16 24s16-12 16-24A16 16 0 0018 2z" fill="#e53935"/><circle cx="18" cy="18" r="6" fill="#fff"/></svg></span>
+  <div class="peta"><div id="petaForm" style="position:absolute;inset:0"></div><span class="pin"><svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2a16 16 0 00-16 16c0 12 16 24 16 24s16-12 16-24A16 16 0 0018 2z" fill="#e53935"/><circle cx="18" cy="18" r="6" fill="#fff"/></svg></span>
   <button class="ubah hf" data-go="pinpoint">Ubah Pinpoint</button></div>
   <div class="sec"><small class="grey">Alamat (Berdasarkan Pinpoint)</small><p style="font-size:14px;line-height:20px;margin-top:6px">${ALAMAT}</p></div>
   <div style="height:14px"></div>
@@ -1078,7 +1079,7 @@ document.addEventListener('click',e=>{
  if(!detail||!kota||!nama)dialog('<h3>Lengkapi data</h3><p style="margin-top:8px">Isi detail alamat, kota/kabupaten, dan nama penerima.</p>');
  else{const na={label:alamatDraft.label||'Rumah',nama,telp:v('a_telp'),detail,kota,kec:v('a_kec'),prov:v('a_prov'),kel:v('a_kel'),pos:v('a_pos'),jarak:alamatDraft.jarak};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
 }
-else if('pinok' in x){if(alamatDraft)alamatDraft.jarak=ruteKm!=null?ruteKm:pinJarak();go(stack.pop()||'alamat')}
+else if('pinok' in x){if(alamatDraft){alamatDraft.jarak=ruteKm!=null?ruteKm:pinJarak();if(peta){const c=peta.getCenter();alamatDraft.koor=[c.lat,c.lng]}}go(stack.pop()||'alamat')}
 else if(x.pilih!==undefined){alamatIdx=+x.pilih;alamat=daftarAlamat[alamatIdx]||null;save();render()}
 else if(x.ubah!==undefined){editIdx=+x.ubah;alamatDraft=Object.assign({},daftarAlamat[editIdx]);stack.push(page);go('alamat')}
 else if('tambah' in x){if(lokasiIzin)bukaPinTambah();else mintaLokasi()}
