@@ -190,6 +190,7 @@ let ME=null;
 
 const NAMA_FITUR={produk:'Kelola Produk',pesanan:'Pesanan Masuk',pelanggan:'Data Pelanggan',pengaturan:'Pengaturan Toko',chat:'Chat Customer',akses:'Role & Akses'};
 const STATUS=['baru','diproses','dikirim','selesai','dibatalkan'];
+const LABEL_STATUS={baru:'Menunggu diproses',diproses:'Sedang dikemas',dikirim:'Sedang dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
 
 async function api(path,opt={}){
   const r=await fetch(path,{method:opt.method||'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN()},body:opt.body?JSON.stringify(opt.body):undefined});
@@ -345,7 +346,7 @@ async function panelPesanan(isi){
     <td>${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}</td>
     <td class="nw"><b>${rp(o.total)}</b><div class="muted">ongkir ${rp(o.ongkir)}</div></td>
     <td class="cell-alamat">${o.metode==='ambil'?'<span class="muted">Ambil di toko</span>':`<div class="alamat">${o.alamat?esc(o.alamat.detail||''):''}</div><div class="alamat-sub">${o.alamat?esc([o.alamat.kel,o.alamat.kec,o.alamat.kota].filter(Boolean).join(', ')):''}</div>${o.alamat?`<div class="alamat-sub">${esc(o.alamat.nama||'')} ${esc(o.alamat.telp||'')}</div>`:''}${(o.maps||(o.alamat?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', ')):''))?`<a href="${esc(o.maps||('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', '))))}" target="_blank" rel="noopener">Buka di Google Maps</a>`:''}`}</td>
-    <td><select onchange="ubahStatus(${o.id},this.value)">${STATUS.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td>
+    <td><select onchange="ubahStatus(${o.id},this.value)">${STATUS.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${LABEL_STATUS[s]}</option>`).join('')}</select></td>
   </tr>`).join('')||'<tr><td colspan="7" class="muted">Belum ada pesanan.</td></tr>'}
   </table></div></div>`;
 }
