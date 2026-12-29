@@ -254,7 +254,7 @@ async function mulai(){
   document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" onclick="buka('${k}')">${ikon(k)}<span>${esc(n)}</span></button>`).join('');
   buka(tabs[0]?tabs[0][0]:null);
   segarBadge();
-  if(!timerBadge)timerBadge=setInterval(segarBadge,30000);
+  if(!timerBadge)timerBadge=setInterval(()=>{if(!document.hidden)segarBadge()},5000);
 }
 
 function keluar(diam){
@@ -286,6 +286,7 @@ function tulisBadge(el,n){
 }
 async function segarBadge(){
   if(!TOKEN())return;
+  if(document.hidden)return;
   try{
     const [o,c]=await Promise.all([aksi('orders'),aksi('chats')]);
     const baru=(o.orders||[]).filter(x=>x.status==='baru').length;
