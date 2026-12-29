@@ -340,7 +340,22 @@ async function bukaChat(phone){
 }
 async function kirimBalasan(){
   const el=document.getElementById('balas');const teks=el.value.trim();if(!teks)return;
-  try{await kirimAksi('chat_reply',{phone:CHAT_AKTIF,body:teks});el.value='';bukaChat(CHAT_AKTIF)}catch(e){pesan(document.getElementById('pesanChat'),e.message)}
+  const box=document.getElementById('isiChat');const telepon=CHAT_AKTIF;
+  // Tampilkan balasan langsung, lalu kirim ke server di belakang layar
+  const bub=document.createElement('div');bub.className='bub store';
+  bub.innerHTML=esc(teks)+'<div class="muted">Mengirim…</div>';
+  if(box){box.querySelector('p.muted')?.remove();box.appendChild(bub);box.scrollTop=box.scrollHeight}
+  el.value='';el.focus();
+  try{
+    await kirimAksi('chat_reply',{phone:telepon,body:teks});
+    bub.querySelector('.muted').textContent=waktu(new Date().toISOString());
+    isiChatTerakhir='';
+    if(CHAT_AKTIF===telepon)segarkanChat();
+  }catch(e){
+    bub.querySelector('.muted').innerHTML='<span style="color:#e8445a">Belum terkirim</span>';
+    if(!el.value)el.value=teks;
+    pesan(document.getElementById('pesanChat'),e.message);
+  }
 }
 
 // ===== Developer: role dan akses =====
