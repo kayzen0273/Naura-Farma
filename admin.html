@@ -193,6 +193,8 @@ function keluar(diam){
 function tandai(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))}
 async function buka(k){
   tandai(k);
+  if(timerChat){clearInterval(timerChat);timerChat=null}
+  if(k==='chat')timerChat=setInterval(segarkanChat,4000);
   const isi=document.getElementById('isi');
   if(!k){isi.innerHTML='<div class="card">Tidak ada fitur yang aktif untuk akunmu.</div>';return}
   isi.innerHTML='<p class="muted">Memuat...</p>';
@@ -313,6 +315,19 @@ async function panelChat(isi){
   </div><div class="card" style="margin:0" id="thread"><p class="muted">Pilih percakapan.</p></div></div>`;
   if(CHAT_AKTIF)bukaChat(CHAT_AKTIF);
 }
+let timerChat=null, isiChatTerakhir='';
+async function segarkanChat(){
+  if(!CHAT_AKTIF||document.hidden)return;
+  const box=document.getElementById('isiChat');if(!box)return;
+  try{
+    const d=await aksi('chat_thread','&phone='+encodeURIComponent(CHAT_AKTIF));
+    const html=d.messages.map(m=>`<div class="bub ${m.sender==='store'?'store':''}">${esc(m.body)}<div class="muted">${waktu(m.created_at)}</div></div>`).join('')||'<p class="muted">Belum ada pesan.</p>';
+    if(html===isiChatTerakhir)return;
+    const dekat=box.scrollTop+box.clientHeight>=box.scrollHeight-40;
+    isiChatTerakhir=html;box.innerHTML=html;
+    if(dekat)box.scrollTop=box.scrollHeight;
+  }catch{}
+}
 async function bukaChat(phone){
   CHAT_AKTIF=phone;
   const box=document.getElementById('thread');
@@ -320,6 +335,7 @@ async function bukaChat(phone){
   box.innerHTML=`<h2>${esc(phone)}</h2><div class="thread" id="isiChat">${d.messages.map(m=>`<div class="bub ${m.sender==='store'?'store':''}">${esc(m.body)}<div class="muted">${waktu(m.created_at)}</div></div>`).join('')||'<p class="muted">Belum ada pesan.</p>'}</div>
   <div class="row" style="margin-top:10px;grid-template-columns:1fr auto"><input id="balas" placeholder="Tulis balasan..."><button class="btn" onclick="kirimBalasan()">Kirim</button></div><p class="msg" id="pesanChat"></p>`;
   const k=document.getElementById('isiChat');k.scrollTop=k.scrollHeight;
+  isiChatTerakhir=k.innerHTML;
   document.getElementById('balas').addEventListener('keydown',e=>{if(e.key==='Enter')kirimBalasan()});
 }
 async function kirimBalasan(){

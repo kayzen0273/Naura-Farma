@@ -1454,6 +1454,7 @@ async function kirimChat(t,input){
   input.value='';loadChat();
  }catch{dialog('<h3>Pesan belum terkirim</h3><p style="margin-top:8px">Periksa koneksi internetmu.</p>')}
 }
+let lastChatJson='',timerChat=null;
 async function loadChat(){
  const el=document.getElementById('riwayatChat');const token=tokenMasuk();
  if(!el||!token)return;
@@ -1461,6 +1462,10 @@ async function loadChat(){
   const r=await fetch('/api/chat',{headers:{Authorization:'Bearer '+token}});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok)return;
+  const json=JSON.stringify(d);
+  if(json===lastChatJson)return;
+  const adaBaru=!lastChatJson||d.messages.length>(JSON.parse(lastChatJson).messages||[]).length;
+  lastChatJson=json;
   const jam=t=>new Date(t).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'});
   el.innerHTML=`<div class="crow"><div class="bub2"><b>${esc(TOKO)}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div>`+d.messages.map(m=>m.sender==='store'
     ?`<div class="crow"><div class="bub2"><p>${esc(m.body)}</p><span class="jam">${jam(m.created_at)}</span></div></div>`
@@ -1469,6 +1474,7 @@ async function loadChat(){
   const terakhir=[...d.messages].reverse().find(m=>m.sender==='store'&&m.admin_phone&&d.avatars&&d.avatars[m.admin_phone]);
   fotoHeaderChat=terakhir?d.avatars[terakhir.admin_phone]:null;
   pasangHeaderChat();
+  if(adaBaru)el.scrollTop=el.scrollHeight;
   el.scrollTop=el.scrollHeight;
  }catch{}
 }
@@ -1496,7 +1502,7 @@ async function loadPesanan(){
 }
 // Setelah halaman chat atau pesanan dibuat ulang, isi bagian yang datanya dari server
 const renderTanpaData=render;
-render=function(){renderTanpaData();if(page==='chat'){pasangHeaderChat();loadChat()}if(page==='pesanan')loadPesanan()};
+render=function(){renderTanpaData();if(page==='chat'){pasangHeaderChat();loadChat();if(!timerChat)timerChat=setInterval(()=>{if(page==='chat'&&!document.hidden)loadChat();else if(page!=='chat'){clearInterval(timerChat);timerChat=null}},4000)}if(page==='pesanan')loadPesanan()};
 if(page==='chat')loadChat();if(page==='pesanan')loadPesanan();
 
 // Produk yang dikelola dari halaman admin ditambahkan setelah produk tetap
