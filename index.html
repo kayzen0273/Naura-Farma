@@ -689,8 +689,8 @@ const masuk=()=>{if(lgView==='splash'){setTimeout(splashMulai,0);return splashHt
 <button type="button" class="sebelum" data-balik="1">Langkah sebelumnya</button>
 </div>
 <div class="tahap" data-tahap="2" hidden>
-<label for="drSandi">Kata sandi</label><div class="kolom"><input id="drSandi" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"></div>
-<label for="drUlangi">Ulangi kata sandi</label><div class="kolom"><input id="drUlangi" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi"></div>
+<label for="drSandi">Kata sandi</label><div class="kolom"><input id="drSandi" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"><button type="button" class="lihat ikon" data-mata="drSandi" aria-label="Tampilkan kata sandi">${MATA_BUKA}</button></div>
+<label for="drUlangi">Ulangi kata sandi</label><div class="kolom"><input id="drUlangi" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi"><button type="button" class="lihat ikon" data-mata="drUlangi" aria-label="Tampilkan kata sandi">${MATA_BUKA}</button></div>
 <label class="setuju"><input type="checkbox" id="drSetuju"> Saya setuju dengan Syarat dan Kebijakan Privasi</label>
 <button class="utama" type="submit">Daftar</button>
 <button type="button" class="sebelum" data-balik="2">Langkah sebelumnya</button>
@@ -1146,6 +1146,7 @@ const drSimpan=async()=>{const p1=$('drSandi').value, p2=$('drUlangi').value;
   await sesiBaru(d.token,d.phone||drPhone);
  }catch{lgSet('drHasil','Koneksi bermasalah, coba lagi.')}};
 document.addEventListener('click',e=>{const t=e.target;
+ const mata=t.closest('[data-mata]');if(mata){const inp=$(mata.dataset.mata);const tampil=inp.type==='password';inp.type=tampil?'text':'password';mata.innerHTML=tampil?MATA_TUTUP:MATA_BUKA;mata.setAttribute('aria-label',tampil?'Sembunyikan kata sandi':'Tampilkan kata sandi');return}
  if(t.closest('#lgLihat')){const p=$('lgPw'),btn=t.closest('#lgLihat');const tampil=p.type==='password';p.type=tampil?'text':'password';btn.innerHTML=tampil?MATA_TUTUP:MATA_BUKA;btn.setAttribute('aria-label',tampil?'Sembunyikan kata sandi':'Tampilkan kata sandi');return}
  if(t.closest('#lgLupa')){formNomor('reset');return}
  if(t.closest('#lgGoogle')){lgSet('lgHasil','Masuk dengan Google belum tersedia. Silakan masuk dengan email atau nomor WhatsApp.');return}
