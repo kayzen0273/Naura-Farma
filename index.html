@@ -580,17 +580,17 @@ const GROUPS={'Ethical':[['resep','Obat Resep'],['tools','Tools & Supplies'],['c
 const INCAT={otc:[0,1,5],covid:[2],tools:[4],diabetes:[4],face:[7,9],beauty:[3,8],vitamin:[6],lips:[0]};
 
 let cart={}, wish=[], query='', qraw='', revTab=0, masukSudah=false;
-let alamat=null, daftarAlamat=[], alamatIdx=-1, editIdx=null, profil=null, lokasiIzin=false, metode='kirim', kurir=null;
-try{ const s=JSON.parse(localStorage.getItem('toko3'))||{}; cart=s.cart||{}; wish=s.wish||[]; masukSudah=!!s.masuk; daftarAlamat=s.daftarAlamat||[]; alamatIdx=s.alamatIdx??-1; alamat=daftarAlamat[alamatIdx]||null; profil=s.profil||null; lokasiIzin=!!s.lokasiIzin; metode=s.metode||'kirim'; kurir=s.kurir||null; }catch{}
+let alamat=null, daftarAlamat=[], alamatIdx=-1, editIdx=null, profil=null, lokasiIzin=false, metode='kirim', kurir=null, bayar=null;
+try{ const s=JSON.parse(localStorage.getItem('toko3'))||{}; cart=s.cart||{}; wish=s.wish||[]; masukSudah=!!s.masuk; daftarAlamat=s.daftarAlamat||[]; alamatIdx=s.alamatIdx??-1; alamat=daftarAlamat[alamatIdx]||null; profil=s.profil||null; lokasiIzin=!!s.lokasiIzin; metode=s.metode||'kirim'; kurir=s.kurir||null; bayar=s.bayar||null; }catch{}
 const SB_URL='https://pwpbpcgxjcjlssphlpff.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB3cGJwY2d4amNqbHNzcGhscGZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzUwOTgsImV4cCI6MjExMzYxMTA5OH0.3i-9p7Vxvdij4offOi8NiMvToGCSGyBlqcEDnrBxsf4';
 let sb=null; try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch{}
 let akunKey=null; try{akunKey=localStorage.getItem('naura_akun')}catch{}
 const idKey=async s=>{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('naura:'+s.trim().toLowerCase()));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')};
-const ambilAkun=async()=>{if(!sb||!akunKey)return;try{const {data,error}=await sb.rpc('naura_get',{p_id:akunKey});if(!error&&data){cart=data.cart||{};wish=data.wish||[];daftarAlamat=data.daftarAlamat||[];alamatIdx=data.alamatIdx??-1;alamat=daftarAlamat[alamatIdx]||null;profil=data.profil||null;lokasiIzin=!!data.lokasiIzin;metode=data.metode||'kirim';kurir=data.kurir??null}}catch{}};
+const ambilAkun=async()=>{if(!sb||!akunKey)return;try{const {data,error}=await sb.rpc('naura_get',{p_id:akunKey});if(!error&&data){cart=data.cart||{};wish=data.wish||[];daftarAlamat=data.daftarAlamat||[];alamatIdx=data.alamatIdx??-1;alamat=daftarAlamat[alamatIdx]||null;profil=data.profil||null;lokasiIzin=!!data.lokasiIzin;metode=data.metode||'kirim';kurir=data.kurir??null;bayar=data.bayar??null}}catch{}};
 const masukAkun=async ident=>{masukSudah=true;akunKey=await idKey(ident);try{localStorage.setItem('naura_akun',akunKey)}catch{};await ambilAkun()};
-const simpanAkun=()=>{if(!sb||!akunKey)return;try{sb.rpc('naura_put',{p_id:akunKey,p_data:{cart,wish,daftarAlamat,alamatIdx,profil,lokasiIzin,metode,kurir}}).then(()=>{},()=>{})}catch{}};
-const save=()=>{try{localStorage.setItem('toko3',JSON.stringify({cart,wish,masuk:masukSudah,daftarAlamat,alamatIdx,profil,lokasiIzin,metode,kurir}))}catch{}simpanAkun()};
+const simpanAkun=()=>{if(!sb||!akunKey)return;try{sb.rpc('naura_put',{p_id:akunKey,p_data:{cart,wish,daftarAlamat,alamatIdx,profil,lokasiIzin,metode,kurir,bayar}}).then(()=>{},()=>{})}catch{}};
+const save=()=>{try{localStorage.setItem('toko3',JSON.stringify({cart,wish,masuk:masukSudah,daftarAlamat,alamatIdx,profil,lokasiIzin,metode,kurir,bayar}))}catch{}simpanAkun()};
 const total=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 
 const card=i=>{const [n,h,img,was,baru,f={}]=P[i];return `<button class="card" data-p="${i}">${baru?'<span class="new">Baru</span>':''}<span class="pic"><img src="${img}" alt="">${f.ongkir?'<span class="ongkir"><b>Gratis</b>Ongkir</span>':''}${f.rx?'<span class="rx"><b>Wajib!</b>Resep Dokter</span><i class="k">K</i>':''}${f.habis?'<span class="habis">Stok Habis</span>':''}</span><span class="info"><span class="name">${n}</span><span class="price">${rp(h)}</span><span class="sub">${was?`<s>${rp(was)}</s><span class="off">${Math.round((1-h/was)*100)}%</span>`:(f.sub!==undefined?f.sub:'★ Belum ada ulasan')}</span></span></button>`};
@@ -811,6 +811,7 @@ function render(){
  else if(a==='sub'){const [k,i]=b.split('-');title=SUB[k]?.[1][i]?.[1]||'Kategori';body=`<h2 style="font-size:15px;margin:16px 15px 0">${title}</h2>`+empty(sad,'Oops! Belum ada produk',(k==='resep'?'Obat di kategori ini wajib dengan resep dokter.':'Produk di kategori ini belum tersedia.'),'Cari Produk')}
  else if(a==='cat'||a==='list'){const all=Object.values(GROUPS).flat().concat(CATS);const ids=a==='list'?SECTIONS[b]?.[1]||[]:INCAT[b]||[];title=a==='list'?SECTIONS[b]?.[0]:all.find(x=>x[0]===b)?.[1];body='<div style="height:14px"></div>'+(ids.length?`<div class="grid">${ids.map(card).join('')}</div>`:empty(sad,'Oops! Belum ada produk','Produk di kategori ini belum tersedia.','Cari Produk'))}
  else if(a==='checkout'){title='Pengiriman dan Pembayaran';body=checkoutPage()}
+ else if(a==='bayar'){title='Metode Pembayaran';body=bayarPage()}
  else if(a==='kurir'){title='Pilih Kurir Pengiriman';body=kurirPage()}
  else if(a==='kupon'){title='Gunakan Kupon';body=kupon()}
  else if(a==='notifikasi'){title='Notifikasi';body=notifikasi()}
@@ -1062,6 +1063,17 @@ function notifikasi(){return `<div class="notif">${empty(NOTIF_ART,'Belum Ada No
 function kurirSel(){return metode==='ambil'?'ambil':(alamat?'jne':null)}
 const tglEst=d=>new Date(Date.now()+d*864e5).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
 const radio2=on=>`<span class="rc2${on?' on':''}">${on?'<i></i>':''}</span>`;
+const BAYAR=[
+ ['Bayar Tunai',[['tunai','TUNAI','Bayar Tunai','']]],
+ ['QRIS',[['qris','QRIS','QRIS','Bayar dengan aplikasi bank atau e-wallet']]],
+ ['Transfer Bank',[['bca','BCA','Bank BCA',''],['bri','BRI','Bank BRI',''],['bni','BNI','Bank BNI',''],['mandiri','MANDIRI','Bank Mandiri','']]],
+ ['E-Wallet',[['dana','DANA','DANA',''],['gopay','GOPAY','GoPay',''],['ovo','OVO','OVO','']]]
+];
+const ketTunai=()=>metode==='ambil'?'Bayar di kasir saat mengambil pesanan':'Bayar ke kurir saat pesanan diterima';
+const namaBayar=()=>{const m=BAYAR.flatMap(g=>g[1]).find(x=>x[0]===bayar);return m?m[2]:''};
+function bayarPage(){
+ return `<div class="kg">${BAYAR.map(([judul,daftar])=>`<h4>${judul}</h4>${daftar.map(([k,logo,nama,ket])=>{const info=k==='tunai'?ketTunai():ket;return `<button class="kopt hf" data-pilihbayar="${k}"><span class="logo">${logo}</span><span style="flex:1;min-width:0"><span class="nm">${nama}</span>${info?`<span class="est">${info}</span>`:''}</span>${radio2(bayar===k)}</button>`}).join('')}`).join('')}</div>`;
+}
 function checkoutPage(){
  const ids=Object.keys(cart);
  if(!ids.length)return '<p class="kosong">Keranjang kamu kosong.</p>';
@@ -1087,7 +1099,8 @@ function checkoutPage(){
   </div>
   ${sel?'':`<div class="infoB"><span style="flex:none;display:flex"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#1e7fd1"/><circle cx="18" cy="11.5" r="2.3" fill="#fff"/><rect x="16.1" y="16" width="3.8" height="11.5" rx="1.6" fill="#fff"/></svg></span><span>Pilih pengiriman terlebih dahulu sebelum bayar</span></div>`}
   ${adaRx?`<div class="warnB"><span style="flex:none;display:flex"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L22.5 21h-21z" fill="#e53945"/><rect x="10.9" y="9" width="2.2" height="7" rx="1" fill="#fff"/><circle cx="12" cy="18.2" r="1.3" fill="#fff"/></svg></span><span>Ada produk yang memerlukan Konsultasi sebelum pesanan dapat di proses</span></div>`:''}
-  <button class="coBtn hf" data-info="Metode Pembayaran">Pilih Metode Pembayaran</button>
+  <div class="blk p0"><div class="kpad"><button class="kurbox hf" data-go="bayar"><span>${namaBayar()||'Pilih Metode Pembayaran'}</span>${line('M9 6l6 6-6 6',20)}</button></div></div>
+  ${namaBayar()&&sel?'<button class="coBtn hf" data-pesan>Buat Pesanan</button>':'<button class="coBtn hf" data-go="'+(sel?'bayar':'kurir')+'">'+(sel?'Pilih Metode Pembayaran':'Pilih Pengiriman')+'</button>'}
  </div>`;
 }
 function kurirPage(){
@@ -1173,6 +1186,8 @@ else if('tambah' in x){if(lokasiIzin)bukaPinTambah();else mintaLokasi()}
 else if('izinya' in x){mintaLokasi()}
 else if('izintidak' in x){izinOpen=false;render()}
 else if(x.metode){metode=x.metode;save();render()}
+else if(x.pilihbayar){bayar=x.pilihbayar;save();go(stack.pop()||'checkout')}
+else if('pesan' in x){dialog('<h3>Pemesanan belum aktif</h3><p style="margin-top:8px">Pesanan dan pembayaran belum dikirim ke apotek.</p>')}
 else if(x.pilihkurir){if(x.pilihkurir==='ambil'){metode='ambil'}else if(!alamat){dialog('<h3>Alamat belum ada</h3><p style="margin-top:8px">Tambahkan alamat pengiriman terlebih dahulu.</p>')}else{metode='kirim';kurir='jne'}save();go(stack.pop()||'checkout')}
 else if('kodebuka' in x){kodeOpen=true;render()}
 else if('kodetutup' in x){kodeOpen=false;render()}
@@ -1191,7 +1206,7 @@ else if(x.beli){cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('ker
  else if(x.go){if(x.go!==page){stack.push(page);go(x.go)}else go(page)}
  else if(x.scroll)$(x.scroll).scrollIntoView({behavior:'smooth'});
  else if(x.search){query=x.search.toLowerCase();qraw=x.search;render();scrollTo(0,0)}
- else if(x.info==='Logout'){try{localStorage.removeItem('naura_token')}catch{};akunKey=null;try{localStorage.removeItem('naura_akun')}catch{};masukSudah=false;cart={};wish=[];daftarAlamat=[];alamatIdx=-1;alamat=null;profil=null;save();stack.length=0;go('masuk')}
+ else if(x.info==='Logout'){try{localStorage.removeItem('naura_token')}catch{};akunKey=null;try{localStorage.removeItem('naura_akun')}catch{};masukSudah=false;cart={};wish=[];daftarAlamat=[];bayar=null;alamatIdx=-1;alamat=null;profil=null;save();stack.length=0;go('masuk')}
  else if(x.info)dialog(`<h3>${x.info}</h3><p style="margin-top:8px">${x.info==='Notifikasi'?'Belum ada notifikasi.':'Bagian ini belum diisi di contoh ini.'}</p>`);
 });
 const sah=v=>/^(08\d{8,11}|[^\s@]+@[^\s@]+\.[^\s@]+)$/.test(v.trim());
