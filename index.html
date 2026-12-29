@@ -86,6 +86,7 @@ main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
 .po-tot b{font-size:16px}
 .po-aksi{display:flex;justify-content:flex-end;margin-top:10px}
 .po-btn{border:1px solid #ee4d2d;background:#fff;color:#ee4d2d;border-radius:3px;padding:7px 18px;font-size:14px}
+.memuat{padding:48px 20px;text-align:center;color:#888;font-size:14px}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="id">
@@ -1536,18 +1537,21 @@ const kartuPesanan=o=>{
   return `<div class="po-it"><img class="po-th" src="${img}" alt=""><div class="po-info"><div class="po-nm">${esc(it.name)}</div><div class="po-q">x${+it.qty||1}</div><div class="po-pr">${was&&was>hrg?`<s>${rp(was)}</s>`:''}<b>${rp(hrg)}</b></div></div></div>`}).join('');
  return `<div class="po"><div class="po-h"><span class="po-star">Star</span><b>${esc(TOKO)}</b><span class="po-st">${LABEL_TAB[o.status]||o.status}</span></div>${isi}<div class="po-tot">Total ${jumlah} produk: <b>${rp(o.total)}</b></div>${o.status==='selesai'?'<div class="po-aksi"><button class="po-btn">Beli Lagi</button></div>':''}</div>`;
 };
+function tampilPesanan(orders){const box=document.getElementById('daftarPesanan'),kosong=document.getElementById('kosongPesanan');if(!box)return;const filt=TAB_PESANAN[pesananTab]?.[1];const daftar=orders.filter(o=>!filt||filt.includes(o.status));box.innerHTML=daftar.map(kartuPesanan).join('');if(kosong)kosong.hidden=daftar.length>0}
 async function loadPesanan(){
  const box=document.getElementById('daftarPesanan'),kosong=document.getElementById('kosongPesanan');
  const token=tokenMasuk();
  if(!box||!token)return;
+ let cache=null;try{const c=JSON.parse(localStorage.getItem('naura-cache-pesanan')||'null');if(c&&c.t===token)cache=c.o}catch{}
+ if(cache)tampilPesanan(cache);
+ else{box.innerHTML='<div class="memuat">Memuat pesanan…</div>';if(kosong)kosong.hidden=true}
  try{
   const r=await fetch('/api/orders',{headers:{Authorization:'Bearer '+token}});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok)return;
-  const filt=TAB_PESANAN[pesananTab]?.[1];const daftar=d.orders.filter(o=>!filt||filt.includes(o.status));
-  box.innerHTML=daftar.map(kartuPesanan).join('');
-  if(kosong)kosong.hidden=daftar.length>0;
- }catch{}
+  try{localStorage.setItem('naura-cache-pesanan',JSON.stringify({t:token,o:d.orders}))}catch{}
+  tampilPesanan(d.orders);
+ }catch{if(!cache)box.innerHTML='<div class="memuat">Gagal memuat pesanan. Coba lagi.</div>'}
 }
 // Setelah halaman chat atau pesanan dibuat ulang, isi bagian yang datanya dari server
 let timerPesanan=null;
