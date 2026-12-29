@@ -1107,7 +1107,7 @@ function checkoutPage(){
   <div class="blk p0"><div class="sec" style="border-bottom:0"><b>Rincian Pembelian</b></div>
    <div class="pad15" style="padding-bottom:14px">
    <div class="rinc"><span>Total harga</span><span>${rp(sub)}</span></div>
-   <div class="rinc"><span>Total ongkir</span><span>${gratis?'<b style="color:#1a9e5c">Gratis Ongkir</b>':rp(ongkir)}</span></div>
+   <div class="rinc"><span>Total ongkir</span><span>${gratis?`<s style="color:#999;font-weight:400;margin-right:6px">${rp(18000)}</s><b style="color:#1a9e5c">Gratis Ongkir</b>`:rp(ongkir)}</span></div>
    <div class="rinc tot2"><span>Total Pembayaran</span><b class="tot">${rp(sub+ongkir)}</b></div>
    </div>
   </div>
@@ -1123,7 +1123,7 @@ function kurirPage(){
   <h4>Same Day (6-8 Jam)</h4>
   <button class="kopt hf" data-pilihkurir="ambil"><span class="logo">TOKO</span><span style="flex:1;min-width:0"><span class="nm">Ambil ke Toko</span><span class="est">Operasional Store pukul 08:00 - 21:00 WIB</span></span>${radio2(sel==='ambil')}</button>
   <h4>Diantar Apotek</h4>
-  <button class="kopt hf" data-pilihkurir="jne"><span class="logo">APOTEK</span><span style="flex:1;min-width:0"><span class="nm">Kurir Apotek</span><span class="harga" style="${kurirGratis()?'color:#1a9e5c':''}">${kurirGratis()?'Gratis Ongkir':rp(18000)}</span><span class="est">Estimasi tiba ${tglEst(1)} - ${tglEst(2)}</span><span class="est">Diantar langsung oleh kurir apotek. Gratis ongkir untuk alamat di Kecamatan Kertasemaya. Pesanan diproses setiap hari pukul 08.30 - 17.00 WIB.</span></span>${radio2(sel==='jne')}</button>
+  <button class="kopt hf" data-pilihkurir="jne"><span class="logo">APOTEK</span><span style="flex:1;min-width:0"><span class="nm">Kurir Apotek</span><span class="harga" style="${kurirGratis()?'color:#1a9e5c':''}">${kurirGratis()?`<s style="color:#999;font-weight:400;margin-right:6px">${rp(18000)}</s>Gratis Ongkir`:rp(18000)}</span><span class="est">Estimasi tiba ${tglEst(1)} - ${tglEst(2)}</span><span class="est">Diantar langsung oleh kurir apotek. Gratis ongkir untuk alamat di Kecamatan Kertasemaya. Pesanan diproses setiap hari pukul 08.30 - 17.00 WIB.</span></span>${radio2(sel==='jne')}</button>
  </div>`;
 }
 const KUP_ART=c(145,100,82,'#eef7ff')+c(145,100,58,'#d4ebfb')+
