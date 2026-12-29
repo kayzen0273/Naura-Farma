@@ -87,6 +87,7 @@ main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
 .po-aksi{display:flex;justify-content:flex-end;margin-top:10px}
 .po-btn{border:1px solid #ee4d2d;background:#fff;color:#ee4d2d;border-radius:3px;padding:7px 18px;font-size:14px}
 .memuat{padding:48px 20px;text-align:center;color:#888;font-size:14px}
+.fldnote{display:block;color:#8a8f98;font-size:12px;margin:-2px 16px 10px}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="id">
@@ -957,7 +958,7 @@ function render(){
  else if(a==='kurir'){title='Pilih Kurir Pengiriman';body=kurirPage()}
  else if(a==='kupon'){title='Gunakan Kupon';body=kupon()}
  else if(a==='notifikasi'){title='Notifikasi';body=notifikasi()}
- else if(a==='profil'){title='Ubah Profil Saya';body=profilPage()}
+ else if(a==='profil'){title='Ubah Profil Saya';body=profilPage();ambilProfilServer()}
  else if(a==='daftaralamat'){title='Alamat';body=daftarAlamatPage()}
  else if(a==='sandi'){title='Buat Kata Sandi';body=sandiPage()}
  else if(a==='pilihalamat'){title='Pilih Alamat';body=pilihAlamat()}
@@ -1134,7 +1135,23 @@ function pilihAlamat(){
  return `<div class="pilih">${lista||'<p class="kosong">Belum ada alamat tersimpan.</p>'}</div>`;
 }
 
-function getProfil(){if(!profil)profil={nama:'Nama Pengguna',kelamin:'L',lahir:'',telp:'',email:'contoh@email.com'};return profil}
+function getProfil(){if(!profil)profil={nama:'',kelamin:'L',lahir:'',telp:'',email:''};return profil}
+// Ambil nama, email, dan nomor WhatsApp dari akun (diisi saat daftar)
+async function ambilProfilServer(){
+ const token=tokenMasuk(); if(!token)return false;
+ try{
+  const r=await fetch('/api/me',{headers:{Authorization:'Bearer '+token}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)return false;
+  const p=getProfil(); let berubah=false;
+  const isi=(k,v)=>{if(v&&p[k]!==v){p[k]=v;berubah=true}};
+  if(p.email!==(d.email||'')){p.email=d.email||'';berubah=true}
+  if(p.telp!==(d.telp||'')){p.telp=d.telp||'';berubah=true}
+  if(!p.nama)isi('nama',d.nama);
+  if(berubah){save();if(location.hash.includes('profil'))render()}
+  return berubah;
+ }catch{return false}
+}
 const MINI='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#f2f2ef"/><path d="M0 40 L64 22" stroke="#fff" stroke-width="4"/><path d="M30 0 L36 64" stroke="#fff" stroke-width="4"/><path d="M0 12 L64 30" stroke="#fff" stroke-width="3"/><path d="M32 16a6 6 0 00-6 6c0 5 6 12 6 12s6-7 6-12a6 6 0 00-6-6z" fill="#e53935"/></svg>';
 function profilPage(){
  const p=getProfil();
@@ -1145,10 +1162,12 @@ function profilPage(){
   <div class="rad">${[['L','Laki-Laki'],['P','Perempuan']].map(([k,t])=>`<button class="ropt" data-kelamin="${k}"><span class="rc${p.kelamin===k?' on':''}">${p.kelamin===k?'<i></i>':''}</span>${t}</button>`).join('')}</div>
   <div class="fldlbl">Tanggal Lahir</div>
   <label class="fld"><input id="p_lahir" type="date" value="${esc(p.lahir)}"></label>
-  <div class="fldlbl">Nomor Telepon</div>
-  <label class="fld"><input id="p_telp" type="tel" value="${esc(p.telp)}" placeholder="Tulis nomor telepon"></label>
+  <div class="fldlbl">Nomor WhatsApp</div>
+  <label class="fld"><input id="p_telp" type="tel" value="${esc(p.telp)}" readonly aria-readonly="true"></label>
+  <small class="fldnote">Nomor WhatsApp tidak bisa diubah.</small>
   <div class="fldlbl">Email</div>
-  <div class="prow nokb"><span>${esc(p.email)}</span><button class="ubahT" data-info="Email">Ubah</button></div>
+  <div class="prow nokb"><span>${esc(p.email)}</span></div>
+  <small class="fldnote">Email tidak bisa diubah.</small>
   <button class="hapus" data-info="Hapus Akun">Hapus Akun</button>
   <div class="bar"><button class="fill hf" data-psimpan>Simpan</button></div>
  </div>`;
@@ -1352,7 +1371,7 @@ else if(x.hapus!==undefined){hapusIdx=+x.hapus;render()}
 else if('batal' in x){hapusIdx=null;render()}
 else if('hapusya' in x){delete cart[hapusIdx];hapusIdx=null;save();render()}
 else if(x.kelamin){getProfil().kelamin=x.kelamin;save();render()}
-else if('psimpan' in x){save();go(stack.pop()||'pengaturan')}
+else if('psimpan' in x){const p=getProfil();const n=document.getElementById('p_nama'),l=document.getElementById('p_lahir');if(n)p.nama=n.value.trim()||p.nama;if(l)p.lahir=l.value;save();go(stack.pop()||'pengaturan')}
 else if('sandiok' in x){dialog('<h3>Contoh</h3><p style="margin-top:8px">Kata sandi tidak disimpan di contoh ini.</p>')}
 else if(x.eye){const el=document.getElementById(x.eye);if(el)el.type=el.type==='password'?'text':'password'}
 else if(x.beli){cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('keranjang')}
