@@ -69,6 +69,23 @@ main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
 .sisip{display:flex;align-items:center;gap:14px;margin:22px 15px 12px;font-size:17px;color:#111}
 .sisip b{font-weight:700;white-space:nowrap}
 .sisip span{flex:1;height:1px;background:#333}
+#daftarPesanan{background:#f5f5f5;padding:10px 0 4px;min-height:40vh}
+.po{background:#fff;margin:0 10px 10px;border-radius:10px;padding:12px 12px 14px}
+.po-h{display:flex;align-items:center;gap:8px;font-size:15px;color:#222}
+.po-h b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.po-star{background:#ee4d2d;color:#fff;font-size:12px;font-weight:700;padding:2px 5px;border-radius:3px;font-style:italic}
+.po-st{color:#ee4d2d;font-size:14px;white-space:nowrap}
+.po-it{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #f2f2f2}
+.po-th{width:88px;height:88px;object-fit:cover;border:1px solid #eee;border-radius:4px;flex:0 0 88px}
+.po-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.po-nm{font-size:15px;color:#222;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.po-q{font-size:14px;color:#888;text-align:right;margin-top:auto}
+.po-pr{text-align:right;font-size:15px;color:#222;margin-top:6px}
+.po-pr s{color:#999;font-size:13px;margin-right:4px}
+.po-tot{text-align:right;font-size:14px;color:#333;padding-top:10px}
+.po-tot b{font-size:16px}
+.po-aksi{display:flex;justify-content:flex-end;margin-top:10px}
+.po-btn{border:1px solid #ee4d2d;background:#fff;color:#ee4d2d;border-radius:3px;padding:7px 18px;font-size:14px}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="id">
@@ -1511,6 +1528,14 @@ function pasangHeaderChat(){
 }
 const STATUS_KE_TAB={baru:0,diproses:1,dikirim:2};
 const LABEL_STATUS={baru:'Menunggu diproses',diproses:'Sedang dikemas',dikirim:'Sedang dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
+const LABEL_TAB={baru:'Belum Bayar',diproses:'Dikemas',dikirim:'Dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
+const kartuPesanan=o=>{
+ const items=o.items||[];
+ const jumlah=items.reduce((t,i)=>t+(+i.qty||1),0);
+ const isi=items.map(it=>{const pr=P.find(x=>x[0]===it.name);const img=pr?pr[2]:'';const was=pr?pr[3]:0;const hrg=it.price??(pr?pr[1]:0);
+  return `<div class="po-it"><img class="po-th" src="${img}" alt=""><div class="po-info"><div class="po-nm">${esc(it.name)}</div><div class="po-q">x${+it.qty||1}</div><div class="po-pr">${was&&was>hrg?`<s>${rp(was)}</s>`:''}<b>${rp(hrg)}</b></div></div></div>`}).join('');
+ return `<div class="po"><div class="po-h"><span class="po-star">Star</span><b>${esc(TOKO)}</b><span class="po-st">${LABEL_TAB[o.status]||o.status}</span></div>${isi}<div class="po-tot">Total ${jumlah} produk: <b>${rp(o.total)}</b></div>${o.status==='selesai'?'<div class="po-aksi"><button class="po-btn">Beli Lagi</button></div>':''}</div>`;
+};
 async function loadPesanan(){
  const box=document.getElementById('daftarPesanan'),kosong=document.getElementById('kosongPesanan');
  const token=tokenMasuk();
@@ -1520,7 +1545,7 @@ async function loadPesanan(){
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok)return;
   const filt=TAB_PESANAN[pesananTab]?.[1];const daftar=d.orders.filter(o=>!filt||filt.includes(o.status));
-  box.innerHTML=daftar.map(o=>`<div class="box" style="margin:10px 15px;padding:12px;border:1px solid #e5e5e5;border-radius:8px"><b>Pesanan #${o.id}</b> · ${esc(LABEL_STATUS[o.status]||o.status)}<div style="color:#666;font-size:13px;margin-top:6px">${o.items.map(i=>esc(i.name)+' × '+i.qty).join('<br>')}</div><div style="margin-top:6px"><b>${rp(o.total)}</b></div></div>`).join('');
+  box.innerHTML=daftar.map(kartuPesanan).join('');
   if(kosong)kosong.hidden=daftar.length>0;
  }catch{}
 }
