@@ -159,7 +159,11 @@ details.more2 p{font-size:12.5px;line-height:17px;color:#555;margin-top:6px}
 .kt{display:block;color:var(--o);font-family:'Maven Pro',sans-serif;font-size:18px;font-weight:800}
 .kbeli{width:190px;height:44px;border-radius:8px;background:var(--o);color:#fff;font-weight:700;font-size:15px;letter-spacing:1px}
 .kbeli:disabled{opacity:.5}
-.co{background:#eef1f4;padding-bottom:30px}
+.co{background:#eef1f4;padding-bottom:90px}
+.cobar{justify-content:flex-end;gap:14px;text-align:right;padding:10px 12px}
+.cobar .ct{font-size:14px;color:#222}.cobar .ct b{font-size:19px;color:var(--o)}
+.cobar .ch{font-size:13px;color:#222}.cobar .ch b{color:var(--o);font-weight:400}
+.cobar button{height:50px;padding:0 20px;border-radius:8px;background:var(--o);color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
 .co .blk{background:#fff;margin-bottom:10px;padding:14px 15px}
 .co .blk h4{font-size:17px;font-weight:700;margin-bottom:8px}
 .co .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -1110,7 +1114,7 @@ function checkoutPage(){
   ${sel?'':`<div class="infoB"><span style="flex:none;display:flex"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#1e7fd1"/><circle cx="18" cy="11.5" r="2.3" fill="#fff"/><rect x="16.1" y="16" width="3.8" height="11.5" rx="1.6" fill="#fff"/></svg></span><span>Pilih pengiriman terlebih dahulu sebelum bayar</span></div>`}
   ${adaRx?`<div class="warnB"><span style="flex:none;display:flex"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L22.5 21h-21z" fill="#e53945"/><rect x="10.9" y="9" width="2.2" height="7" rx="1" fill="#fff"/><circle cx="12" cy="18.2" r="1.3" fill="#fff"/></svg></span><span>Ada produk yang memerlukan Konsultasi sebelum pesanan dapat di proses</span></div>`:''}
   <div class="blk p0"><div class="kpad"><button class="kurbox hf" data-go="bayar"><span>${namaBayar()||'Pilih Metode Pembayaran'}</span>${line('M9 6l6 6-6 6',20)}</button></div></div>
-  ${namaBayar()&&sel?'<button class="coBtn hf" data-pesan>Buat Pesanan</button>':'<button class="coBtn hf" data-go="'+(sel?'bayar':'kurir')+'">'+(sel?'Pilih Metode Pembayaran':'Pilih Pengiriman')+'</button>'}
+  <div class="kbar cobar"><div><div class="ct">Total <b>${rp(sub+ongkir)}</b></div>${gratis?`<div class="ch">Hemat <b>${rp(18000)}</b></div>`:''}</div><button class="hf" ${namaBayar()&&sel?'data-pesan':`data-go="${sel?'bayar':'kurir'}"`}>Buat Pesanan</button></div>
  </div>`;
 }
 function kurirPage(){
