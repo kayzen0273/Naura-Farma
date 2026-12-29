@@ -39,6 +39,9 @@
   .burger{display:none;background:#fff;border:1px solid var(--ln);border-radius:10px;width:40px;height:40px;place-items:center;cursor:pointer;color:var(--tx);padding:0;flex:0 0 auto}
   .burger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
   .keluar{background:#fff;color:var(--bad);border:1px solid var(--ln);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
+  .chipkat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  button.kat{border:1px solid #cfe2f3;background:#fff;color:var(--b);cursor:pointer;font-family:inherit}
+  button.kat:hover{background:#e8f2fb}
   .lapis{position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:25}
   main#isi{padding:24px;max-width:1120px;width:100%;margin:0 auto}
   main{padding:20px;max-width:1120px;margin:0 auto}
@@ -280,6 +283,8 @@ async function panelProduk(isi){
     </table></div></div>
     <div class="card" id="formProduk" hidden></div>`;
 }
+function KATEGORI(){return [...new Set(PRODUK.map(p=>(p.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'))}
+function pilihKat(k){const el=document.getElementById('pKat');el.value=k;el.focus()}
 function editProduk(id){
   const p=id?PRODUK.find(x=>x.id===id):{name:'',price:0,stock:0,category:'',description:'',image:'',active:true};
   const f=document.getElementById('formProduk');
@@ -289,7 +294,9 @@ function editProduk(id){
     <div><label>Nama</label><input id="pNama" value="${esc(p.name)}"></div>
     <div><label>Harga (Rp)</label><input id="pHarga" type="number" min="0" value="${p.price}"></div>
     <div><label>Stok</label><input id="pStok" type="number" min="0" value="${p.stock}"></div>
-    <div><label>Kategori</label><input id="pKat" value="${esc(p.category||'')}"></div>
+    <div><label>Kategori</label><input id="pKat" list="daftarKat" autocomplete="off" placeholder="Pilih atau ketik kategori baru" value="${esc(p.category||'')}">
+      <datalist id="daftarKat">${KATEGORI().map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
+      <div class="chipkat">${KATEGORI().map(k=>`<button type="button" class="tag kat" data-k="${esc(k)}" onclick="pilihKat(this.dataset.k)">${esc(k)}</button>`).join('')||'<span class="muted">Belum ada kategori. Ketik kategori baru.</span>'}</div></div>
   </div>
   <label>Deskripsi</label><textarea id="pDesk">${esc(p.description||'')}</textarea>
   <label>Foto (maks. 1,5 MB)</label><input id="pFoto" type="file" accept="image/*">
