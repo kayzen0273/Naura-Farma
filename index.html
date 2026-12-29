@@ -893,7 +893,7 @@ async function isiAlamatDariPeta(lat,lng){
   const kecRaw=a.subdistrict||a.district||a.city_district||'';
   alamatDraft.prov=a.state?tt(a.state):alamatDraft.prov;
   alamatDraft.kota=kotaRaw?namaKota(kotaRaw):alamatDraft.kota;
-  alamatDraft.kec=kecRaw?namaWil(kecRaw):alamatDraft.kec;
+  alamatDraft.kec=kecRaw?namaWil(kecRaw):'';
   alamatDraft.kel=namaWil(a.village||a.hamlet||a.suburb||a.neighbourhood||a.quarter||'');
   alamatDraft.pos=a.postcode||'';
   alamatDraft.alamatPeta=d.display_name||'';
@@ -927,7 +927,7 @@ function wilayahPage(){
  return `<div class="wpage"><button class="wgps hf" data-wgps><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ee4d2d" fill-rule="evenodd" d="M12 1.5c-4.6 0-8.2 3.5-8.2 8 0 5.5 6.6 11.8 7.5 12.6.4.4 1 .4 1.4 0 .9-.8 7.500-7.100 7.500-12.600 0-4.500-3.6-8-8.2-8zm0 4.700a3.100 3.100 0 110 6.200 3.100 3.100 0 010-6.200z"/></svg><span>Gunakan Lokasi Saat Ini</span></button></div>`;
 }
 function alamatForm(){
- if(!alamatDraft)alamatDraft=Object.assign({prov:'Jawa Barat',kota:'Indramayu',kec:'Kertasemaya',kel:'',pos:'',detail:'',nama:'',telp:'',label:'Rumah'},(editIdx!==null?daftarAlamat[editIdx]:null)||{});
+ if(!alamatDraft)alamatDraft=Object.assign({prov:'Jawa Barat',kota:'Indramayu',kec:'',kel:'',pos:'',detail:'',nama:'',telp:'',label:'Rumah'},(editIdx!==null?daftarAlamat[editIdx]:null)||{});
  const a=alamatDraft;
  const fld=(id,label,val,ph,type='text')=>`<label class="fld"><small>${label}</small><input id="${id}" type="${type}" value="${esc(val||'')}" placeholder="${ph}"></label>`;
   const wilayah=[a.prov,a.kota,a.kec,a.kel,a.pos].filter(Boolean).join(', ');
@@ -1087,11 +1087,11 @@ function bayarPage(){
 function checkoutPage(){
  const ids=Object.keys(cart);
  if(!ids.length)return '<p class="kosong">Keranjang kamu kosong.</p>';
- const sel=kurirSel(), gratis=sel==='jne', ongkir=0;
+ const sel=kurirSel(), gratis=sel==='jne'&&kurirGratis(), ongkir=sel==='jne'&&!gratis?18000:0;
  const sub=ids.reduce((a,i)=>a+P[i][1]*cart[i],0);
  const adaRx=ids.some(i=>(P[i][5]||{}).rx);
  const namaKurir=sel==='ambil'?'Ambil ke Toko':sel==='jne'?'Kurir Apotek':'Pilih Kurir Pengiriman';
- const alamatBlk=metode==='ambil'?ambilCard():(alamat?`<div class="blk p0"><div class="sec"><b>Alamat Pengiriman</b><button class="ganti hf" data-go="pilihalamat">Ganti Alamat</button></div><div class="addr"><div class="hd" style="justify-content:flex-start;gap:8px"><b style="font-size:17px">${esc(alamat.label)}</b>${alamatIdx===0?'<span class="utamaB">Utama</span>':''}</div><div class="anm">${esc(alamat.nama)}${alamat.telp?` (${esc(alamat.telp)})`:''}</div><div class="aad">${esc(alamat.detail)}, ${esc(alamat.kel?alamat.kel+', ':'')}${esc(alamat.kec?alamat.kec+', ':'')}${esc(alamat.kota)}, ${esc(alamat.prov)}${alamat.pos?' '+esc(alamat.pos):''}</div>${alamat.jarak!==undefined?`<div class="ajr" style="color:#1a9e5c;font-weight:700">Gratis ongkir • ${kmTxt(alamat.jarak)} dari apotek</div>`:''}</div></div>`:'');
+ const alamatBlk=metode==='ambil'?ambilCard():(alamat?`<div class="blk p0"><div class="sec"><b>Alamat Pengiriman</b><button class="ganti hf" data-go="pilihalamat">Ganti Alamat</button></div><div class="addr"><div class="hd" style="justify-content:flex-start;gap:8px"><b style="font-size:17px">${esc(alamat.label)}</b>${alamatIdx===0?'<span class="utamaB">Utama</span>':''}</div><div class="anm">${esc(alamat.nama)}${alamat.telp?` (${esc(alamat.telp)})`:''}</div><div class="aad">${esc(alamat.detail)}, ${esc(alamat.kel?alamat.kel+', ':'')}${esc(alamat.kec?alamat.kec+', ':'')}${esc(alamat.kota)}, ${esc(alamat.prov)}${alamat.pos?' '+esc(alamat.pos):''}</div>${alamat.jarak!==undefined?`<div class="ajr" style="color:${kurirGratis()?'#1a9e5c':'#777'};font-weight:${kurirGratis()?700:400}">${kurirGratis()?'Gratis ongkir • ':''}${kmTxt(alamat.jarak)} dari apotek</div>`:''}</div></div>`:'');
  return `<div class="co">
   ${alamatBlk}
   <div class="blk p0"><div class="storehd"><b class="toko2">${TOKO}</b><span class="vsep"></span><span class="muted" style="margin:0;white-space:nowrap">Indramayu</span></div>
@@ -1119,7 +1119,7 @@ function kurirPage(){
   <h4>Same Day (6-8 Jam)</h4>
   <button class="kopt hf" data-pilihkurir="ambil"><span class="logo">TOKO</span><span style="flex:1;min-width:0"><span class="nm">Ambil ke Toko</span><span class="est">Operasional Store pukul 08:00 - 21:00 WIB</span></span>${radio2(sel==='ambil')}</button>
   <h4>Diantar Apotek</h4>
-  <button class="kopt hf" data-pilihkurir="jne"><span class="logo">APOTEK</span><span style="flex:1;min-width:0"><span class="nm">Kurir Apotek</span><span class="harga" style="color:#1a9e5c">Gratis Ongkir</span><span class="est">Estimasi tiba ${tglEst(1)} - ${tglEst(2)}</span><span class="est">Diantar langsung oleh kurir apotek. Pesanan diproses setiap hari pukul 08.30 - 17.00 WIB.</span></span>${radio2(sel==='jne')}</button>
+  <button class="kopt hf" data-pilihkurir="jne"><span class="logo">APOTEK</span><span style="flex:1;min-width:0"><span class="nm">Kurir Apotek</span><span class="harga" style="${kurirGratis()?'color:#1a9e5c':''}">${kurirGratis()?'Gratis Ongkir':rp(18000)}</span><span class="est">Estimasi tiba ${tglEst(1)} - ${tglEst(2)}</span><span class="est">Diantar langsung oleh kurir apotek. Gratis ongkir untuk alamat di Kecamatan Kertasemaya. Pesanan diproses setiap hari pukul 08.30 - 17.00 WIB.</span></span>${radio2(sel==='jne')}</button>
  </div>`;
 }
 const KUP_ART=c(145,100,82,'#eef7ff')+c(145,100,58,'#d4ebfb')+
@@ -1136,6 +1136,7 @@ function kuponSheet(){return `<div class="ovl"><div class="sht">
 </div></div>`}
 
 const KM_PER_UNIT=0.005;
+function kurirGratis(){return !!alamat&&(/^kertasemaya$/i.test((alamat.kec||'').trim())||/(^|,)\s*(kecamatan\s+|kec\.?\s*)?kertasemaya\s*(,|$)/i.test(alamat.alamatPeta||''))}
 const kmTxt=km=>km.toFixed(1).replace('.',',')+' km';
 const jarakTxt=km=>'Jarak dari apotek: '+kmTxt(km);
 function go(p){if(p!=='bayar')pilihanBayar=null;if(p==='masuk')lgView='splash';hapusIdx=null;kodeOpen=false;if(p!=='alamat'&&p!=='pinpoint'&&p!=='wilayah'){editIdx=null;alamatDraft=null}page=p;query='';qraw='';semuaObat=false;try{history.replaceState(null,'','#'+p.replace('/','-'))}catch{}render();scrollTo(0,0)}
