@@ -1087,11 +1087,11 @@ function bayarPage(){
 function checkoutPage(){
  const ids=Object.keys(cart);
  if(!ids.length)return '<p class="kosong">Keranjang kamu kosong.</p>';
- const sel=kurirSel(), gratis=sel==='jne'&&kurirGratis(), ongkir=sel==='jne'&&!gratis?18000:0;
+ const sel=kurirSel(), gratis=sel==='jne', ongkir=0;
  const sub=ids.reduce((a,i)=>a+P[i][1]*cart[i],0);
  const adaRx=ids.some(i=>(P[i][5]||{}).rx);
  const namaKurir=sel==='ambil'?'Ambil ke Toko':sel==='jne'?'Kurir Apotek':'Pilih Kurir Pengiriman';
- const alamatBlk=metode==='ambil'?ambilCard():(alamat?`<div class="blk p0"><div class="sec"><b>Alamat Pengiriman</b><button class="ganti hf" data-go="pilihalamat">Ganti Alamat</button></div><div class="addr"><div class="hd" style="justify-content:flex-start;gap:8px"><b style="font-size:17px">${esc(alamat.label)}</b>${alamatIdx===0?'<span class="utamaB">Utama</span>':''}</div><div class="anm">${esc(alamat.nama)}${alamat.telp?` (${esc(alamat.telp)})`:''}</div><div class="aad">${esc(alamat.detail)}, ${esc(alamat.kel?alamat.kel+', ':'')}${esc(alamat.kec?alamat.kec+', ':'')}${esc(alamat.kota)}, ${esc(alamat.prov)}${alamat.pos?' '+esc(alamat.pos):''}</div>${alamat.jarak!==undefined?`<div class="ajr" style="color:${kurirGratis()?'#1a9e5c':'#777'};font-weight:${kurirGratis()?700:400}">${kurirGratis()?'Gratis ongkir • ':''}${kmTxt(alamat.jarak)} dari apotek</div>`:''}</div></div>`:'');
+ const alamatBlk=metode==='ambil'?ambilCard():(alamat?`<div class="blk p0"><div class="sec"><b>Alamat Pengiriman</b><button class="ganti hf" data-go="pilihalamat">Ganti Alamat</button></div><div class="addr"><div class="hd" style="justify-content:flex-start;gap:8px"><b style="font-size:17px">${esc(alamat.label)}</b>${alamatIdx===0?'<span class="utamaB">Utama</span>':''}</div><div class="anm">${esc(alamat.nama)}${alamat.telp?` (${esc(alamat.telp)})`:''}</div><div class="aad">${esc(alamat.detail)}, ${esc(alamat.kel?alamat.kel+', ':'')}${esc(alamat.kec?alamat.kec+', ':'')}${esc(alamat.kota)}, ${esc(alamat.prov)}${alamat.pos?' '+esc(alamat.pos):''}</div>${alamat.jarak!==undefined?`<div class="ajr" style="color:#1a9e5c;font-weight:700">Gratis ongkir • ${kmTxt(alamat.jarak)} dari apotek</div>`:''}</div></div>`:'');
  return `<div class="co">
   ${alamatBlk}
   <div class="blk p0"><div class="storehd"><b class="toko2">${TOKO}</b><span class="vsep"></span><span class="muted" style="margin:0;white-space:nowrap">Indramayu</span></div>
@@ -1119,7 +1119,7 @@ function kurirPage(){
   <h4>Same Day (6-8 Jam)</h4>
   <button class="kopt hf" data-pilihkurir="ambil"><span class="logo">TOKO</span><span style="flex:1;min-width:0"><span class="nm">Ambil ke Toko</span><span class="est">Operasional Store pukul 08:00 - 21:00 WIB</span></span>${radio2(sel==='ambil')}</button>
   <h4>Diantar Apotek</h4>
-  <button class="kopt hf" data-pilihkurir="jne"><span class="logo">APOTEK</span><span style="flex:1;min-width:0"><span class="nm">Kurir Apotek</span><span class="harga" style="${kurirGratis()?'color:#1a9e5c':''}">${kurirGratis()?'Gratis Ongkir':rp(18000)}</span><span class="est">Estimasi tiba ${tglEst(1)} - ${tglEst(2)}</span><span class="est">Diantar langsung oleh kurir apotek. Gratis ongkir untuk jarak hingga 1 km dari apotek. Pesanan diproses setiap hari pukul 08.30 - 17.00 WIB.</span></span>${radio2(sel==='jne')}</button>
+  <button class="kopt hf" data-pilihkurir="jne"><span class="logo">APOTEK</span><span style="flex:1;min-width:0"><span class="nm">Kurir Apotek</span><span class="harga" style="color:#1a9e5c">Gratis Ongkir</span><span class="est">Estimasi tiba ${tglEst(1)} - ${tglEst(2)}</span><span class="est">Diantar langsung oleh kurir apotek. Pesanan diproses setiap hari pukul 08.30 - 17.00 WIB.</span></span>${radio2(sel==='jne')}</button>
  </div>`;
 }
 const KUP_ART=c(145,100,82,'#eef7ff')+c(145,100,58,'#d4ebfb')+
@@ -1135,10 +1135,9 @@ function kuponSheet(){return `<div class="ovl"><div class="sht">
  <div class="kin"><label class="kfld"><small>Kode Kupon</small><input id="k_kode" autocomplete="off"></label><button class="kgunakan hf" id="kgbtn" data-kgunakan disabled>Gunakan</button></div>
 </div></div>`}
 
-const KM_PER_UNIT=0.005, GRATIS_KM=1;
+const KM_PER_UNIT=0.005;
 const kmTxt=km=>km.toFixed(1).replace('.',',')+' km';
 const jarakTxt=km=>'Jarak dari apotek: '+kmTxt(km);
-function kurirGratis(){return !!(alamat&&alamat.jarak!==undefined&&alamat.jarak<=GRATIS_KM)}
 function go(p){if(p!=='bayar')pilihanBayar=null;if(p==='masuk')lgView='splash';hapusIdx=null;kodeOpen=false;if(p!=='alamat'&&p!=='pinpoint'&&p!=='wilayah'){editIdx=null;alamatDraft=null}page=p;query='';qraw='';semuaObat=false;try{history.replaceState(null,'','#'+p.replace('/','-'))}catch{}render();scrollTo(0,0)}
 const stack=[];
 const dialog=html=>{$('dlg').className='';$('dBody').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()};
