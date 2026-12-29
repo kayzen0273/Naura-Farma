@@ -275,6 +275,12 @@ details.more2 p{font-size:12.5px;line-height:17px;color:#555;margin-top:6px}
 .apg .simpan.mati{background:#cfcfcf}
 .wpage{background:#fff;min-height:calc(100vh - 110px)}
 .wgps{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 32px);margin:16px;height:52px;background:#fff;border:1px solid #e5e5e5;border-radius:10px;font-size:15px;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.byr h4{margin:0;padding:10px 15px 4px;font-size:13px;color:#888}
+.byr .kopt{align-items:center;gap:12px;padding:8px 15px}
+.byr .kopt .logo{width:46px;height:28px;font-size:9px}
+.byr .kopt .nm{font-size:14.5px}
+.byr .kopt .est{font-size:12px;margin-top:1px;line-height:16px}
+.byr .rc2{margin:0}
 .fld{display:block;padding:8px 0 6px;border-bottom:1px solid #ddd;margin:0 15px 14px}
 .fld small{display:block;color:#aaa;font-size:12.5px}
 .fld input{width:100%;border:0;outline:0;font:inherit;font-size:15px;padding:5px 0 3px;background:transparent;color:#111}
@@ -1072,7 +1078,7 @@ const BAYAR=[
 const ketTunai=()=>metode==='ambil'?'Bayar di kasir saat mengambil pesanan':'Bayar ke kurir saat pesanan diterima';
 const namaBayar=()=>{const m=BAYAR.flatMap(g=>g[1]).find(x=>x[0]===bayar);return m?m[2]:''};
 function bayarPage(){
- return `<div class="kg">${BAYAR.map(([judul,daftar])=>`<h4>${judul}</h4>${daftar.map(([k,logo,nama,ket])=>{const info=k==='tunai'?ketTunai():ket;return `<button class="kopt hf" data-pilihbayar="${k}"><span class="logo">${logo}</span><span style="flex:1;min-width:0"><span class="nm">${nama}</span>${info?`<span class="est">${info}</span>`:''}</span>${radio2(bayar===k)}</button>`}).join('')}`).join('')}</div>`;
+ return `<div class="kg byr">${BAYAR.map(([judul,daftar])=>`<h4>${judul}</h4>${daftar.map(([k,logo,nama,ket])=>{const info=k==='tunai'?ketTunai():ket;return `<button class="kopt hf" data-pilihbayar="${k}"><span class="logo">${logo}</span><span style="flex:1;min-width:0"><span class="nm">${nama}</span>${info?`<span class="est">${info}</span>`:''}</span>${radio2(bayar===k)}</button>`}).join('')}`).join('')}</div>`;
 }
 function checkoutPage(){
  const ids=Object.keys(cart);
