@@ -93,6 +93,14 @@
   .login p.sub{text-align:center}
   .status{font-weight:700}
   .status.baru{color:var(--b)} .status.diproses{color:#b7791f} .status.dikirim{color:#6b46c1} .status.selesai{color:var(--ok)} .status.dibatalkan{color:var(--bad)}
+  /* Tabel pesanan: kolom ringkas, harga & waktu tidak pecah */
+  td.nw{white-space:nowrap}
+  td a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-top:6px;padding:5px 11px;border-radius:999px;background:#eaf4fc;color:var(--b);font-weight:700;font-size:12px;text-decoration:none;border:1px solid #cfe5f7}
+  td a:hover{background:#dcedfa}
+  td a::after{content:"\2197";font-size:13px;line-height:1}
+  .alamat{font-weight:600;color:var(--tx)}
+  .alamat-sub{color:var(--mu);font-size:12px;line-height:1.4}
+  .card h2{padding-bottom:2px}
   @media (max-width:900px){
     .chatwrap{grid-template-columns:1fr}
     #app{grid-template-columns:1fr}
@@ -118,6 +126,10 @@
     tr:hover td{background:none}
     td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;text-align:right;word-break:break-word}
     td::before{content:attr(data-l);flex:0 0 40%;text-align:left;font-weight:600;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding-top:2px}
+    td.cell-alamat{display:block;text-align:left}
+    td.cell-alamat::before{display:block;margin-bottom:4px}
+    td.cell-alamat td,td.cell-alamat a{white-space:normal}
+    td a{white-space:normal;margin-top:8px}
     td[data-l=""]::before,td[colspan]::before{display:none}
     td[colspan]{justify-content:center;text-align:center}
     td select{width:auto;max-width:60%}
@@ -176,7 +188,7 @@ const waktu=t=>new Date(t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateS
 const TOKEN=()=>localStorage.getItem('naura_token');
 let ME=null;
 
-const NAMA_FITUR={produk:'Kelola Produk',pesanan:'Pesanan Masuk',pelanggan:'Data Pelanggan',pengaturan:'Pengaturan Toko',chat:'Chat Customer'};
+const NAMA_FITUR={produk:'Kelola Produk',pesanan:'Pesanan Masuk',pelanggan:'Data Pelanggan',pengaturan:'Pengaturan Toko',chat:'Chat Customer',akses:'Role & Akses'};
 const STATUS=['baru','diproses','dikirim','selesai','dibatalkan'];
 
 async function api(path,opt={}){
@@ -328,11 +340,11 @@ async function panelPesanan(isi){
   <tr><th>#</th><th>Waktu</th><th>Pelanggan</th><th>Barang</th><th>Total</th><th>Pengiriman</th><th>Status</th></tr>
   ${d.orders.map(o=>`<tr>
     <td>${o.id}</td>
-    <td>${waktu(o.created_at)}</td>
+    <td class="nw">${waktu(o.created_at)}</td>
     <td>${esc(o.phone)}</td>
     <td>${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}</td>
-    <td>${rp(o.total)}<div class="muted">ongkir ${rp(o.ongkir)}</div></td>
-    <td>${o.metode==='ambil'?'Ambil di toko':`${o.alamat?esc(o.alamat.detail||''):''}<div class="muted">${o.alamat?esc([o.alamat.kel,o.alamat.kec,o.alamat.kota].filter(Boolean).join(', ')):''}</div>${o.alamat?`<div class="muted">${esc(o.alamat.nama||'')} ${esc(o.alamat.telp||'')}</div>`:''}${(o.maps||(o.alamat?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', ')):''))?`<a href="${esc(o.maps||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', '))))}" target="_blank" rel="noopener">Buka di Google Maps</a>`:''}`}</td>
+    <td class="nw"><b>${rp(o.total)}</b><div class="muted">ongkir ${rp(o.ongkir)}</div></td>
+    <td class="cell-alamat">${o.metode==='ambil'?'<span class="muted">Ambil di toko</span>':`<div class="alamat">${o.alamat?esc(o.alamat.detail||''):''}</div><div class="alamat-sub">${o.alamat?esc([o.alamat.kel,o.alamat.kec,o.alamat.kota].filter(Boolean).join(', ')):''}</div>${o.alamat?`<div class="alamat-sub">${esc(o.alamat.nama||'')} ${esc(o.alamat.telp||'')}</div>`:''}${(o.maps||(o.alamat?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', ')):''))?`<a href="${esc(o.maps||('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', '))))}" target="_blank" rel="noopener">Buka di Google Maps</a>`:''}`}</td>
     <td><select onchange="ubahStatus(${o.id},this.value)">${STATUS.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td>
   </tr>`).join('')||'<tr><td colspan="7" class="muted">Belum ada pesanan.</td></tr>'}
   </table></div></div>`;
