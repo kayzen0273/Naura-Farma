@@ -140,6 +140,24 @@
   }
   @media (max-width:380px){
   }
+.pilih-status{border:1px solid #cfd6dd;background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;white-space:nowrap;color:inherit}
+
+.mdl-lapis{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;z-index:60;animation:mdlFade .18s ease-out}
+.mdl-lapis[hidden]{display:none}
+@keyframes mdlFade{from{opacity:0}}
+@keyframes mdlNaik{from{transform:translateY(40px);opacity:0}}
+.mdl{background:#fff;color:#0f172a;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.2);animation:mdlNaik .22s ease-out}
+.mdl-grip{width:40px;height:5px;border-radius:3px;background:#d1d5db;margin:0 auto 14px}
+.mdl-judul{font-size:18px;font-weight:700}
+.mdl-sub{font-size:13px;color:#64748b;margin:3px 0 16px}
+.mdl-opsi{display:flex;align-items:center;gap:12px;width:100%;background:#f8fafc;border:1.5px solid transparent;border-radius:14px;padding:14px;margin-bottom:8px;font-size:15px;color:#0f172a;text-align:left}
+.mdl-opsi .dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.mdl-opsi .txt{flex:1}
+.mdl-opsi .cek{width:22px;height:22px;border-radius:50%;border:2px solid #cbd5e1;flex:0 0 22px;display:flex;align-items:center;justify-content:center}
+.mdl-opsi.on{border-color:#0f172a;background:#fff}
+.mdl-opsi.on .cek{background:#0f172a;border-color:#0f172a}
+.mdl-opsi.on .cek::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.mdl-batal{margin-top:6px;width:100%;padding:14px;border:0;border-radius:14px;background:#f1f5f9;color:#334155;font-size:15px;font-weight:600}
 </style>
 </head>
 <body>
@@ -190,6 +208,7 @@ let ME=null;
 
 const NAMA_FITUR={produk:'Kelola Produk',pesanan:'Pesanan Masuk',pelanggan:'Data Pelanggan',pengaturan:'Pengaturan Toko',chat:'Chat Customer',akses:'Role & Akses'};
 const STATUS=['baru','diproses','dikirim','selesai','dibatalkan'];
+const LABEL_STATUS={baru:'Menunggu diproses',diproses:'Sedang dikemas',dikirim:'Sedang dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
 
 async function api(path,opt={}){
   const r=await fetch(path,{method:opt.method||'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN()},body:opt.body?JSON.stringify(opt.body):undefined});
@@ -345,11 +364,15 @@ async function panelPesanan(isi){
     <td>${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}</td>
     <td class="nw"><b>${rp(o.total)}</b><div class="muted">ongkir ${rp(o.ongkir)}</div></td>
     <td class="cell-alamat">${o.metode==='ambil'?'<span class="muted">Ambil di toko</span>':`<div class="alamat">${o.alamat?esc(o.alamat.detail||''):''}</div><div class="alamat-sub">${o.alamat?esc([o.alamat.kel,o.alamat.kec,o.alamat.kota].filter(Boolean).join(', ')):''}</div>${o.alamat?`<div class="alamat-sub">${esc(o.alamat.nama||'')} ${esc(o.alamat.telp||'')}</div>`:''}${(o.maps||(o.alamat?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', ')):''))?`<a href="${esc(o.maps||('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', '))))}" target="_blank" rel="noopener">Buka di Google Maps</a>`:''}`}</td>
-    <td><select onchange="ubahStatus(${o.id},this.value)">${STATUS.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td>
+    <td><button class="pilih-status" id="st-${o.id}" onclick="bukaStatus(${o.id},'${o.status}')">${LABEL_STATUS[o.status]} ▾</button></td>
   </tr>`).join('')||'<tr><td colspan="7" class="muted">Belum ada pesanan.</td></tr>'}
   </table></div></div>`;
 }
-async function ubahStatus(id,status){try{await kirimAksi('order_status',{id,status})}catch(e){alert(e.message)}}
+let statusId=null;
+const WARNA_STATUS={baru:'#2563eb',diproses:'#d97706',dikirim:'#7c3aed',selesai:'#16a34a',dibatalkan:'#dc2626'};
+function bukaStatus(id,cur){statusId=id;document.getElementById('mdlSub').textContent='Pesanan #'+id+' · sekarang: '+LABEL_STATUS[cur];document.getElementById('mdlOpsi').innerHTML=STATUS.map(s=>`<button class="mdl-opsi${s===cur?' on':''}" onclick="pilihStatus('${s}')"><span class="dot" style="background:${WARNA_STATUS[s]}"></span><span class="txt">${LABEL_STATUS[s]}</span><span class="cek"></span></button>`).join('');document.getElementById('modalStatus').hidden=false}
+function tutupStatus(){document.getElementById('modalStatus').hidden=true;statusId=null}
+async function pilihStatus(s){const id=statusId;tutupStatus();try{await kirimAksi('order_status',{id,status:s});const b=document.getElementById('st-'+id);if(b){b.textContent=LABEL_STATUS[s]+' ▾';b.setAttribute('onclick',`bukaStatus(${id},'${s}')`)}}catch(e){alert(e.message)}}
 
 // ===== Pelanggan =====
 async function panelPelanggan(isi){
@@ -513,5 +536,6 @@ async function hapusAvatar(){
 
 if(TOKEN())mulai();
 </script>
+<div id="modalStatus" class="mdl-lapis" hidden onclick="if(event.target===this)tutupStatus()"><div class="mdl" role="dialog" aria-modal="true"><div class="mdl-grip"></div><div class="mdl-judul">Ubah status</div><div class="mdl-sub" id="mdlSub"></div><div id="mdlOpsi"></div><button class="mdl-batal" onclick="tutupStatus()">Tutup</button></div></div>
 </body>
 </html>
