@@ -283,7 +283,9 @@ async function panelProduk(isi){
     </table></div></div>
     <div class="card" id="formProduk" hidden></div>`;
 }
-function KATEGORI(){return [...new Set(PRODUK.map(p=>(p.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'))}
+// Kategori bawaan dari toko (sama dengan menu kategori di aplikasi) + kategori yang sudah dipakai produk
+const KATEGORI_BAWAAN=['Obat Resep','OTC','Beauty Care','Personal Care','Mom & Baby','Food Supplement','Obat Diabetes','Obat Darah Tinggi','Bahan Aktif'];
+function KATEGORI(){return [...new Set([...KATEGORI_BAWAAN,...PRODUK.map(p=>(p.category||'').trim())].filter(Boolean))]}
 function pilihKat(k){const el=document.getElementById('pKat');el.value=k;el.focus()}
 function editProduk(id){
   const p=id?PRODUK.find(x=>x.id===id):{name:'',price:0,stock:0,category:'',description:'',image:'',active:true};
