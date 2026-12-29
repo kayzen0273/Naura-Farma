@@ -876,6 +876,17 @@ let lokasiKoor=null, peta=null;
 const muatLeaflet=()=>new Promise((ok,err)=>{if(window.L)return ok(window.L);const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);const js=document.createElement('script');js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';js.onload=()=>ok(window.L);js.onerror=err;document.head.appendChild(js)});
 function hitungKm(a,b){const R=6371,rad=x=>x*Math.PI/180;const dLa=rad(b[0]-a[0]),dLo=rad(b[1]-a[1]);const h=Math.sin(dLa/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLo/2)**2;return R*2*Math.asin(Math.sqrt(h))}
 function pinJarak(){const pusat=peta?[peta.getCenter().lat,peta.getCenter().lng]:(lokasiKoor||TOKO_KOOR);return hitungKm(pusat,TOKO_KOOR)}
+async function gambarRute(L){
+ if(!lokasiKoor||!peta)return;
+ try{const u=`https://router.project-osrm.org/route/v1/driving/${lokasiKoor[1]},${lokasiKoor[0]};${TOKO_KOOR[1]},${TOKO_KOOR[0]}?overview=full&geometries=geojson`;
+  const d=await (await fetch(u)).json();
+  if(!d.routes||!d.routes[0])return;
+  const rt=d.routes[0], pts=rt.geometry.coordinates.map(([x,y])=>[y,x]);
+  L.polyline(pts,{color:'#1d7fd1',weight:6,opacity:.85}).addTo(peta);
+  peta.fitBounds(L.latLngBounds(pts),{padding:[40,40]});
+  const t=document.getElementById('ruteTxt');if(t)t.textContent='Rute: '+(rt.distance/1000).toFixed(1).replace('.',',')+' km · '+Math.max(1,Math.round(rt.duration/60))+' menit';
+ }catch(e){}
+}
 async function pasangPeta(){const el=document.getElementById('mapleaf');if(!el)return;
  try{const L=await muatLeaflet();if(!document.getElementById('mapleaf'))return;if(peta){peta.remove();peta=null}
   const pusat=lokasiKoor||TOKO_KOOR;
@@ -885,6 +896,7 @@ async function pasangPeta(){const el=document.getElementById('mapleaf');if(!el)r
   if(lokasiKoor)L.circleMarker(lokasiKoor,{radius:8,color:'#fff',weight:3,fillColor:'#1d7fd1',fillOpacity:1}).addTo(peta);
   peta.on('moveend',()=>{const j=document.getElementById('jarakTxt');if(j)j.textContent=jarakTxt(pinJarak())});
   const j=document.getElementById('jarakTxt');if(j)j.textContent=jarakTxt(pinJarak());
+  gambarRute(L);
  }catch(e){el.innerHTML='<p style="padding:16px;text-align:center">Peta belum bisa dimuat. Periksa koneksi internet.</p>'}
 }
 function pinpoint(){
@@ -898,6 +910,7 @@ function pinpoint(){
   <button class="gps" data-gps>${line('M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3',22)}Gunakan lokasi saya saat ini</button>
   <div class="lok">Lokasi terpilih</div>
   <div id="jarakTxt" style="color:#1a9e5c;font-weight:700;font-size:14px;margin-top:2px">${jarakTxt(0)}</div>
+  <div id="ruteTxt" style="color:#1d7fd1;font-weight:600;font-size:13px;margin-top:2px"></div>
   <p class="alm">${ALAMAT}</p>
   <button class="simpan hf" data-pinok>Berikutnya</button>
  </div></div>`;
