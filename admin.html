@@ -140,6 +140,15 @@
   }
   @media (max-width:380px){
   }
+.pilih-status{border:1px solid #cfd6dd;background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;white-space:nowrap;color:inherit}
+.mdl-lapis{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:60}
+.mdl-lapis[hidden]{display:none}
+.mdl{background:#2b2b33;color:#eee;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:8px 0 14px}
+.mdl-judul{padding:14px 20px;font-weight:700;color:#aaa;font-size:14px}
+.mdl-opsi{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid #3a3a44;color:inherit;padding:16px 20px;font-size:16px;text-align:left}
+.mdl-opsi i{width:20px;height:20px;border:2px solid #888;border-radius:50%;flex:0 0 20px}
+.mdl-opsi.on i{border:6px solid #8b8ff5}
+.mdl-batal{margin:10px 16px 0;width:calc(100% - 32px);padding:12px;border:0;border-radius:10px;background:#3a3a44;color:#eee;font-size:15px}
 </style>
 </head>
 <body>
@@ -346,11 +355,14 @@ async function panelPesanan(isi){
     <td>${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}</td>
     <td class="nw"><b>${rp(o.total)}</b><div class="muted">ongkir ${rp(o.ongkir)}</div></td>
     <td class="cell-alamat">${o.metode==='ambil'?'<span class="muted">Ambil di toko</span>':`<div class="alamat">${o.alamat?esc(o.alamat.detail||''):''}</div><div class="alamat-sub">${o.alamat?esc([o.alamat.kel,o.alamat.kec,o.alamat.kota].filter(Boolean).join(', ')):''}</div>${o.alamat?`<div class="alamat-sub">${esc(o.alamat.nama||'')} ${esc(o.alamat.telp||'')}</div>`:''}${(o.maps||(o.alamat?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', ')):''))?`<a href="${esc(o.maps||('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', '))))}" target="_blank" rel="noopener">Buka di Google Maps</a>`:''}`}</td>
-    <td><select onchange="ubahStatus(${o.id},this.value)">${STATUS.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${LABEL_STATUS[s]}</option>`).join('')}</select></td>
+    <td><button class="pilih-status" id="st-${o.id}" onclick="bukaStatus(${o.id},'${o.status}')">${LABEL_STATUS[o.status]} ▾</button></td>
   </tr>`).join('')||'<tr><td colspan="7" class="muted">Belum ada pesanan.</td></tr>'}
   </table></div></div>`;
 }
-async function ubahStatus(id,status){try{await kirimAksi('order_status',{id,status})}catch(e){alert(e.message)}}
+let statusId=null;
+function bukaStatus(id,cur){statusId=id;document.getElementById('mdlOpsi').innerHTML=STATUS.map(s=>`<button class="mdl-opsi${s===cur?' on':''}" onclick="pilihStatus('${s}')"><span>${LABEL_STATUS[s]}</span><i></i></button>`).join('');document.getElementById('modalStatus').hidden=false}
+function tutupStatus(){document.getElementById('modalStatus').hidden=true;statusId=null}
+async function pilihStatus(s){const id=statusId;tutupStatus();try{await kirimAksi('order_status',{id,status:s});const b=document.getElementById('st-'+id);if(b){b.textContent=LABEL_STATUS[s]+' ▾';b.setAttribute('onclick',`bukaStatus(${id},'${s}')`)}}catch(e){alert(e.message)}}
 
 // ===== Pelanggan =====
 async function panelPelanggan(isi){
@@ -514,5 +526,6 @@ async function hapusAvatar(){
 
 if(TOKEN())mulai();
 </script>
+<div id="modalStatus" class="mdl-lapis" hidden onclick="if(event.target===this)tutupStatus()"><div class="mdl"><div class="mdl-judul">Ubah status pesanan</div><div id="mdlOpsi"></div><button class="mdl-batal" onclick="tutupStatus()">Batal</button></div></div>
 </body>
 </html>
