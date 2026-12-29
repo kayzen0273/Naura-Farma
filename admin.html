@@ -283,8 +283,8 @@ async function panelProduk(isi){
     </table></div></div>
     <div class="card" id="formProduk" hidden></div>`;
 }
-// Kategori bawaan dari toko (sama dengan menu kategori di aplikasi) + kategori yang sudah dipakai produk
-const KATEGORI_BAWAAN=['Obat Resep','OTC','Beauty Care','Personal Care','Mom & Baby','Food Supplement','Obat Diabetes','Obat Darah Tinggi','Bahan Aktif'];
+// Kategori bawaan = semua nama kategori di menu toko (index.html: GROUPS & SUB), + kategori yang sudah dipakai produk
+const KATEGORI_BAWAAN=["Ethical", "Beauty Care", "Personal Care", "Mom & Baby", "Food Supplement", "Food & Beverages", "Obat Resep", "Tools & Supplies", "Covid Related", "OTC", "Bahan Aktif", "Face Care", "Body Care", "Feminine Care", "Hair Care", "Oral Care", "Men's Grooming", "Family Planning", "Pregnancy", "Baby Nutrition", "Baby Care", "Baby Diapers", "Vitamin & Supplement", "Bahan", "Herbal & Nutrition", "Obat Intravena & Larutan Steril", "Obat Diabetes", "Obat Darah Tinggi", "Obat Kolesterol", "Obat Jantung", "Obat Asam Urat", "Disfungsi Ereksi", "Obat Flu, Pusing dan Demam", "Obat Anti Infeksi", "Obat Alergi", "Obat Gangguan Pencernaan", "Obat THT", "Obat Radang", "Obat Mata", "Obat Perawatan Kulit", "Obat Sistem Saluran Kemih", "Obat Sistem Saraf Pusat", "Obat Nyeri & Pereda Sakit", "Obat Hormonal", "Obat Terapi Kanker", "Obat Asma", "Obat Anti Jamur", "Obat Anti Virus", "Obat Antibiotik", "Antibiotik Anti Infeksi", "Obat Cacing", "Obat Batuk & Pilek", "Obat Pusing & Demam", "Obat Pereda Nyeri dan Pereda Sakit", "Obat Gangguan Kulit", "Obat Minyak & Oles"];
 function KATEGORI(){return [...new Set([...KATEGORI_BAWAAN,...PRODUK.map(p=>(p.category||'').trim())].filter(Boolean))]}
 function pilihKat(k){const el=document.getElementById('pKat');el.value=k;el.focus()}
 function editProduk(id){
