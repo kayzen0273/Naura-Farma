@@ -332,7 +332,7 @@ async function panelPesanan(isi){
     <td>${esc(o.phone)}</td>
     <td>${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}</td>
     <td>${rp(o.total)}<div class="muted">ongkir ${rp(o.ongkir)}</div></td>
-    <td>${o.metode==='ambil'?'Ambil di toko':`${o.alamat?esc(o.alamat.detail||''):''}<div class="muted">${o.alamat?esc([o.alamat.kel,o.alamat.kec,o.alamat.kota].filter(Boolean).join(', ')):''}</div>${o.alamat?`<div class="muted">${esc(o.alamat.nama||'')} ${esc(o.alamat.telp||'')}</div>`:''}${o.maps?`<a href="${esc(o.maps)}" target="_blank" rel="noopener">Buka di Google Maps</a>`:''}`}</td>
+    <td>${o.metode==='ambil'?'Ambil di toko':`${o.alamat?esc(o.alamat.detail||''):''}<div class="muted">${o.alamat?esc([o.alamat.kel,o.alamat.kec,o.alamat.kota].filter(Boolean).join(', ')):''}</div>${o.alamat?`<div class="muted">${esc(o.alamat.nama||'')} ${esc(o.alamat.telp||'')}</div>`:''}${(o.maps||(o.alamat?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', ')):''))?`<a href="${esc(o.maps||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', '))))}" target="_blank" rel="noopener">Buka di Google Maps</a>`:''}`}</td>
     <td><select onchange="ubahStatus(${o.id},this.value)">${STATUS.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td>
   </tr>`).join('')||'<tr><td colspan="7" class="muted">Belum ada pesanan.</td></tr>'}
   </table></div></div>`;
