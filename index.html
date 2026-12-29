@@ -44,6 +44,8 @@ main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
 .crow{align-items:flex-end}
 .av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 34px;margin-right:8px;background:#fff;border:1px solid #e3e3e3}
 .av.logo{object-fit:contain;padding:5px;background:var(--b);border-color:var(--b)}
+.hav{width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px;background:#fff;border:1px solid #e3e3e3}
+.hav.logo{object-fit:contain;padding:4px;background:var(--b);border-color:var(--b)}
 .bub2{max-width:78%;padding:9px 12px 7px;border-radius:14px 14px 14px 4px;background:#fff;box-shadow:0 1px 1px #0001;font-size:15px;line-height:21px;word-break:break-word;position:relative}
 .crow.me .bub2{background:#d6f5ee;border-radius:14px 14px 4px 14px}
 .bub2 b{font-size:13px;color:var(--o)}
@@ -1460,12 +1462,22 @@ async function loadChat(){
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok)return;
   const jam=t=>new Date(t).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'});
-  const fotoApotek=adm=>{const f=adm&&d.avatars&&d.avatars[adm];return f?`<img class="av" src="${f}" alt="">`:'<img class="av logo" src="assets/lambang.png" alt="">'};
-  el.innerHTML=`<div class="crow">${fotoApotek(null)}<div class="bub2"><b>${esc(TOKO)}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div>`+d.messages.map(m=>m.sender==='store'
-    ?`<div class="crow">${fotoApotek(m.admin_phone)}<div class="bub2"><p>${esc(m.body)}</p><span class="jam">${jam(m.created_at)}</span></div></div>`
+  el.innerHTML=`<div class="crow"><div class="bub2"><b>${esc(TOKO)}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div>`+d.messages.map(m=>m.sender==='store'
+    ?`<div class="crow"><div class="bub2"><p>${esc(m.body)}</p><span class="jam">${jam(m.created_at)}</span></div></div>`
     :`<div class="crow me"><div class="bub2"><p>${esc(m.body)}</p><span class="jam">${jam(m.created_at)}</span></div></div>`).join('');
+  // Foto admin terakhir yang membalas, tampil di samping nama toko di atas
+  const terakhir=[...d.messages].reverse().find(m=>m.sender==='store'&&m.admin_phone&&d.avatars&&d.avatars[m.admin_phone]);
+  fotoHeaderChat=terakhir?d.avatars[terakhir.admin_phone]:null;
+  pasangHeaderChat();
   el.scrollTop=el.scrollHeight;
  }catch{}
+}
+let fotoHeaderChat=null;
+function pasangHeaderChat(){
+ const h=document.querySelector('#head h2');
+ if(!h||page!=='chat')return;
+ const img=fotoHeaderChat?`<img class="hav" src="${fotoHeaderChat}" alt="">`:'<img class="hav logo" src="assets/lambang.png" alt="">';
+ h.innerHTML=img+esc(TOKO);
 }
 const STATUS_KE_TAB={baru:0,diproses:1,dikirim:2};
 const LABEL_STATUS={baru:'Menunggu diproses',diproses:'Sedang dikemas',dikirim:'Sedang dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
@@ -1484,7 +1496,7 @@ async function loadPesanan(){
 }
 // Setelah halaman chat atau pesanan dibuat ulang, isi bagian yang datanya dari server
 const renderTanpaData=render;
-render=function(){renderTanpaData();if(page==='chat')loadChat();if(page==='pesanan')loadPesanan()};
+render=function(){renderTanpaData();if(page==='chat'){pasangHeaderChat();loadChat()}if(page==='pesanan')loadPesanan()};
 if(page==='chat')loadChat();if(page==='pesanan')loadPesanan();
 
 // Produk yang dikelola dari halaman admin ditambahkan setelah produk tetap
