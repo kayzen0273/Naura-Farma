@@ -249,6 +249,9 @@ details.more2 p{font-size:12.5px;line-height:17px;color:#555;margin-top:6px}
 .fld small{display:block;color:#aaa;font-size:12.5px}
 .fld input{width:100%;border:0;outline:0;font:inherit;font-size:15px;padding:5px 0 3px;background:transparent;color:#111}
 .fld input::placeholder{color:#bbb}
+.fld.salah{border-bottom-color:#e53935}
+.fld.salah small{color:#e53935}
+.fld.salah input::placeholder{color:#e53935}
 .utama{display:flex;align-items:center;gap:14px;padding:6px 15px 0;font-size:15px}
 .utama input{width:20px;height:20px;accent-color:var(--o)}
 .fld{cursor:text}
@@ -1086,6 +1089,7 @@ function copyText(t,btn){
  const fallback=()=>{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()};
  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fallback)}else fallback()}catch(e){fallback()}
 }
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('.fld.salah');if(f&&e.target.value.trim())f.classList.remove('salah')});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const x=b.dataset;
  if('clearq' in x){qraw='';query='';render();$('q')?.focus()}
@@ -1103,9 +1107,14 @@ document.addEventListener('click',e=>{
  else if(x.q){cart[x.q]+=+x.n;if(cart[x.q]<=0)delete cart[x.q];save();render()}
  else if('simpan' in x){
  const v=id=>document.getElementById(id).value.trim();
- const detail=v('a_detail'), kota=v('a_kota'), nama=v('a_nama');
- if(!detail||!kota||!nama)dialog('<h3>Lengkapi data</h3><p style="margin-top:8px">Isi detail alamat, kota/kabupaten, dan nama penerima.</p>');
- else{const na={label:alamatDraft.label||'Rumah',nama,telp:v('a_telp'),detail,kota,kec:v('a_kec'),prov:v('a_prov'),kel:v('a_kel'),pos:v('a_pos'),jarak:alamatDraft.jarak};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
+ const wajib=['a_detail','a_kota','a_nama','a_telp'];
+ document.querySelectorAll('.fld.salah').forEach(f=>f.classList.remove('salah'));
+ const kosong=wajib.filter(id=>!v(id));
+ if(kosong.length){
+  kosong.forEach(id=>document.getElementById(id).closest('.fld').classList.add('salah'));
+  const f=document.getElementById(kosong[0]);f.scrollIntoView({behavior:'smooth',block:'center'});f.focus();
+ }
+ else{const na={label:alamatDraft.label||'Rumah',nama:v('a_nama'),telp:v('a_telp'),detail:v('a_detail'),kota:v('a_kota'),kec:v('a_kec'),prov:v('a_prov'),kel:v('a_kel'),pos:v('a_pos'),jarak:alamatDraft.jarak};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
 }
 else if('pinok' in x){pinOk()}
 else if(x.pilih!==undefined){alamatIdx=+x.pilih;alamat=daftarAlamat[alamatIdx]||null;save();render()}
