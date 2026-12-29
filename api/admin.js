@@ -81,7 +81,7 @@ module.exports = async (req, res) => {
         const rows = await db('GET', 'orders', { query: '?select=*&order=created_at.desc&limit=300' });
         const orders = rows.map(o => ({
           ...o,
-          maps: o.lat != null && o.lng != null ? `https://www.google.com/maps?q=${o.lat},${o.lng}` : null,
+          maps: o.lat != null && o.lng != null ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}` : null,
         }));
         return kirim(res, 200, { ok: true, orders });
       }
