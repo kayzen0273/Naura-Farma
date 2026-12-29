@@ -5,62 +5,87 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin Naura Farma</title>
 <style>
-  :root{--b:#2384c6;--o:#f57f22;--bg:#f4f7fa;--tx:#1d2733;--mu:#6b7785;--ln:#dfe6ee;--bad:#e8445a}
+  :root{--b:#2384c6;--b2:#1b6ea8;--o:#f57f22;--bg:#f3f6fa;--tx:#1b2430;--mu:#6b7785;--ln:#e3e9f1;--ok:#1a9e5c;--bad:#e8445a;--r:14px}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
-  header{background:var(--b);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  header h1{font-size:16px;margin:0;flex:1}
-  header button{background:#fff;color:var(--b);border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer}
-  nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--ln)}
-  nav button{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
-  nav button.on{background:var(--b);color:#fff;border-color:var(--b)}
-  main{padding:16px;max-width:1100px;margin:0 auto}
-  .card{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:14px}
-  .card h2{font-size:15px;margin:0 0 10px}
-  table{width:100%;border-collapse:collapse}
-  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln);vertical-align:top}
-  th{color:var(--mu);font-weight:600;font-size:12px}
-  input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #c9d3de;border-radius:6px;width:100%}
-  textarea{min-height:70px}
-  label{display:block;font-size:12px;color:var(--mu);margin:8px 0 4px}
-  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-  .btn{background:var(--b);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:700}
-  .btn.ghost{background:#fff;color:var(--b);border:1px solid var(--b)}
-  .btn.bad{background:var(--bad)}
-  .btn.sm{padding:4px 8px;font-size:12px}
-  .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef3f8;font-size:12px}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  header{background:linear-gradient(135deg,var(--b),var(--b2));color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(35,132,198,.25)}
+  .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+  .logo{width:34px;height:34px;border-radius:10px;background:#fff;color:var(--b);display:grid;place-items:center;font-weight:800}
+  .brand b{font-size:16px;letter-spacing:.2px}
+  .brand small{display:block;opacity:.85;font-size:12px}
+  .chip{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12px;white-space:nowrap}
+  header button{background:#fff;color:var(--b);border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+  nav{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;background:#fff;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;border:0;background:#eef3f9;color:#3d4b5c;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px}
+  nav button.on{background:var(--b);color:#fff;box-shadow:0 4px 12px rgba(35,132,198,.3)}
+  main{padding:20px;max-width:1120px;margin:0 auto}
+  .card{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(16,24,40,.04)}
+  .card h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .sub{color:var(--mu);font-size:13px;margin:-6px 0 12px}
+  .scroll{overflow-x:auto;margin:0 -4px}
+  table{width:100%;border-collapse:separate;border-spacing:0;min-width:560px}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+  th{color:var(--mu);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:#fafbfd}
+  tr:hover td{background:#fbfdff}
+  input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #d5dee9;border-radius:10px;width:100%;background:#fff;color:var(--tx)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--b);box-shadow:0 0 0 3px rgba(35,132,198,.15)}
+  textarea{min-height:80px;resize:vertical}
+  label{display:block;font-size:12px;font-weight:600;color:#4a5767;margin:12px 0 6px}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .btn{background:var(--b);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:14px;box-shadow:0 2px 6px rgba(35,132,198,.25)}
+  .btn:hover{filter:brightness(.96)}
+  .btn.ghost{background:#fff;color:var(--b);border:1px solid #cfe2f3;box-shadow:none}
+  .btn.bad{background:var(--bad);box-shadow:none}
+  .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  .btn.wide{width:100%}
+  .tag{display:inline-block;padding:3px 10px;border-radius:999px;background:#eef3f9;color:#3d4b5c;font-size:12px;font-weight:600}
+  .tag.dev{background:#fff1e4;color:#b85a12}
   .muted{color:var(--mu);font-size:12px}
-  .msg{padding:8px 10px;border-radius:6px;margin:8px 0;display:none}
-  .msg.err{background:#fde8eb;color:#9b1c2e;display:block}
-  .msg.ok{background:#e6f7ee;color:#156b3f;display:block}
-  .chatwrap{display:grid;grid-template-columns:260px 1fr;gap:12px}
-  .chatlist button{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px;margin-bottom:6px;cursor:pointer}
-  .chatlist button.on{border-color:var(--b)}
-  .thread{max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px;background:#fafbfd;border-radius:8px}
-  .bub{max-width:75%;padding:7px 10px;border-radius:10px;background:#fff;border:1px solid var(--ln)}
-  .bub.store{align-self:flex-end;background:#e6f1fb;border-color:#bcd8f2}
-  .toggle{display:flex;align-items:center;gap:8px;padding:6px 0}
-  .scroll{overflow-x:auto}
-  @media (max-width:700px){.chatwrap{grid-template-columns:1fr}}
+  .msg{padding:10px 12px;border-radius:10px;margin:10px 0;display:none;font-size:13px}
+  .msg.err{background:#fdecef;color:#9b1c2e;display:block}
+  .msg.ok{background:#e7f7ee;color:#156b3f;display:block}
+  .chatwrap{display:grid;grid-template-columns:280px 1fr;gap:14px}
+  .chatlist button{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+  .chatlist button.on{border-color:var(--b);box-shadow:0 0 0 3px rgba(35,132,198,.12)}
+  .thread{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:#f7f9fc;border-radius:12px}
+  .bub{max-width:78%;padding:9px 12px;border-radius:14px 14px 14px 4px;background:#fff;border:1px solid var(--ln)}
+  .bub.store{align-self:flex-end;background:var(--b);color:#fff;border-color:var(--b);border-radius:14px 14px 4px 14px}
+  .bub.store .muted{color:rgba(255,255,255,.8)}
+  .toggle{display:flex;align-items:center;gap:10px;padding:8px 0}
+  .toggle input{width:18px;height:18px;accent-color:var(--b)}
+  .login{max-width:400px;margin:40px auto}
+  .login .logo{width:52px;height:52px;font-size:22px;margin:0 auto 10px;box-shadow:0 4px 14px rgba(35,132,198,.2)}
+  .login h1{text-align:center;font-size:20px;margin:0 0 4px}
+  .login p.sub{text-align:center}
+  .status{font-weight:700}
+  .status.baru{color:var(--b)} .status.diproses{color:#b7791f} .status.dikirim{color:#6b46c1} .status.selesai{color:var(--ok)} .status.dibatalkan{color:var(--bad)}
+  @media (max-width:700px){
+    main{padding:14px}
+    .chatwrap{grid-template-columns:1fr}
+    header{padding:12px 14px}
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>Admin Naura Farma</h1>
-  <span id="who" class="muted" style="color:#fff"></span>
+  <div class="brand"><div class="logo">N</div><div><b>Naura Farma</b><small>Panel admin</small></div></div>
+  <span id="who" class="chip" hidden></span>
   <button id="keluar" onclick="keluar()" hidden>Keluar</button>
 </header>
 
 <main id="masuk">
-  <div class="card" style="max-width:380px;margin:30px auto">
-    <h2>Masuk admin</h2>
+  <div class="card login">
+    <div class="logo">N</div>
+    <h1>Masuk admin</h1>
+    <p class="sub">Gunakan akun yang sudah diberi akses admin.</p>
     <label>Nomor WhatsApp atau Gmail</label>
     <input id="idn" autocomplete="username">
     <label>Kata sandi</label>
     <input id="pw" type="password" autocomplete="current-password">
     <p class="msg err" id="pesanMasuk"></p>
-    <button class="btn" style="margin-top:10px;width:100%" onclick="masukAdmin()">Masuk</button>
-    <p class="muted" style="margin-top:10px">Akun admin dibuat oleh developer. Akun yang belum punya akses admin tidak bisa masuk ke halaman ini.</p>
+    <button class="btn wide" style="margin-top:14px" onclick="masukAdmin()">Masuk</button>
+    <p class="muted" style="margin-top:14px;text-align:center">Akun admin dibuat oleh developer.</p>
   </div>
 </main>
 
@@ -111,7 +136,7 @@ async function mulai(){
   document.getElementById('masuk').hidden=true;
   document.getElementById('app').hidden=false;
   document.getElementById('keluar').hidden=false;
-  document.getElementById('who').textContent=(ME.role==='developer'?'Developer':'Admin')+' · '+ME.phone;
+  const who=document.getElementById('who');who.hidden=false;who.innerHTML=(ME.role==='developer'?'<span class="tag dev">Developer</span> ':'')+esc(ME.phone);
   const tabs=ME.fitur.map(f=>[f,NAMA_FITUR[f]]);
   if(ME.role==='developer')tabs.push(['akses','Role & Akses']);
   document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" onclick="buka('${k}')">${esc(n)}</button>`).join('');
@@ -121,7 +146,7 @@ async function mulai(){
 function keluar(diam){
   localStorage.removeItem('naura_token');ME=null;
   document.getElementById('app').hidden=true;document.getElementById('masuk').hidden=false;
-  document.getElementById('keluar').hidden=true;document.getElementById('who').textContent='';
+  document.getElementById('keluar').hidden=true;const who=document.getElementById('who');who.hidden=true;who.textContent='';
 }
 
 function tandai(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))}
@@ -139,11 +164,11 @@ async function buka(k){
 let PRODUK=[];
 async function panelProduk(isi){
   const d=await aksi('products'); PRODUK=d.products;
-  isi.innerHTML=`<div class="card"><h2>Produk</h2><div class="scroll"><table>
+  isi.innerHTML=`<div class="card"><h2>Produk <button class="btn sm" onclick="editProduk(0)">+ Tambah produk</button></h2><div class="scroll"><table>
     <tr><th>Nama</th><th>Harga</th><th>Stok</th><th>Kategori</th><th>Aktif</th><th></th></tr>
     ${PRODUK.map(p=>`<tr><td>${esc(p.name)}</td><td>${rp(p.price)}</td><td>${p.stock}</td><td>${esc(p.category||'-')}</td><td>${p.active?'Ya':'Tidak'}</td>
     <td><button class="btn ghost sm" onclick="editProduk(${p.id})">Ubah</button> <button class="btn bad sm" onclick="hapusProduk(${p.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">Belum ada produk.</td></tr>'}
-    </table></div><p style="margin-top:10px"><button class="btn" onclick="editProduk(0)">+ Tambah produk</button></p></div>
+    </table></div></div>
     <div class="card" id="formProduk" hidden></div>`;
 }
 function editProduk(id){
@@ -181,7 +206,7 @@ async function hapusProduk(id){if(!confirm('Hapus produk ini?'))return;try{await
 // ===== Pesanan =====
 async function panelPesanan(isi){
   const d=await aksi('orders');
-  isi.innerHTML=`<div class="card"><h2>Pesanan masuk</h2><div class="scroll"><table>
+  isi.innerHTML=`<div class="card"><h2>Pesanan masuk</h2><p class="sub">Pesanan terbaru ada di atas.</p><div class="scroll"><table>
   <tr><th>#</th><th>Waktu</th><th>Pelanggan</th><th>Barang</th><th>Total</th><th>Pengiriman</th><th>Status</th></tr>
   ${d.orders.map(o=>`<tr>
     <td>${o.id}</td>
@@ -200,7 +225,7 @@ async function ubahStatus(id,status){try{await kirimAksi('order_status',{id,stat
 async function panelPelanggan(isi){
   const d=await aksi('customers');
   const bisaRole=ME.role==='developer';
-  isi.innerHTML=`<div class="card"><h2>Data pelanggan</h2><div class="scroll"><table>
+  isi.innerHTML=`<div class="card"><h2>Data pelanggan</h2><p class="sub">Daftar pengguna yang sudah mendaftar.</p><div class="scroll"><table>
   <tr><th>Nama</th><th>Nomor</th><th>Gmail</th><th>Daftar</th><th>Pesanan</th><th>Role</th></tr>
   ${d.customers.map(c=>`<tr><td>${esc(c.name||'-')}</td><td>${esc(c.phone)}</td><td>${esc(c.email||'-')}</td><td>${waktu(c.created_at)}</td><td>${c.pesanan}</td>
   <td>${bisaRole&&c.phone!=='62895385486076'?`<select onchange="aturRole('${c.phone}',this.value)">${['customer','admin'].map(r=>`<option ${r===c.role?'selected':''}>${r}</option>`).join('')}</select>`:`<span class="tag">${esc(c.role)}</span>`}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Belum ada pelanggan.</td></tr>'}
@@ -212,9 +237,9 @@ async function aturRole(phone,role){try{await kirimAksi('role_set',{phone,role})
 const KUNCI_TOKO=[['nama_toko','Nama toko'],['alamat','Alamat'],['wa','Nomor WhatsApp (format 62...)'],['email','Email'],['jam_buka','Jam operasional']];
 async function panelPengaturan(isi){
   const d=await aksi('settings');
-  isi.innerHTML=`<div class="card"><h2>Pengaturan toko</h2><div class="row">
+  isi.innerHTML=`<div class="card"><h2>Pengaturan toko</h2><p class="sub">Informasi ini dipakai di aplikasi toko.</p><div class="row">
   ${KUNCI_TOKO.map(([k,n])=>`<div><label>${esc(n)}</label><input data-k="${k}" value="${esc(d.settings[k]||'')}"></div>`).join('')}
-  </div><p class="msg" id="pesanToko"></p><button class="btn" style="margin-top:10px" onclick="simpanToko()">Simpan pengaturan</button></div>`;
+  </div><p class="msg" id="pesanToko"></p><button class="btn" style="margin-top:14px" onclick="simpanToko()">Simpan pengaturan</button></div>`;
 }
 async function simpanToko(){
   const settings={};document.querySelectorAll('[data-k]').forEach(i=>settings[i.dataset.k]=i.value);
@@ -250,10 +275,10 @@ async function panelAkses(isi){
   isi.innerHTML=`<div class="card"><h2>Fitur untuk role admin</h2><p class="muted">Developer selalu punya semua fitur. Atur fitur apa saja yang boleh dipakai role admin.</p>
     ${Object.keys(NAMA_FITUR).map(k=>`<div class="toggle"><input type="checkbox" style="width:auto" ${f.features[k]?'checked':''} onchange="aturFitur('${k}',this.checked)"> ${esc(NAMA_FITUR[k])}</div>`).join('')}
     <p class="msg" id="pesanAkses"></p></div>
-  <div class="card"><h2>Beri role ke user</h2>
+  <div class="card"><h2>Beri role ke user</h2><p class="sub">Hanya bisa memberi role admin atau customer.</p>
     <div class="row"><div><label>Nomor WhatsApp (62...)</label><input id="rPhone" placeholder="6281234567890"></div>
     <div><label>Role</label><select id="rRole"><option value="admin">admin</option><option value="customer">customer</option></select></div></div>
-    <button class="btn" style="margin-top:10px" onclick="beriRole()">Simpan role</button></div>
+    <button class="btn" style="margin-top:14px" onclick="beriRole()">Simpan role</button></div>
   <div class="card"><h2>Daftar role</h2><div class="scroll"><table><tr><th>Nomor</th><th>Role</th><th>Diubah</th></tr>
     ${r.roles.map(x=>`<tr><td>${esc(x.phone)}</td><td><span class="tag">${esc(x.role)}</span></td><td>${waktu(x.updated_at)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Belum ada role khusus.</td></tr>'}
     </table></div></div>`;
