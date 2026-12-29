@@ -903,7 +903,7 @@ function render(){
  const tabbed=a==='home'||a==='akun'||a==='masuk'; $('main').className=tabbed?'tabbed':''; $('tabs').hidden=!tabbed;
  const on=a==='akun', abu=a==='akun'||a==='masuk';
  const pintu=sv(d('M10 3h11v18l-11 2z',a==='masuk'?B:'none',a==='masuk'?0:'currentColor',1.8)+d('M14 3h7v16h-7z',a==='masuk'?O:'none')+d('M1 12h10M7 8l4 4-4 4',0,a==='masuk'?B:'currentColor',1.8),'0 0 24 24',22);
- $('tabs').innerHTML=[['home','Home',sv(d('M12 1l6 3.5-6 3.5-6-3.5z',abu?'#c4c8cc':O)+d('M2 6.5L8 10v12l-6-3.5zM22 6.5L16 10v12l6-3.5zM9 10.5h6V23H9z',abu?'#c4c8cc':B),'0 0 24 24',22)],['kategori','Kategori',line('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')],['promo','Promo',line('M3 3h8l10 10-8 8L3 11zM8 8v.1')],masukSudah?['akun','Akun',on?sv(c(12,7,5,O)+d('M3 22q1-10 9-10t9 10z',B),'0 0 24 24',22):line(IC.orang)]:['masuk','Masuk',pintu]].map(([k,n,s])=>`<button data-go="${k}" class="${k===a?'on':''}">${s}${n}${k==='akun'?'<b class="bang">!</b>':''}</button>`).join('');
+ $('tabs').innerHTML=[['home','Home',line('M4 21V10l8-7 8 7v11h-5v-6H9v6z')],['kategori','Kategori',line('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')],['promo','Promo',line('M3 3h8l10 10-8 8L3 11zM8 8v.1')],masukSudah?['akun','Akun',on?sv(c(12,7,5,O)+d('M3 22q1-10 9-10t9 10z',B),'0 0 24 24',22):line(IC.orang)]:['masuk','Masuk',pintu]].map(([k,n,s])=>`<button data-go="${k}" class="${k===a?'on':''}">${s}${n}${k==='akun'?'<b class="bang">!</b>':''}</button>`).join('');
 }
 
 const MERK={'Sansulin Log-G Dispopen 100 IU Injection 3 ml':'SANBE FARMA'};
