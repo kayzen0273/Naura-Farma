@@ -245,6 +245,26 @@ details.more2 p{font-size:12.5px;line-height:17px;color:#555;margin-top:6px}
 .apg .sec{padding:14px 15px 0}
 .apg .grey{color:#aaa;font-size:12.5px}
 .apg .sep{height:8px;background:#eef1f4;margin-top:14px}
+.apg{background:#f5f5f5;padding:0 0 24px}
+.akartu{background:#fff;border-radius:12px;margin:12px 16px 0;overflow:hidden;padding-bottom:4px}
+.apg .cari{width:100%;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;background:#f5f5f5;border-radius:10px;color:#999;font-size:15px;text-align:left}
+.apg .peta{position:relative;height:200px;border-radius:12px 12px 0 0;overflow:hidden}
+.apg .alpeta{font-size:14px;line-height:20px;color:#555;padding:12px 16px 14px}
+.apg .judul{font-size:17px;font-weight:700;color:#111;padding:16px 16px 4px}
+.apg .akartu .fld{margin:0 16px;padding:12px 0 8px;border-bottom:1px solid #eee}
+.apg .akartu .fld:last-child{border-bottom:0}
+.apg .akartu .fld small{color:#999;font-size:12.5px}
+.apg .akartu .fld input{font-size:15px}
+.apg .baris{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;font-size:15px;color:#111}
+.apg .baris + .baris{border-top:1px solid #eee}
+.apg .baris .chips{padding:0}
+.apg .baris .chip{padding:8px 16px}
+.apg .sakelar{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:13px;background:#ddd;position:relative;flex:0 0 auto;transition:background .2s}
+.apg .sakelar::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.apg .sakelar:checked{background:var(--o)}
+.apg .sakelar:checked::after{transform:translateX(20px)}
+.apg .simpan{margin:20px 16px 0;width:calc(100% - 32px)}
+.apg .akartu .fld.salah{border-bottom-color:#e53935}
 .fld{display:block;padding:8px 0 6px;border-bottom:1px solid #ddd;margin:0 15px 14px}
 .fld small{display:block;color:#aaa;font-size:12.5px}
 .fld input{width:100%;border:0;outline:0;font:inherit;font-size:15px;padding:5px 0 3px;background:transparent;color:#111}
@@ -789,7 +809,7 @@ function render(){
  else if(a==='sandi'){title='Buat Kata Sandi';body=sandiPage()}
  else if(a==='pilihalamat'){title='Pilih Alamat';body=pilihAlamat()}
  else if(a==='pinpoint'){title='Pilih Lokasi';body=pinpoint()}
- else if(a==='alamat'){title='Tambah Alamat';body=alamatForm()}
+ else if(a==='alamat'){title='Alamat Baru';body=alamatForm()}
  else if(a==='produk'){title='Detail Produk';body=produk(+b)}
  else{const p=PAGES[a]||PAGES.home;title=p[0];body=p[1]()}
  const cartB=`<button class="ib" data-go="keranjang" aria-label="Keranjang">${total()?`<span class="count">${total()}</span>`:''}${line('M2 3h3l2.5 12h11L21 7H6M9 19v2M17 19v2')}</button>`;
@@ -883,22 +903,26 @@ function alamatForm(){
  const fld=(id,label,val,ph,type='text')=>`<label class="fld"><small>${label}</small><input id="${id}" type="${type}" value="${esc(val||'')}" placeholder="${ph}"></label>`;
  setTimeout(pasangPetaForm,0);
  return `<div class="apg">
-  <div class="peta"><div id="petaForm" style="position:absolute;inset:0"></div><span class="pin"><svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2a16 16 0 00-16 16c0 12 16 24 16 24s16-12 16-24A16 16 0 0018 2z" fill="#e53935"/><circle cx="18" cy="18" r="6" fill="#fff"/></svg></span>
+  <div class="akartu"><button class="cari hf" data-go="pinpoint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg><span>Cari alamatmu di sini</span></button></div>
+  <div class="akartu"><div class="peta"><div id="petaForm" style="position:absolute;inset:0"></div><span class="pin"><svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2a16 16 0 00-16 16c0 12 16 24 16 24s16-12 16-24A16 16 0 0018 2z" fill="#e53935"/><circle cx="18" cy="18" r="6" fill="#fff"/></svg></span>
   <button class="ubah hf" data-go="pinpoint">Ubah Pinpoint</button></div>
-  <div class="sec"><small class="grey">Alamat (Berdasarkan Pinpoint)</small><p style="font-size:14px;line-height:20px;margin-top:6px">${esc(a.alamatPeta||ALAMAT)}</p></div>
-  <div style="height:14px"></div>
-  ${fld('a_prov','Provinsi',a.prov,'')}
-  ${fld('a_kota','Kota / Kabupaten',a.kota,'')}
-  ${fld('a_kec','Kecamatan',a.kec,'')}
-  ${fld('a_kel','Kelurahan',a.kel,'')}
-  ${fld('a_pos','Kode Pos',a.pos,'')}
-  ${fld('a_detail','Detail Alamat',a.detail,'Tulis No. Rumah, Blok, RT/Rw, dll')}
-  <div class="sep"></div>
-  ${fld('a_nama','Nama Penerima',a.nama,'Tulis nama penerima')}
-  ${fld('a_telp','Nomor Telepon (WhatsApp)',a.telp,'Contoh: 0812xxxxxxxx','tel')}
-  <div class="fldlbl">Simpan Sebagai</div>
-  <div class="chips">${['Rumah','Kantor'].map(t=>`<button class="chip${a.label===t?' on':''}" data-lbl="${t}">${t}</button>`).join('')}</div>
-  <label class="utama"><input id="a_utama" type="checkbox" checked>Alamat Utama</label>
+  <p class="alpeta">${esc(a.alamatPeta||ALAMAT)}</p></div>
+  <div class="akartu"><h3 class="judul">Alamat</h3>
+  ${fld('a_prov','Provinsi',a.prov,'Provinsi')}
+  ${fld('a_kota','Kota / Kabupaten',a.kota,'Kota / Kabupaten')}
+  ${fld('a_kec','Kecamatan',a.kec,'Kecamatan')}
+  ${fld('a_kel','Kelurahan',a.kel,'Kelurahan')}
+  ${fld('a_pos','Kode Pos',a.pos,'Kode Pos')}
+  ${fld('a_detail','Nama Jalan, Gedung, No. Rumah',a.detail,'Nama Jalan, Gedung, No. Rumah')}
+  </div>
+  <div class="akartu"><h3 class="judul">Informasi Penerima</h3>
+  ${fld('a_nama','Nama Lengkap',a.nama,'Nama Lengkap')}
+  ${fld('a_telp','Nomor Telepon',a.telp,'Nomor Telepon','tel')}
+  </div>
+  <div class="akartu">
+  <label class="baris"><span>Atur sebagai Alamat Utama</span><input id="a_utama" class="sakelar" type="checkbox" checked></label>
+  <div class="baris"><span>Tandai Sebagai:</span><div class="chips">${['Kantor','Rumah'].map(t=>`<button class="chip${a.label===t?' on':''}" data-lbl="${t}">${t}</button>`).join('')}</div></div>
+  </div>
   <button class="simpan hf" data-simpan>Simpan</button>
  </div>`;
 }
