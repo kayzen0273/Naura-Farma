@@ -52,6 +52,9 @@ module.exports = async (req, res) => {
     const metode = b.metode === 'ambil' ? 'ambil' : 'kirim';
     const alamat = metode === 'kirim' && b.alamat && typeof b.alamat === 'object' ? b.alamat : null;
     if (metode === 'kirim' && !alamat) return res.status(400).json({ ok: false, error: 'Alamat pengiriman belum dipilih' });
+    if (metode === 'kirim' && !(Number.isFinite(Number(alamat.koor?.[0])) && Number.isFinite(Number(alamat.koor?.[1])))) {
+      return res.status(400).json({ ok: false, error: 'Tandai lokasi alamat di peta dulu' });
+    }
 
     const katalog = await ambilKatalog();
     const bersih = [];
