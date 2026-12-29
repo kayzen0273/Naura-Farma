@@ -1214,7 +1214,7 @@ function kuponSheet(){return `<div class="ovl"><div class="sht">
 </div></div>`}
 
 const KM_PER_UNIT=0.005;
-function kurirGratis(){return !!alamat&&(/^kertasemaya$/i.test((alamat.kec||'').trim())||/(^|,)\s*(kecamatan\s+|kec\.?\s*)?kertasemaya\s*(,|$)/i.test(alamat.alamatPeta||''))}
+function kurirGratis(){return !!alamat&&/^kertasemaya$/i.test((alamat.kec||'').trim())}
 const kmTxt=km=>km.toFixed(1).replace('.',',')+' km';
 const jarakTxt=km=>'Jarak dari apotek: '+kmTxt(km);
 function go(p){if(p!=='bayar')pilihanBayar=null;if(p==='masuk')lgView='splash';hapusIdx=null;kodeOpen=false;if(p!=='alamat'&&p!=='pinpoint'&&p!=='wilayah'){editIdx=null;alamatDraft=null}page=p;query='';qraw='';semuaObat=false;try{history.replaceState(null,'','#'+p.replace('/','-'))}catch{}render();scrollTo(0,0)}

@@ -8,6 +8,7 @@ const katalogTetap = require('../lib/catalog.json');
 
 const ONGKIR_KURIR = 18000;
 const KECAMATAN_GRATIS_ONGKIR = 'kertasemaya';
+const BATAS_PESANAN = { jendela: 10 * 60 * 1000, maks: 5 };
 
 // Harga produk: dari database (produk admin) lalu katalog tetap.
 async function ambilKatalog() {
@@ -17,6 +18,10 @@ async function ambilKatalog() {
   for (const p of rows) map.set(p.name, { harga: p.price, stok: p.stock, id: p.id });
   return map;
 }
+
+// Kurangi stok secara atomik lewat fungsi database. Mengembalikan false kalau stok tidak cukup.
+const kurangiStok = (id, qty) => db('POST', 'rpc/decrement_stock', { body: { p_id: id, p_qty: qty } });
+const tambahStok = (id, qty) => db('POST', 'rpc/increment_stock', { body: { p_id: id, p_qty: qty } });
 
 module.exports = async (req, res) => {
   cors(res);
@@ -32,6 +37,13 @@ module.exports = async (req, res) => {
     }
 
     if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });
+
+    // Batasi jumlah pesanan per nomor supaya tidak bisa dibanjiri
+    const sejak = new Date(Date.now() - BATAS_PESANAN.jendela).toISOString();
+    const baru = await db('GET', 'orders', { query: `?phone=eq.${encodeURIComponent(me.phone)}&created_at=gte.${encodeURIComponent(sejak)}&select=id` });
+    if (baru.length >= BATAS_PESANAN.maks) {
+      return res.status(429).json({ ok: false, error: 'Terlalu banyak pesanan dalam waktu singkat. Coba lagi beberapa menit lagi.' });
+    }
 
     const b = body(req);
     const items = Array.isArray(b.items) ? b.items : [];
@@ -49,8 +61,7 @@ module.exports = async (req, res) => {
       if (!nama || !(qty >= 1 && qty <= 99)) return res.status(400).json({ ok: false, error: 'Data barang tidak valid' });
       const produk = katalog.get(nama);
       if (!produk) return res.status(400).json({ ok: false, error: `Produk "${nama}" tidak tersedia` });
-      if (produk.stok !== null && produk.stok < qty) return res.status(400).json({ ok: false, error: `Stok "${nama}" tidak cukup` });
-      bersih.push({ name: nama, price: produk.harga, qty });
+      bersih.push({ name: nama, price: produk.harga, qty, id: produk.id, stok: produk.stok });
     }
 
     // Ongkir dihitung di server sesuai metode dan alamat
@@ -63,39 +74,45 @@ module.exports = async (req, res) => {
       ongkir = gratis ? 0 : ONGKIR_KURIR;
     }
 
+    // Kurangi stok dulu (atomik). Kalau ada yang gagal, stok yang sudah dikurangi dikembalikan.
+    const dikurangi = [];
+    const kembalikan = async () => { for (const d of dikurangi) await tambahStok(d.id, d.qty); };
+    for (const it of bersih) {
+      if (it.id == null) continue;
+      const ok = await kurangiStok(it.id, it.qty);
+      if (ok !== true) {
+        await kembalikan();
+        return res.status(400).json({ ok: false, error: `Stok "${it.name}" tidak cukup` });
+      }
+      dikurangi.push({ id: it.id, qty: it.qty });
+    }
+
     const lat = alamat && Number.isFinite(Number(alamat.koor?.[0])) ? Number(alamat.koor[0]) : null;
     const lng = alamat && Number.isFinite(Number(alamat.koor?.[1])) ? Number(alamat.koor[1]) : null;
 
-    const [order] = await db('POST', 'orders', {
-      body: {
-        phone: me.phone,
-        items: bersih,
-        subtotal,
-        ongkir,
-        total: subtotal + ongkir,
-        metode,
-        kurir,
-        bayar: b.bayar ? String(b.bayar).slice(0, 50) : null,
-        alamat,
-        lat,
-        lng,
-        status: 'baru',
-      },
-      prefer: 'return=representation',
-    });
-
-    // Kurangi stok produk dari database (tidak atomik; cukup untuk skala toko kecil)
-    for (const it of bersih) {
-      const produk = katalog.get(it.name);
-      if (produk && produk.stok !== null) {
-        await db('PATCH', 'products', {
-          query: `?id=eq.${Number(produk.id)}`,
-          body: { stock: produk.stok - it.qty },
-          prefer: 'return=minimal',
-        });
-      }
+    let order;
+    try {
+      [order] = await db('POST', 'orders', {
+        body: {
+          phone: me.phone,
+          items: bersih.map(({ name, price, qty }) => ({ name, price, qty })),
+          subtotal,
+          ongkir,
+          total: subtotal + ongkir,
+          metode,
+          kurir,
+          bayar: b.bayar ? String(b.bayar).slice(0, 50) : null,
+          alamat,
+          lat,
+          lng,
+          status: 'baru',
+        },
+        prefer: 'return=representation',
+      });
+    } catch (e) {
+      await kembalikan();
+      throw e;
     }
-
     return res.status(201).json({ ok: true, id: order?.id, total: subtotal + ongkir, ongkir });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });

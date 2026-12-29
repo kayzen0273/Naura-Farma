@@ -18,6 +18,11 @@ module.exports = async (req, res) => {
 
     if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });
 
+    // Batasi 10 pesan per menit per nomor
+    const sejak = new Date(Date.now() - 60 * 1000).toISOString();
+    const baru = await db('GET', 'chat_messages', { query: `?phone=eq.${phone}&sender=eq.customer&created_at=gte.${encodeURIComponent(sejak)}&select=id` });
+    if (baru.length >= 10) return res.status(429).json({ ok: false, error: 'Terlalu banyak pesan. Tunggu sebentar.' });
+
     const teks = String(body(req).body || '').trim().slice(0, 1000);
     if (!teks) return res.status(400).json({ ok: false, error: 'Pesan kosong' });
 

@@ -114,3 +114,20 @@ create table if not exists chat_messages (
 );
 alter table chat_messages enable row level security;
 create index if not exists chat_messages_phone_idx on chat_messages (phone, created_at);
+
+-- Stok produk diubah lewat fungsi ini supaya aman dari pesanan yang masuk bersamaan.
+create or replace function decrement_stock(p_id bigint, p_qty int) returns boolean
+language plpgsql as $$
+begin
+  update products set stock = stock - p_qty where id = p_id and stock >= p_qty;
+  return found;
+end $$;
+
+create or replace function increment_stock(p_id bigint, p_qty int) returns void
+language sql as $$
+  update products set stock = stock + p_qty where id = p_id;
+$$;
+
+-- Hanya API (service key) yang boleh memanggil fungsi ini.
+revoke execute on function decrement_stock(bigint, int) from public, anon, authenticated;
+revoke execute on function increment_stock(bigint, int) from public, anon, authenticated;
