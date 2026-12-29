@@ -958,6 +958,10 @@ function sandiPage(){
 function metodeTab(){return `<div class="mtab">${[['kirim','Kirim ke Alamat'],['ambil','Ambil di Apotek']].map(([k,t])=>`<button class="mt${metode===k?' on':''}" data-metode="${k}">${t}</button>`).join('')}</div>`}
 function ambilCard(){return `<div class="ambil"><div class="ambil-ic">${line('M3 10l9-6 9 6v10H3zM9 20v-6h6v6',24)}</div><div><b>${TOKO}</b><p>${ALAMAT}</p><p class="jam">Jam Operasional <b>08:00 - 21:00 WIB</b></p></div></div>`}
 let hapusIdx=null, izinOpen=false, kodeOpen=false;
+function mintaLokasi(){
+ if(!navigator.geolocation){lokasiIzin=true;izinOpen=false;save();bukaTambah();return}
+ navigator.geolocation.getCurrentPosition(()=>{lokasiIzin=true;izinOpen=false;save();bukaTambah()},()=>{izinOpen=true;render()},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
 function bukaTambah(){editIdx=null;alamatDraft=null;stack.push(page);go('alamat')}
 function izinSheet(){return `<div class="ovl"><div class="sht">
  <div class="sht-h" style="justify-content:center"><h2 style="margin:0">Izinkan Akses Lokasi</h2></div>
@@ -1071,8 +1075,8 @@ document.addEventListener('click',e=>{
 else if('pinok' in x){if(alamatDraft)alamatDraft.jarak=pinJarak();go(stack.pop()||'alamat')}
 else if(x.pilih!==undefined){alamatIdx=+x.pilih;alamat=daftarAlamat[alamatIdx]||null;save();render()}
 else if(x.ubah!==undefined){editIdx=+x.ubah;alamatDraft=Object.assign({},daftarAlamat[editIdx]);stack.push(page);go('alamat')}
-else if('tambah' in x){if(lokasiIzin)bukaTambah();else{izinOpen=true;render()}}
-else if('izinya' in x){lokasiIzin=true;izinOpen=false;save();bukaTambah()}
+else if('tambah' in x){if(lokasiIzin)bukaTambah();else mintaLokasi()}
+else if('izinya' in x){mintaLokasi()}
 else if('izintidak' in x){izinOpen=false;render()}
 else if(x.metode){metode=x.metode;save();render()}
 else if(x.pilihkurir){if(x.pilihkurir==='ambil'){metode='ambil'}else if(!alamat){dialog('<h3>Alamat belum ada</h3><p style="margin-top:8px">Tambahkan alamat pengiriman terlebih dahulu.</p>')}else{metode='kirim';kurir='jne'}save();go(stack.pop()||'checkout')}
