@@ -35,6 +35,14 @@ main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
 .pshd button{display:flex;align-items:center;gap:2px;color:#666;font-size:12px}
 .psgrid{display:grid;grid-template-columns:repeat(4,1fr);padding:2px 4px 10px}
 .psgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#222;text-align:center}
+.chat{padding:12px 12px 80px}
+.cbalon{max-width:82%;background:#f1f3f5;border-radius:4px 12px 12px 12px;padding:10px 12px;font-size:13.5px;line-height:19px}
+.cinfo{color:#888;font-size:12px;text-align:center;margin:14px 0}
+.ccepat{display:flex;flex-wrap:wrap;gap:8px}
+.ccepat button{border:1px solid var(--o);color:var(--o);border-radius:16px;padding:7px 12px;font-size:12.5px}
+.ckirim{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eee}
+.ckirim input{flex:1;min-width:0;border:1px solid #ddd;border-radius:20px;padding:9px 14px;font:inherit;font-size:14px}
+.ckirim button{background:var(--o);color:#fff;border-radius:20px;padding:0 18px;font-weight:700}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="id">
@@ -711,6 +719,10 @@ const STATUS=[
 let pesananTab=0;
 const pesananSaya=()=>`<div class="psaya"><div class="pshd"><b>Pesanan Saya</b><button class="hf" data-go="transaksi">Lihat Riwayat Pesanan ${line('M9 6l6 6-6 6',16)}</button></div><div class="psgrid">${STATUS.map(([t,p],i)=>`<button class="hf" ${i===3?'data-go="ulasan"':`data-pesanan="${i}"`}>${line(p,30)}<span>${t}</span></button>`).join('')}</div></div>`;
 const pesanan=()=>`<div class="rtabs hf">${STATUS.slice(0,3).map(([t],i)=>`<button class="${i===pesananTab?'on':''}" data-pesanan="${i}">${t}</button>`).join('')}</div>`+empty(sad,'Belum Ada Pesanan',`Belum ada pesanan dengan status ${STATUS[pesananTab][0]}.`,'Cari Produk');
+const nomorWA=()=>KONTAK.wa.replace(/\D/g,'').replace(/^0/,'62');
+const TANYA_CHAT=['Apakah obat ini tersedia?','Saya mau tanya soal resep','Kapan pesanan saya dikirim?'];
+const chatPage=()=>`<div class="chat"><div class="cbalon"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div>${nomorWA()?'<p class="cinfo">Pesan dikirim lewat WhatsApp apotek.</p>':'<p class="cinfo">Chat belum aktif. Pesan belum bisa dikirim ke apotek.</p>'}<div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off"><button class="hf">Kirim</button></form></div>`;
+document.addEventListener('submit',e=>{if(e.target.id!=='fchat')return;e.preventDefault();const t=document.getElementById('chatTeks').value.trim();if(!t)return;if(!nomorWA()){dialog('<h3>Chat belum aktif</h3><p style="margin-top:8px">Nomor WhatsApp apotek belum diisi.</p>');return}window.open('https://wa.me/'+nomorWA()+'?text='+encodeURIComponent(t),'_blank','noopener')});
 function akun(){
  const qr=QRP;
  const box=list=>`<div class="list boxed">${list.map(([t,k,a,bang])=>row(line(IC[k]),t,a,bang)).join('')}</div>`;
@@ -864,7 +876,7 @@ function setView(v){
 
 const PERLU_MASUK=['pesanan','akun','pengaturan','ulasan','transaksi','wishlist'];
 
-const PAGES={pesanan:['Pesanan Saya',pesanan],masuk:['Masuk atau Daftar',masuk],home:['',home],kategori:['',kategori],promo:['Promo',promo],akun:['Akun Saya',akun],bantuan:['Pusat Bantuan',bantuan],pengaturan:['Pengaturan Akun',pengaturan],ulasan:['Ulasan Produk',ulasan],transaksi:['Transaksi',()=>empty(bags,'Belum Ada Transaksi',`Nikmati promo menarik untuk pembelian pertama Anda di ${TOKO}. Yuk, mulai belanja sekarang!`,'Kembali Belanja')],wishlist:['Wishlist',wishlist],keranjang:['Keranjang',keranjang],
+const PAGES={chat:['Chat Apotek',chatPage],pesanan:['Pesanan Saya',pesanan],masuk:['Masuk atau Daftar',masuk],home:['',home],kategori:['',kategori],promo:['Promo',promo],akun:['Akun Saya',akun],bantuan:['Pusat Bantuan',bantuan],pengaturan:['Pengaturan Akun',pengaturan],ulasan:['Ulasan Produk',ulasan],transaksi:['Transaksi',()=>empty(bags,'Belum Ada Transaksi',`Nikmati promo menarik untuk pembelian pertama Anda di ${TOKO}. Yuk, mulai belanja sekarang!`,'Kembali Belanja')],wishlist:['Wishlist',wishlist],keranjang:['Keranjang',keranjang],
  apotek:['Apotek Kami',()=>`<img src="${FOTO_TOKO}" alt="" style="width:100%"><h3 style="margin:14px 15px 6px">${TOKO}</h3><p style="margin:0 15px;color:#555;line-height:19px">${ALAMAT}</p>`],
  artikel:['Artikel Kesehatan',()=>ARTIKEL.map(([k,t])=>row(line(IC.nota),t,`data-info="${t}"`)).join('')]};
 let page='home';
@@ -892,10 +904,11 @@ function render(){
  else{const p=PAGES[a]||PAGES.home;title=p[0];body=p[1]()}
  const cartB=`<button class="ib" data-go="keranjang" aria-label="Keranjang">${total()?`<span class="count">${total()}</span>`:''}${line('M2 3h3l2.5 12h11L21 7H6M9 19v2M17 19v2')}</button>`;
  const homeB=`<button class="ib" data-go="home" aria-label="Beranda">${line('M4 21V10l8-7 8 7v11h-5v-6H9v6z')}</button>`;
+ const chatB=`<button class="ib" data-go="chat" aria-label="Chat">${line('M4 4h16v12H9l-5 4zM8 10h.1M12 10h.1M16 10h.1')}</button>`;
  const backB=`<button class="ib back" data-back aria-label="Kembali">${line('M20 12H4M11 5l-7 7 7 7')}</button>`;
  const search=`<label class="search">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',17)}<input id="q" type="search" placeholder="Cari obat di ${TOKO}" aria-label="Cari obat" autocomplete="off" value="${qraw.replace(/[&"<>]/g,'')}">${qraw?`<button type="button" class="sx" data-clearq aria-label="Hapus pencarian">${line('M6 6l12 12M18 6L6 18',16)}</button>`:''}</label>`;
- $('head').innerHTML = a==='home'?search+cartB+`<button class="ib" data-go="notifikasi" aria-label="Notifikasi">${line('M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4')}</button>`
-  : a==='masuk'?`<h2 style="font-size:15px">${title}</h2>` : page==='cat/diabetes'?backB+`<h2>${title}</h2>`+cartB+`<button class="ib" data-filter aria-label="Filter">${line('M3 4h18l-7 8v8l-4-2v-6z')}</button>`+homeB : a==='kupon'?backB+`<h2>Gunakan Kupon</h2><button class="tambahA hf" data-kodebuka>Kode Kupon</button>`:a==='daftaralamat'?backB+`<h2>Alamat</h2><button class="tambahA hf" data-tambah>Tambah Alamat</button>`:a==='pilihalamat'?`<button class="ib back" data-back aria-label="Tutup">${line('M5 5l14 14M19 5L5 19',22)}</button><h2>Pilih Alamat</h2><button class="tambahA hf" data-tambah>Tambah</button>`:a==='wilayah'?`<button class="ib back" data-wback aria-label="Kembali">${line('M20 12H4M11 5l-7 7 7 7')}</button><h2>Pilih Wilayah</h2>`:a==='pinpoint'?backB+`<label class="search" style="flex:1">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',17)}<input id="pq" type="search" placeholder="Tulis Jalan / Perumahan / Gedung" autocomplete="off"></label>`:a==='produk'?backB+search+`<button class="ib" aria-label="Bagikan">${line('M4 12v8h16v-8M12 3v12M7 8l5-5 5 5')}</button>`+cartB+homeB : a==='kategori'||a==='cat'||a==='sub'?backB+search+cartB+homeB : a==='akun'?`<h2>${title}</h2>`+cartB+homeB : backB+`<h2>${title}</h2>`+(a==='keranjang'?homeB:'');
+ $('head').innerHTML = a==='home'?search+cartB+`<button class="ib" data-go="notifikasi" aria-label="Notifikasi">${line('M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4')}</button>`+chatB
+  : a==='masuk'?`<h2 style="font-size:15px">${title}</h2>` : page==='cat/diabetes'?backB+`<h2>${title}</h2>`+cartB+`<button class="ib" data-filter aria-label="Filter">${line('M3 4h18l-7 8v8l-4-2v-6z')}</button>`+homeB : a==='kupon'?backB+`<h2>Gunakan Kupon</h2><button class="tambahA hf" data-kodebuka>Kode Kupon</button>`:a==='daftaralamat'?backB+`<h2>Alamat</h2><button class="tambahA hf" data-tambah>Tambah Alamat</button>`:a==='pilihalamat'?`<button class="ib back" data-back aria-label="Tutup">${line('M5 5l14 14M19 5L5 19',22)}</button><h2>Pilih Alamat</h2><button class="tambahA hf" data-tambah>Tambah</button>`:a==='wilayah'?`<button class="ib back" data-wback aria-label="Kembali">${line('M20 12H4M11 5l-7 7 7 7')}</button><h2>Pilih Wilayah</h2>`:a==='pinpoint'?backB+`<label class="search" style="flex:1">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',17)}<input id="pq" type="search" placeholder="Tulis Jalan / Perumahan / Gedung" autocomplete="off"></label>`:a==='produk'?backB+search+`<button class="ib" aria-label="Bagikan">${line('M4 12v8h16v-8M12 3v12M7 8l5-5 5 5')}</button>`+cartB+homeB : a==='kategori'||a==='cat'||a==='sub'?backB+search+cartB+homeB : a==='akun'?`<h2>${title}</h2>`+chatB+cartB+homeB : backB+`<h2>${title}</h2>`+(a==='keranjang'?homeB:'');
  if(hapusIdx!==null&&a==='keranjang')body+=hapusSheet();
  if(izinOpen)body+=izinSheet();
  if(kodeOpen&&a==='kupon')body+=kuponSheet();
@@ -1261,6 +1274,7 @@ else if('izintidak' in x){izinOpen=false;render()}
 else if(x.metode){metode=x.metode;save();render()}
 else if(x.pilihbayar){pilihanBayar=x.pilihbayar;const y=scrollY;render();scrollTo(0,y)}
 else if(x.pesanan!==undefined){pesananTab=+x.pesanan;if(page==='pesanan')render();else{stack.push(page);go('pesanan')}}
+else if(x.tanya){const i=document.getElementById('chatTeks');i.value=x.tanya;i.focus()}
 else if(x.bayarlangsung){bayar=x.bayarlangsung;save();const y=scrollY;render();scrollTo(0,y)}
 else if('okbayar' in x){bayar=pilihanBayar||bayarAktif();pilihanBayar=null;save();go(stack.pop()||'checkout')}
 else if('pesan' in x){dialog('<h3>Pemesanan belum aktif</h3><p style="margin-top:8px">Pesanan dan pembayaran belum dikirim ke apotek.</p>')}
