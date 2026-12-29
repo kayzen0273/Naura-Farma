@@ -8,19 +8,39 @@
   :root{--b:#2384c6;--b2:#1b6ea8;--o:#f57f22;--bg:#f3f6fa;--tx:#1b2430;--mu:#6b7785;--ln:#e3e9f1;--ok:#1a9e5c;--bad:#e8445a;--r:14px}
   *{box-sizing:border-box}
   body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
-  header{background:linear-gradient(135deg,var(--b),var(--b2));color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(35,132,198,.25)}
+  [hidden]{display:none!important}
+  header{background:linear-gradient(135deg,var(--b),var(--b2));color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(35,132,198,.25)}
   .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
   .logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
   .logo img{width:72%;height:auto;display:block}
   .logo.big{width:64px;height:64px;border-radius:16px;margin:0 auto 12px;background:linear-gradient(135deg,var(--b),var(--b2));box-shadow:0 4px 14px rgba(35,132,198,.25)}
   .brand b{font-size:16px;letter-spacing:.2px}
   .brand small{display:block;opacity:.85;font-size:12px}
-  .chip{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12px;white-space:nowrap}
-  header button{background:#fff;color:var(--b);border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
-  nav{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;background:#fff;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5;scrollbar-width:none}
-  nav::-webkit-scrollbar{display:none}
-  nav button{flex:0 0 auto;border:0;background:#eef3f9;color:#3d4b5c;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px}
-  nav button.on{background:var(--b);color:#fff;box-shadow:0 4px 12px rgba(35,132,198,.3)}
+  .chip{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12px;white-space:nowrap;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+  /* Layout admin: sidebar kiri + area isi */
+  #app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+  .side{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--ln);display:flex;flex-direction:column;padding:18px 14px;gap:4px;overflow-y:auto;z-index:30}
+  .sbrand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+  .sbrand b{display:block;font-size:15px;color:var(--tx)}
+  .sbrand small{display:block;color:var(--mu);font-size:12px}
+  .sbrand .logo{background:linear-gradient(135deg,var(--b),var(--b2))}
+  .slabel{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;padding:8px 12px 6px}
+  nav#tabs{display:flex;flex-direction:column;gap:4px}
+  nav#tabs button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;color:#3d4b5c;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit}
+  nav#tabs button:hover{background:#f0f5fb}
+  nav#tabs button.on{background:var(--b);color:#fff;box-shadow:0 4px 12px rgba(35,132,198,.25)}
+  nav#tabs svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .sfoot{margin-top:auto;padding-top:14px;border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:8px}
+  .sfoot .chip{background:#eef3f9;color:#3d4b5c}
+  .kanan{min-width:0;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(243,246,250,.94);backdrop-filter:blur(6px);display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--ln)}
+  .topbar h1{font-size:18px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .burger{display:none;background:#fff;border:1px solid var(--ln);border-radius:10px;width:40px;height:40px;place-items:center;cursor:pointer;color:var(--tx);padding:0;flex:0 0 auto}
+  .burger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .keluar{background:#fff;color:var(--bad);border:1px solid var(--ln);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
+  .lapis{position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:25}
+  main#isi{padding:24px;max-width:1120px;width:100%;margin:0 auto}
   main{padding:20px;max-width:1120px;margin:0 auto}
   .card{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(16,24,40,.04)}
   .card h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -56,7 +76,7 @@
   .bub.store .muted{color:rgba(255,255,255,.8)}
   .toggle{display:flex;align-items:center;gap:10px;padding:8px 0}
   .toggle input{width:18px;height:18px;accent-color:var(--b)}
-  .avatar-btn{background:rgba(255,255,255,.2)!important;padding:0!important;width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+  .avatar-btn{background:linear-gradient(135deg,var(--b),var(--b2))!important;padding:0!important;width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:0;flex:0 0 auto;cursor:pointer}
   .avatar-btn img{width:100%;height:100%;object-fit:cover;display:block}
   .avatar-btn .inisial{color:#fff;font-weight:800;font-size:14px}
   .profil{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -72,9 +92,14 @@
   .status.baru{color:var(--b)} .status.diproses{color:#b7791f} .status.dikirim{color:#6b46c1} .status.selesai{color:var(--ok)} .status.dibatalkan{color:var(--bad)}
   @media (max-width:900px){
     .chatwrap{grid-template-columns:1fr}
+    #app{grid-template-columns:1fr}
+    .side{position:fixed;left:0;top:0;bottom:0;width:272px;max-width:84vw;height:auto;transform:translateX(-102%);transition:transform .25s ease}
+    body.menu-buka .side{transform:none;box-shadow:0 10px 40px rgba(16,24,40,.2)}
+    .burger{display:grid}
+    .topbar{padding:12px 14px}
+    main#isi{padding:14px}
   }
   @media (max-width:760px){
-    #who{display:none!important}
     .profil{flex-direction:column;align-items:flex-start}
     .profil .foto{width:96px;height:96px}
     .brand b{font-size:15px}
@@ -82,11 +107,10 @@
     main{padding:12px}
     .card{padding:14px;border-radius:12px}
     .card h2{font-size:15px}
-    nav{padding:10px 12px}
     .scroll{overflow:visible;margin:0}
     table,thead,tbody,tr,td{display:block;width:100%}
     table{min-width:0}
-    thead{display:none}
+    thead,tr:has(>th){display:none}
     tr{border:1px solid var(--ln);border-radius:12px;padding:6px 12px;margin-bottom:10px;background:#fff}
     tr:hover td{background:none}
     td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;text-align:right;word-break:break-word}
@@ -100,17 +124,12 @@
     .toggle{padding:10px 0}
   }
   @media (max-width:380px){
-    .brand small{display:none}
-    nav button{padding:7px 11px;font-size:12px}
   }
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><div class="logo"><img src="assets/lambang.png" alt="Logo Naura Farma"></div><div><b>Naura Farma</b><small>Panel admin</small></div></div>
-  <span id="who" class="chip" hidden></span>
-  <button id="avatarBtn" class="avatar-btn" onclick="buka('profil')" title="Profil admin" hidden><img id="avatarHdr" alt=""></button>
-  <button id="keluar" onclick="keluar()" hidden>Keluar</button>
 </header>
 
 <main id="masuk">
@@ -129,8 +148,22 @@
 </main>
 
 <div id="app" hidden>
-  <nav id="tabs"></nav>
-  <main id="isi"></main>
+  <aside class="side" id="side">
+    <div class="sbrand"><div class="logo"><img src="assets/lambang.png" alt="Logo Naura Farma"></div><div><b>Naura Farma</b><small>Panel admin</small></div></div>
+    <div class="slabel">Menu</div>
+    <nav id="tabs"></nav>
+    <div class="sfoot"><span id="who" class="chip" hidden></span></div>
+  </aside>
+  <div class="lapis" id="lapis" hidden onclick="tutupMenu()"></div>
+  <div class="kanan">
+    <div class="topbar">
+      <button class="burger" onclick="bukaMenu()" aria-label="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <h1 id="judul">Admin</h1>
+      <button id="avatarBtn" class="avatar-btn" onclick="buka('profil')" title="Profil admin" hidden><img id="avatarHdr" alt=""></button>
+      <button id="keluar" class="keluar" onclick="keluar()" hidden>Keluar</button>
+    </div>
+    <main id="isi"></main>
+  </div>
 </div>
 
 <script>
@@ -172,6 +205,7 @@ async function mulai(){
     if(d.role==='customer'){keluar(false);pesan(document.getElementById('pesanMasuk'),'Akun ini tidak punya akses admin');return}
     ME={phone:d.phone,role:d.role,fitur:d.fitur};
   }catch{return keluar(false)}
+  document.querySelector('header').hidden=true;
   document.getElementById('masuk').hidden=true;
   document.getElementById('app').hidden=false;
   document.getElementById('keluar').hidden=false;
@@ -180,19 +214,34 @@ async function mulai(){
   const tabs=ME.fitur.map(f=>[f,NAMA_FITUR[f]]);
   if(ME.role==='developer')tabs.push(['akses','Role & Akses']);
   tabs.push(['profil','Profil saya']);
-  document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" onclick="buka('${k}')">${esc(n)}</button>`).join('');
+  document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" onclick="buka('${k}')">${ikon(k)}<span>${esc(n)}</span></button>`).join('');
   buka(tabs[0]?tabs[0][0]:null);
 }
 
 function keluar(diam){
   localStorage.removeItem('naura_token');ME=null;
+  document.querySelector('header').hidden=false;
   document.getElementById('app').hidden=true;document.getElementById('masuk').hidden=false;
+  tutupMenu();
   document.getElementById('keluar').hidden=true;const who=document.getElementById('who');who.hidden=true;who.textContent='';
 }
 
+const JUDUL={produk:'Kelola produk',pesanan:'Pesanan masuk',pelanggan:'Data pelanggan',pengaturan:'Pengaturan toko',chat:'Chat customer',akses:'Role & akses',profil:'Profil saya'};
+const IKON={
+  produk:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  pesanan:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/>',
+  pelanggan:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5 6.5-5s5.7 1.5 6.5 5M16 4.6a3.5 3.5 0 010 6.8M18 15c2 .6 3.2 2.2 3.5 5"/>',
+  pengaturan:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  akses:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  profil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
+const ikon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IKON[k]||''}</svg>`;
+function bukaMenu(){document.body.classList.add('menu-buka');document.getElementById('lapis').hidden=false}
+function tutupMenu(){document.body.classList.remove('menu-buka');const l=document.getElementById('lapis');if(l)l.hidden=true}
 function tandai(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))}
 async function buka(k){
-  tandai(k);
+  tandai(k);tutupMenu();
+  document.getElementById('judul').textContent=JUDUL[k]||'Admin';
   if(timerChat){clearInterval(timerChat);timerChat=null}
   if(k==='chat')timerChat=setInterval(segarkanChat,4000);
   const isi=document.getElementById('isi');
