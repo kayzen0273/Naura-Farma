@@ -43,6 +43,7 @@ main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
 .ckirim{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eee}
 .ckirim input{flex:1;min-width:0;border:1px solid #ddd;border-radius:20px;padding:9px 14px;font:inherit;font-size:14px}
 .ckirim button{background:var(--o);color:#fff;border-radius:20px;padding:0 18px;font-weight:700}
+}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="id">
@@ -494,6 +495,21 @@ dialog.mem{padding:0;overflow:hidden;border-radius:14px}dialog.mem>p{display:non
 .kapsul-ov .lambang{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;background:#365f1b;border:6px solid #fff;box-sizing:border-box;display:grid;place-items:center;z-index:2}
 .kapsul-ov .lambang img{width:62%;height:62%;object-fit:contain}
 
+@media (min-width:760px){
+body{max-width:1120px;box-shadow:none}
+.tabs,.bar,.kbar,.ckirim,.ovl,.spl{max-width:1120px}
+.rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));overflow:visible;padding:0 15px 4px}
+.rail .card{width:auto}
+.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cats{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px 8px}
+.hero{min-height:300px}
+.hero h1{font-size:36px;line-height:1.15}
+.hero p{font-size:15px;max-width:520px}
+.hero img{width:50%}
+.head h2{font-size:18px}
+}
+@media (min-width:1100px){
+.rail{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 </style>
 </head>
 <body>
