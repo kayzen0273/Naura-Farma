@@ -60,10 +60,34 @@
   .login p.sub{text-align:center}
   .status{font-weight:700}
   .status.baru{color:var(--b)} .status.diproses{color:#b7791f} .status.dikirim{color:#6b46c1} .status.selesai{color:var(--ok)} .status.dibatalkan{color:var(--bad)}
-  @media (max-width:700px){
-    main{padding:14px}
+  @media (max-width:900px){
     .chatwrap{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
     header{padding:12px 14px}
+    main{padding:12px}
+    .card{padding:14px;border-radius:12px}
+    .card h2{font-size:15px}
+    nav{padding:10px 12px}
+    .scroll{overflow:visible;margin:0}
+    table,thead,tbody,tr,td{display:block;width:100%}
+    table{min-width:0}
+    thead{display:none}
+    tr{border:1px solid var(--ln);border-radius:12px;padding:6px 12px;margin-bottom:10px;background:#fff}
+    tr:hover td{background:none}
+    td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;text-align:right;word-break:break-word}
+    td::before{content:attr(data-l);flex:0 0 40%;text-align:left;font-weight:600;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding-top:2px}
+    td[data-l=""]::before,td[colspan]::before{display:none}
+    td[colspan]{justify-content:center;text-align:center}
+    td select{width:auto;max-width:60%}
+    td .btn{margin-left:4px}
+    .row{grid-template-columns:1fr}
+    .btn{padding:11px 14px}
+    .toggle{padding:10px 0}
+  }
+  @media (max-width:380px){
+    .brand small{display:none}
+    nav button{padding:7px 11px;font-size:12px}
   }
 </style>
 </head>
@@ -156,8 +180,25 @@ async function buka(k){
   if(!k){isi.innerHTML='<div class="card">Tidak ada fitur yang aktif untuk akunmu.</div>';return}
   isi.innerHTML='<p class="muted">Memuat...</p>';
   try{
-    ({produk:panelProduk,pesanan:panelPesanan,pelanggan:panelPelanggan,pengaturan:panelPengaturan,chat:panelChat,akses:panelAkses})[k](isi);
+    await ({produk:panelProduk,pesanan:panelPesanan,pelanggan:panelPelanggan,pengaturan:panelPengaturan,chat:panelChat,akses:panelAkses})[k](isi);
+    labelKolom(isi);
   }catch(e){isi.innerHTML='<div class="card"><p class="msg err" style="display:block">'+esc(e.message)+'</p></div>'}
+}
+
+// Setiap sel diberi label dari judul kolom, supaya tabel tampil rapi sebagai kartu di HP
+function labelKolom(wadah){
+  wadah.querySelectorAll('table').forEach(t=>{
+    const judul=[...t.querySelectorAll('tr:first-child th')].map(th=>th.textContent.trim());
+    t.querySelectorAll('tr').forEach(tr=>{
+      let i=0;
+      [...tr.children].forEach(td=>{
+        if(td.tagName!=='TD')return;
+        if(td.hasAttribute('colspan')){td.dataset.l='';return}
+        td.dataset.l=judul[i]||'';
+        i+=parseInt(td.getAttribute('colspan')||'1',10);
+      });
+    });
+  });
 }
 
 // ===== Produk =====
