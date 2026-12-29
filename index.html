@@ -1181,7 +1181,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='wq')document.querySelectorAll('.grid .card').forEach(k=>k.hidden=!k.textContent.toLowerCase().includes(v));
  if(e.target.id==='hq')document.querySelectorAll('.faq').forEach(k=>k.hidden=!k.textContent.toLowerCase().includes(v));
 });
-const fromHash=(awal)=>{let p=location.hash.slice(1).replace('-','/')||'home';if(awal&&p==='masuk')p='home';if(awal&&!masukSudah&&p==='home'){p='masuk';lgView='splash'}page=p;render();scrollTo(0,0)};
+const fromHash=(awal)=>{let p=location.hash.slice(1).replace('-','/')||'home';if(awal&&p==='masuk')p='home';page=p;render();scrollTo(0,0)};
 addEventListener('hashchange',()=>fromHash(false));fromHash(true);
 </script>
 </body>
