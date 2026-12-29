@@ -18,7 +18,11 @@ module.exports = async (req, res) => {
     const c = await checkOtp(phone, String(b.code || '').trim());
     if (!c.ok) return res.status(c.status).json({ ok: false, error: c.error });
 
-    const ticket = makeTicket({ phone, email, exp: Date.now() + 15 * 60 * 1000 });
+    const name = String(b.name || '').trim().slice(0, 80);
+    const referral = String(b.referral || '').trim().toUpperCase().slice(0, 20);
+    if (!name) return res.status(400).json({ ok: false, error: 'Nama lengkap wajib diisi' });
+
+    const ticket = makeTicket({ phone, email, name, referral, exp: Date.now() + 15 * 60 * 1000 });
     return res.status(200).json({ ok: true, ticket });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });

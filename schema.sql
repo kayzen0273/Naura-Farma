@@ -30,3 +30,7 @@ alter table users enable row level security;
 
 -- Gmail untuk pendaftaran (diisi sebelum verifikasi WhatsApp)
 alter table users add column if not exists email text unique;
+
+-- Nama dan kode referral saat daftar
+alter table users add column if not exists name text;
+alter table users add column if not exists referral text;

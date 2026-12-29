@@ -1,5 +1,5 @@
 // POST /api/login  { "phone", "password" }  -> masuk tanpa OTP
-const { cors, body, normPhone, getUser, updateUser, verifyPassword, newSession } = require('../lib/shared');
+const { cors, body, normPhone, getUser, getUserByEmail, updateUser, verifyPassword, newSession } = require('../lib/shared');
 
 const MAX_FAIL = 5;
 const LOCK_MS = 15 * 60 * 1000;
@@ -11,12 +11,15 @@ module.exports = async (req, res) => {
 
   try {
     const b = body(req);
-    const phone = normPhone(b.phone);
+    const ident = String(b.identifier || b.phone || '').trim();
     const password = String(b.password || '');
-    const wrong = () => res.status(401).json({ ok: false, error: 'Nomor atau kata sandi salah' });
+    const wrong = () => res.status(401).json({ ok: false, error: 'Email/nomor atau kata sandi salah' });
 
-    const user = phone ? await getUser(phone) : null;
+    const user = ident.includes('@')
+      ? await getUserByEmail(ident)
+      : (normPhone(ident) ? await getUser(normPhone(ident)) : null);
     if (!user) return wrong();
+    const phone = user.phone;
 
     if (user.locked_until && Date.now() < new Date(user.locked_until).getTime()) {
       return res.status(429).json({ ok: false, error: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi' });
@@ -33,7 +36,7 @@ module.exports = async (req, res) => {
 
     await updateUser(phone, { failed_attempts: 0, locked_until: null });
     const token = await newSession(phone);
-    return res.status(200).json({ ok: true, token });
+    return res.status(200).json({ ok: true, token, phone });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });
   }

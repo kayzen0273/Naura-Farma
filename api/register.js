@@ -15,9 +15,9 @@ module.exports = async (req, res) => {
     if (await getUser(t.phone)) return res.status(409).json({ ok: false, error: 'Nomor ini sudah terdaftar, silakan masuk' });
     if (await getUserByEmail(t.email)) return res.status(409).json({ ok: false, error: 'Gmail ini sudah terdaftar, silakan masuk' });
 
-    await createUser({ phone: t.phone, email: t.email, password_hash: hashPassword(password) });
+    await createUser({ phone: t.phone, email: t.email, name: t.name || null, referral: t.referral || null, password_hash: hashPassword(password) });
     const token = await newSession(t.phone);
-    return res.status(200).json({ ok: true, token });
+    return res.status(200).json({ ok: true, token, phone: t.phone });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });
   }
