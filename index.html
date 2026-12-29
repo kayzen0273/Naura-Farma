@@ -1447,12 +1447,23 @@ async function kirimPesanan(){
 async function kirimChat(t,input){
  const token=tokenMasuk();
  if(!token){minta('Masuk dulu untuk mengirim pesan ke apotek.');return}
+ // Tampilkan pesan langsung, lalu kirim ke server di belakang layar
+ const el=document.getElementById('riwayatChat');
+ const gelembung=document.createElement('div');
+ gelembung.className='crow me';
+ gelembung.innerHTML='<div class="bub2"><p>'+esc(t)+'</p><span class="jam">Mengirim…</span></div>';
+ if(el){el.appendChild(gelembung);el.scrollTop=el.scrollHeight}
+ input.value='';input.focus();
+ const gagal=pesan=>{
+   const jam=gelembung.querySelector('.jam');
+   if(jam){jam.textContent='Belum terkirim · ketuk untuk coba lagi';jam.style.color='#e8445a';jam.onclick=()=>{gelembung.remove();kirimChat(t,input)}}
+ };
  try{
   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({body:t})});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok||!d.ok){dialog('<h3>Pesan belum terkirim</h3><p style="margin-top:8px">'+esc(d.error||'Coba lagi.')+'</p>');return}
-  input.value='';loadChat();
- }catch{dialog('<h3>Pesan belum terkirim</h3><p style="margin-top:8px">Periksa koneksi internetmu.</p>')}
+  if(!r.ok||!d.ok){gagal();if(d.error)dialog('<h3>Pesan belum terkirim</h3><p style="margin-top:8px">'+esc(d.error)+'</p>');return}
+  lastChatJson='';loadChat();
+ }catch{gagal()}
 }
 let lastChatJson='',timerChat=null;
 async function loadChat(){
