@@ -871,45 +871,37 @@ function alamatForm(){
  </div>`;
 }
 
+const TOKO_KOOR=[-6.3274,108.3225];
+let lokasiKoor=null, peta=null;
+const muatLeaflet=()=>new Promise((ok,err)=>{if(window.L)return ok(window.L);const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);const js=document.createElement('script');js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';js.onload=()=>ok(window.L);js.onerror=err;document.head.appendChild(js)});
+function hitungKm(a,b){const R=6371,rad=x=>x*Math.PI/180;const dLa=rad(b[0]-a[0]),dLo=rad(b[1]-a[1]);const h=Math.sin(dLa/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLo/2)**2;return R*2*Math.asin(Math.sqrt(h))}
+function pinJarak(){const pusat=peta?[peta.getCenter().lat,peta.getCenter().lng]:(lokasiKoor||TOKO_KOOR);return hitungKm(pusat,TOKO_KOOR)}
+async function pasangPeta(){const el=document.getElementById('mapleaf');if(!el)return;
+ try{const L=await muatLeaflet();if(!document.getElementById('mapleaf'))return;if(peta){peta.remove();peta=null}
+  const pusat=lokasiKoor||TOKO_KOOR;
+  peta=L.map(el,{zoomControl:false}).setView(pusat,lokasiKoor?16:13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(peta);
+  L.circleMarker(TOKO_KOOR,{radius:9,color:'#fff',weight:3,fillColor:'#0f6b5c',fillOpacity:1}).bindTooltip(TOKO).addTo(peta);
+  if(lokasiKoor)L.circleMarker(lokasiKoor,{radius:8,color:'#fff',weight:3,fillColor:'#1d7fd1',fillOpacity:1}).addTo(peta);
+  peta.on('moveend',()=>{const j=document.getElementById('jarakTxt');if(j)j.textContent=jarakTxt(pinJarak())});
+  const j=document.getElementById('jarakTxt');if(j)j.textContent=jarakTxt(pinJarak());
+ }catch(e){el.innerHTML='<p style="padding:16px;text-align:center">Peta belum bisa dimuat. Periksa koneksi internet.</p>'}
+}
 function pinpoint(){
  const H=Math.max(360,Math.round(innerHeight*0.58));
- let jalan='';
- for(let i=0;i<26;i++){const y=i*52+(i*37)%23, x0=(i*71)%240, x1=x0+560+(i*53)%260; jalan+=`<path d="M${x0} ${y} L${x1} ${y+((i*29)%41)-20}" stroke="#dcdcdc" stroke-width="9" fill="none"/>`;}
- for(let i=0;i<26;i++){const x=i*44+(i*31)%17, y0=(i*61)%200, y1=y0+700+(i*43)%400; jalan+=`<path d="M${x} ${y0} L${x+((i*17)%31)-15} ${y1}" stroke="#dcdcdc" stroke-width="8" fill="none"/>`;}
- const tepi=[[90,150,'Jl. Melati'],[600,420,'Jl. Mawar'],[120,820,'Gg. Kenanga'],[700,980,'Jl. Anggrek']].map(([x,y,t])=>`<text x="${x}" y="${y}" font-size="17" fill="#777" transform="rotate(-18 ${x} ${y})">${t}</text>`).join('');
- const poi=[[300,260,'#f57f22','food','Warung Makan'],[700,330,'#f57f22','food','Kedai Kopi'],[250,700,'#f57f22','food','Rumah Makan'],[760,520,'#1d7fd1','shop','Toko Pulsa'],[520,980,'#1d7fd1','shop','Toko Obat'],[860,900,'#f57f22','food','Bakso'],[140,430,'#2a9d8f','health','Klinik'],[520,600,'#2a9d8f','health','Puskesmas'],[380,160,'#1d7fd1','shop','Minimarket'],[640,760,'#f57f22','food','Martabak']];
- const ikon={food:'M-5 -7v14M-1 -7v5a2 2 0 004 0v-5M4 -7c-2 0-2 6 0 7v7',shop:'M-6 -4h12v10h-12zM-3 -4a3 3 0 016 0',health:'M-2 -6h4v4h4v4h-4v4h-4v-4h-4v-4h4z'};
- const titik=poi.map(([x,y,c,k,t])=>`<g transform="translate(${x} ${y})"><circle r="16" fill="${c}" stroke="#fff" stroke-width="3"/><path d="${ikon[k]}" stroke="#fff" stroke-width="2" fill="${k==='health'?'#fff':'none'}" stroke-linecap="round"/></g><text x="${x+22}" y="${y+7}" font-size="18" fill="${c}" font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">${t}</text>`).join('');
- const TOKO_MARK=`<g transform="translate(500 600)"><circle r="20" fill="#0f6b5c" stroke="#fff" stroke-width="3"/><path d="M-10 -2l10 -8 10 8v10h-20z" fill="#fff"/></g><text x="526" y="606" font-size="18" fill="#0f6b5c" font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">${TOKO}</text>`;
+ setTimeout(()=>{if(lokasiIzin&&!lokasiKoor&&navigator.geolocation)navigator.geolocation.getCurrentPosition(pos=>{lokasiKoor=[pos.coords.latitude,pos.coords.longitude];pasangPeta()},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});else pasangPeta()},0);
  return `<div class="pinpage">
- <div class="mapbox" id="mapbox" style="height:${H}px"><div class="mapg" id="mapg" data-l="-285" data-t="${Math.round(H/2-600)}" style="left:-285px;top:${Math.round(H/2-600)}px">
-  <svg width="1000" height="1200" viewBox="0 0 1000 1200" aria-hidden="true">
-   <rect width="1000" height="1200" fill="#f2f2ef"/>
-   <rect x="0" y="0" width="300" height="420" fill="#cdf3dc"/><rect x="760" y="700" width="240" height="420" fill="#cdf3dc"/><rect x="600" y="1000" width="180" height="200" fill="#cdf3dc"/>
-   <path d="M420 0 C470 220 360 420 430 620 S480 980 400 1200" stroke="#b9d8f0" stroke-width="54" fill="none"/>
-   <path d="M420 0 C470 220 360 420 430 620 S480 980 400 1200" stroke="#d6ebfa" stroke-width="22" fill="none"/>
-   <text transform="translate(330 300) rotate(70)" font-size="20" fill="#3d7db5" font-style="italic">Sungai Contoh</text>
-   ${jalan}
-   ${tepi}
-   <path d="M560 0 C600 300 620 800 640 1200" stroke="#d0d0d0" stroke-width="26" fill="none"/>
-   <path d="M560 0 C600 300 620 800 640 1200" stroke="#fff" stroke-width="20" fill="none"/>
-   <text transform="translate(610 240) rotate(80)" font-size="20" fill="#555" font-weight="700">Jl. Raya Utama</text>
-   ${titik}${TOKO_MARK}
-  </svg></div>
+ <div class="mapbox" id="mapbox" style="height:${H}px"><div id="mapleaf" style="position:absolute;inset:0"></div>
   <span class="mappin"><svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2a16 16 0 00-16 16c0 12 16 24 16 24s16-12 16-24A16 16 0 0018 2z" fill="#e53935"/><circle cx="18" cy="18" r="6" fill="#fff"/></svg></span>
  </div>
  <div class="pinpanel">
-  <button class="gps" data-info="Lokasi">${line('M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3',22)}Gunakan lokasi saya saat ini</button>
+  <button class="gps" data-gps>${line('M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3',22)}Gunakan lokasi saya saat ini</button>
   <div class="lok">Lokasi terpilih</div>
   <div id="jarakTxt" style="color:#1a9e5c;font-weight:700;font-size:14px;margin-top:2px">${jarakTxt(0)}</div>
   <p class="alm">${ALAMAT}</p>
   <button class="simpan hf" data-pinok>Berikutnya</button>
  </div></div>`;
 }
-let mapDrag=null;
-document.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('.mapbox');if(!m)return;const g=m.querySelector('.mapg');mapDrag={x:e.clientX,y:e.clientY,l:parseFloat(g.dataset.l)||0,t:parseFloat(g.dataset.t)||0,g,m};});
-document.addEventListener('pointermove',e=>{if(!mapDrag)return;const {x,y,l,t,g,m}=mapDrag;const W=m.clientWidth,H=m.clientHeight;const nl=Math.min(0,Math.max(W-1000,l+e.clientX-x)),nt=Math.min(0,Math.max(H-1200,t+e.clientY-y));g.dataset.l=nl;g.dataset.t=nt;g.style.left=nl+'px';g.style.top=nt+'px';const j=document.getElementById('jarakTxt');if(j)j.textContent=jarakTxt(pinJarak());});
-document.addEventListener('pointerup',()=>{mapDrag=null});
 
 function pilihAlamat(){
  const lista=daftarAlamat.map((a,i)=>`<div class="acard"><div class="arow"><div style="flex:1;min-width:0"><b class="albl">${esc(a.label)}</b><div class="anama">${esc(a.nama)}${a.telp?` (${esc(a.telp)})`:''}</div><div class="aalm">${esc(a.detail)}${a.kel?`, ${esc(a.kel)}`:''}, ${esc(a.kec)}, ${esc(a.kota)}, ${esc(a.prov)}${a.pos?` ${esc(a.pos)}`:''}</div></div><button class="radio${i===alamatIdx?' on':''}" data-pilih="${i}" aria-label="Pilih alamat">${i===alamatIdx?'<i></i>':''}</button></div><button class="ubahA" data-ubah="${i}">Ubah</button></div>`).join('');
@@ -959,10 +951,11 @@ function metodeTab(){return `<div class="mtab">${[['kirim','Kirim ke Alamat'],['
 function ambilCard(){return `<div class="ambil"><div class="ambil-ic">${line('M3 10l9-6 9 6v10H3zM9 20v-6h6v6',24)}</div><div><b>${TOKO}</b><p>${ALAMAT}</p><p class="jam">Jam Operasional <b>08:00 - 21:00 WIB</b></p></div></div>`}
 let hapusIdx=null, izinOpen=false, kodeOpen=false;
 function mintaLokasi(){
- if(!navigator.geolocation){lokasiIzin=true;izinOpen=false;save();bukaTambah();return}
- navigator.geolocation.getCurrentPosition(()=>{lokasiIzin=true;izinOpen=false;save();bukaTambah()},()=>{izinOpen=true;render()},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+ if(!navigator.geolocation){lokasiIzin=true;izinOpen=false;save();bukaPinTambah();return}
+ navigator.geolocation.getCurrentPosition(pos=>{lokasiKoor=[pos.coords.latitude,pos.coords.longitude];lokasiIzin=true;izinOpen=false;save();bukaPinTambah()},()=>{izinOpen=true;render()},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
 function bukaTambah(){editIdx=null;alamatDraft=null;stack.push(page);go('alamat')}
+function bukaPinTambah(){bukaTambah();stack.push('alamat');go('pinpoint')}
 function izinSheet(){return `<div class="ovl"><div class="sht">
  <div class="sht-h" style="justify-content:center"><h2 style="margin:0">Izinkan Akses Lokasi</h2></div>
  <p class="sht-t">${TOKO} membutuhkan akses lokasi untuk menentukan alamat pengiriman kamu secara akurat.</p>
@@ -1040,7 +1033,6 @@ function kuponSheet(){return `<div class="ovl"><div class="sht">
 const KM_PER_UNIT=0.005, GRATIS_KM=1;
 const kmTxt=km=>km.toFixed(1).replace('.',',')+' km';
 const jarakTxt=km=>'Jarak dari apotek: '+kmTxt(km);
-function pinJarak(){const m=document.getElementById('mapbox'),g=document.getElementById('mapg');if(!m||!g)return 0;const l=parseFloat(g.dataset.l)||0,t=parseFloat(g.dataset.t)||0;const sx=m.clientWidth/2-l,sy=m.clientHeight/2-t;return Math.hypot(sx-500,sy-600)*KM_PER_UNIT}
 function kurirGratis(){return !!(alamat&&alamat.jarak!==undefined&&alamat.jarak<=GRATIS_KM)}
 function go(p){if(p==='masuk')lgView='splash';hapusIdx=null;kodeOpen=false;if(p!=='alamat'&&p!=='pinpoint'){editIdx=null;alamatDraft=null}page=p;query='';qraw='';semuaObat=false;try{history.replaceState(null,'','#'+p.replace('/','-'))}catch{}render();scrollTo(0,0)}
 const stack=[];
@@ -1060,6 +1052,7 @@ document.addEventListener('click',e=>{
  else if('lupa' in x){formNomor('reset')}
  else if('member' in x){dialog(`<div class="mh hf">Membership</div><div class="mband"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2384c6"/><path d="M12 10.5v6.5M12 6.5v.1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span>Dapat digunakan untuk berbelanja di ${TOKO}.</span></div><div class="mqr"><svg viewBox="0 0 21 21" width="230" height="230" shape-rendering="crispEdges">${QRP}</svg></div><p class="mno hf">1220 2625 0013 9915</p><button class="mtut hf" data-close>Tutup</button>`);$('dlg').classList.add('mem')}
  else if(x.p){stack.push(page);go('produk/'+x.p)}
+ else if('gps' in x){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(pos=>{lokasiKoor=[pos.coords.latitude,pos.coords.longitude];lokasiIzin=true;save();render()},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
  else if('lebih' in x){semuaObat=true;render()}
  else if('filter' in x)dialog('<h3>Urutkan</h3>'+[['','Paling sesuai'],['murah','Harga terendah'],['mahal','Harga tertinggi'],['tersedia','Hanya yang tersedia']].map(([v,t])=>`<button data-urut="${v}" style="display:block;padding:8px 0;${v===urut?'color:var(--o);font-weight:700':''}">${t}</button>`).join(''));
  else if('urut' in x){urut=x.urut;$('dlg').close();render()}
@@ -1075,7 +1068,7 @@ document.addEventListener('click',e=>{
 else if('pinok' in x){if(alamatDraft)alamatDraft.jarak=pinJarak();go(stack.pop()||'alamat')}
 else if(x.pilih!==undefined){alamatIdx=+x.pilih;alamat=daftarAlamat[alamatIdx]||null;save();render()}
 else if(x.ubah!==undefined){editIdx=+x.ubah;alamatDraft=Object.assign({},daftarAlamat[editIdx]);stack.push(page);go('alamat')}
-else if('tambah' in x){if(lokasiIzin)bukaTambah();else mintaLokasi()}
+else if('tambah' in x){if(lokasiIzin)bukaPinTambah();else mintaLokasi()}
 else if('izinya' in x){mintaLokasi()}
 else if('izintidak' in x){izinOpen=false;render()}
 else if(x.metode){metode=x.metode;save();render()}
