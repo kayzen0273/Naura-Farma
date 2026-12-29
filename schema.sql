@@ -110,6 +110,7 @@ create table if not exists chat_messages (
   phone       text not null,
   sender      text not null check (sender in ('customer', 'store')),
   body        text not null,
+  admin_phone text,
   created_at  timestamptz not null default now()
 );
 alter table chat_messages enable row level security;

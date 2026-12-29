@@ -12,8 +12,15 @@ module.exports = async (req, res) => {
     const phone = encodeURIComponent(me.phone);
 
     if (req.method === 'GET') {
-      const rows = await db('GET', 'chat_messages', { query: `?phone=eq.${phone}&select=sender,body,created_at&order=created_at.desc&limit=200` });
-      return res.status(200).json({ ok: true, messages: rows.reverse() });
+      const rows = await db('GET', 'chat_messages', { query: `?phone=eq.${phone}&select=sender,body,created_at,admin_phone&order=created_at.desc&limit=200` });
+      // Foto profil admin yang membalas. Dikirim sekali per admin, bukan per pesan.
+      const admins = [...new Set(rows.map(r => r.admin_phone).filter(Boolean))];
+      const avatars = {};
+      if (admins.length) {
+        const profil = await db('GET', 'admin_profiles', { query: `?phone=in.(${admins.join(',')})&select=phone,avatar` });
+        for (const p of profil) if (p.avatar) avatars[p.phone] = p.avatar;
+      }
+      return res.status(200).json({ ok: true, messages: rows.reverse(), avatars });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });

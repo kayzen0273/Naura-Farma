@@ -141,7 +141,7 @@ module.exports = async (req, res) => {
         const phone = String(b.phone || '');
         const teks = String(b.body || '').trim().slice(0, 1000);
         if (!/^\d{8,15}$/.test(phone) || !teks) return kirim(res, 400, { ok: false, error: 'Data balasan tidak lengkap' });
-        await db('POST', 'chat_messages', { body: { phone, sender: 'store', body: teks }, prefer: 'return=minimal' });
+        await db('POST', 'chat_messages', { body: { phone, sender: 'store', body: teks, admin_phone: me.phone }, prefer: 'return=minimal' });
         return kirim(res, 200, { ok: true });
       }
 

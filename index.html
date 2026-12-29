@@ -41,6 +41,9 @@ main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
 .cwrap{padding:12px 12px 4px}
 .crow{display:flex;margin:6px 0}
 .crow.me{justify-content:flex-end}
+.crow{align-items:flex-end}
+.av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 34px;margin-right:8px;background:#fff;border:1px solid #e3e3e3}
+.av.logo{object-fit:contain;padding:5px;background:var(--b);border-color:var(--b)}
 .bub2{max-width:78%;padding:9px 12px 7px;border-radius:14px 14px 14px 4px;background:#fff;box-shadow:0 1px 1px #0001;font-size:15px;line-height:21px;word-break:break-word;position:relative}
 .crow.me .bub2{background:#d6f5ee;border-radius:14px 14px 4px 14px}
 .bub2 b{font-size:13px;color:var(--o)}
@@ -1457,7 +1460,10 @@ async function loadChat(){
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok)return;
   const jam=t=>new Date(t).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'});
-  el.innerHTML=`<div class="crow"><div class="bub2"><b>${esc(TOKO)}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div>`+d.messages.map(m=>`<div class="crow${m.sender==='store'?'':' me'}"><div class="bub2"><p>${esc(m.body)}</p><span class="jam">${jam(m.created_at)}</span></div></div>`).join('');
+  const fotoApotek=adm=>{const f=adm&&d.avatars&&d.avatars[adm];return f?`<img class="av" src="${f}" alt="">`:'<img class="av logo" src="assets/lambang.png" alt="">'};
+  el.innerHTML=`<div class="crow">${fotoApotek(null)}<div class="bub2"><b>${esc(TOKO)}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div>`+d.messages.map(m=>m.sender==='store'
+    ?`<div class="crow">${fotoApotek(m.admin_phone)}<div class="bub2"><p>${esc(m.body)}</p><span class="jam">${jam(m.created_at)}</span></div></div>`
+    :`<div class="crow me"><div class="bub2"><p>${esc(m.body)}</p><span class="jam">${jam(m.created_at)}</span></div></div>`).join('');
   el.scrollTop=el.scrollHeight;
  }catch{}
 }
