@@ -248,8 +248,6 @@ details.more2 p{font-size:12.5px;line-height:17px;color:#555;margin-top:6px}
 .apg{background:#f5f5f5;padding:0 0 24px}
 .akartu{background:#fff;border-radius:12px;margin:12px 16px 0;overflow:hidden;padding-bottom:4px}
 .apg .cari{width:100%;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;background:#f5f5f5;border-radius:10px;color:#999;font-size:15px;text-align:left}
-.apg .peta{position:relative;height:200px;border-radius:12px 12px 0 0;overflow:hidden}
-.apg .alpeta{font-size:14px;line-height:20px;color:#555;padding:12px 16px 14px}
 .apg .judul{font-size:17px;font-weight:700;color:#111;padding:16px 16px 4px}
 .apg .akartu .fld{margin:0 16px;padding:12px 0 8px;border-bottom:1px solid #eee}
 .apg .akartu .fld:last-child{border-bottom:0}
@@ -861,14 +859,6 @@ document.addEventListener('input',e=>{if(alamatDraft&&e.target.id&&e.target.id.s
  if(id==='k_kode'){const t=document.getElementById('kgbtn');if(t)t.disabled=!e.target.value.trim()}
  if(id==='s1'||id==='s2'){const a=document.getElementById('s1').value,b=document.getElementById('s2').value,t=document.getElementById('sbtn');if(t)t.disabled=!(a.length>=6&&a===b)}
 });
-let petaForm=null;
-async function pasangPetaForm(){const el=document.getElementById('petaForm');if(!el)return;
- try{const L=await muatLeaflet();if(!document.getElementById('petaForm'))return;if(petaForm){petaForm.remove();petaForm=null}
-  const pusat=(alamatDraft&&alamatDraft.koor)||lokasiKoor||TOKO_KOOR;
-  petaForm=L.map(el,{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false,attributionControl:true}).setView(pusat,16);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(petaForm);
- }catch(e){el.innerHTML='<p style="padding:16px;text-align:center;font-size:13px;color:#777">Peta belum bisa dimuat</p>'}
-}
 async function ambilJson(url){const c=new AbortController();const t=setTimeout(()=>c.abort(),7000);
  try{return await (await fetch(url,{signal:c.signal,headers:{'Accept-Language':'id'}})).json()}finally{clearTimeout(t)}}
 async function isiAlamatDariPeta(lat,lng){
@@ -901,12 +891,8 @@ function alamatForm(){
  if(!alamatDraft)alamatDraft=Object.assign({prov:'Jawa Barat',kota:'Indramayu',kec:'Kertasemaya',kel:'',pos:'',detail:'',nama:'',telp:'',label:'Rumah'},(editIdx!==null?daftarAlamat[editIdx]:null)||{});
  const a=alamatDraft;
  const fld=(id,label,val,ph,type='text')=>`<label class="fld"><small>${label}</small><input id="${id}" type="${type}" value="${esc(val||'')}" placeholder="${ph}"></label>`;
- setTimeout(pasangPetaForm,0);
  return `<div class="apg">
   <div class="akartu"><button class="cari hf" data-go="pinpoint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg><span>Cari alamatmu di sini</span></button></div>
-  <div class="akartu"><div class="peta"><div id="petaForm" style="position:absolute;inset:0"></div><span class="pin"><svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2a16 16 0 00-16 16c0 12 16 24 16 24s16-12 16-24A16 16 0 0018 2z" fill="#e53935"/><circle cx="18" cy="18" r="6" fill="#fff"/></svg></span>
-  <button class="ubah hf" data-go="pinpoint">Ubah Pinpoint</button></div>
-  <p class="alpeta">${esc(a.alamatPeta||ALAMAT)}</p></div>
   <div class="akartu"><h3 class="judul">Alamat</h3>
   ${fld('a_prov','Provinsi',a.prov,'Provinsi')}
   ${fld('a_kota','Kota / Kabupaten',a.kota,'Kota / Kabupaten')}
