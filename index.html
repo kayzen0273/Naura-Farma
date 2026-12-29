@@ -846,6 +846,25 @@ async function pasangPetaForm(){const el=document.getElementById('petaForm');if(
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(petaForm);
  }catch(e){el.innerHTML='<p style="padding:16px;text-align:center;font-size:13px;color:#777">Peta belum bisa dimuat</p>'}
 }
+async function isiAlamatDariPeta(lat,lng){
+ if(!alamatDraft)return;
+ try{const c=new AbortController();setTimeout(()=>c.abort(),6000);
+  const d=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=id&lat=${lat}&lon=${lng}`,{signal:c.signal})).json();
+  const a=d.address||{};
+  const bersih=v=>(v||'').replace(/^(Kabupaten|Kota|Kecamatan|Kelurahan|Desa)\s+/i,'').trim();
+  alamatDraft.prov=a.state||alamatDraft.prov;
+  alamatDraft.kota=bersih(a.county||a.city||a.town)||alamatDraft.kota;
+  alamatDraft.kec=bersih(a.subdistrict||a.district)||alamatDraft.kec;
+  alamatDraft.kel=bersih(a.village||a.suburb||a.hamlet)||'';
+  alamatDraft.pos=a.postcode||'';
+  alamatDraft.alamatPeta=d.display_name||'';
+ }catch(e){}
+}
+async function pinOk(){
+ if(alamatDraft&&peta){const c=peta.getCenter();alamatDraft.koor=[c.lat,c.lng];alamatDraft.jarak=ruteKm!=null?ruteKm:pinJarak();await isiAlamatDariPeta(c.lat,c.lng)}
+ else if(alamatDraft)alamatDraft.jarak=ruteKm!=null?ruteKm:pinJarak();
+ go(stack.pop()||'alamat');
+}
 function alamatForm(){
  if(!alamatDraft)alamatDraft=Object.assign({prov:'Jawa Barat',kota:'Indramayu',kec:'Kertasemaya',kel:'',pos:'',detail:'',nama:'',telp:'',label:'Rumah'},(editIdx!==null?daftarAlamat[editIdx]:null)||{});
  const a=alamatDraft;
@@ -854,7 +873,7 @@ function alamatForm(){
  return `<div class="apg">
   <div class="peta"><div id="petaForm" style="position:absolute;inset:0"></div><span class="pin"><svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2a16 16 0 00-16 16c0 12 16 24 16 24s16-12 16-24A16 16 0 0018 2z" fill="#e53935"/><circle cx="18" cy="18" r="6" fill="#fff"/></svg></span>
   <button class="ubah hf" data-go="pinpoint">Ubah Pinpoint</button></div>
-  <div class="sec"><small class="grey">Alamat (Berdasarkan Pinpoint)</small><p style="font-size:14px;line-height:20px;margin-top:6px">${ALAMAT}</p></div>
+  <div class="sec"><small class="grey">Alamat (Berdasarkan Pinpoint)</small><p style="font-size:14px;line-height:20px;margin-top:6px">${esc(a.alamatPeta||ALAMAT)}</p></div>
   <div style="height:14px"></div>
   ${fld('a_detail','Detail Alamat',a.detail,'Tulis No. Rumah, Blok, RT/Rw, dll')}
   ${fld('a_prov','Provinsi',a.prov,'')}
@@ -1079,7 +1098,7 @@ document.addEventListener('click',e=>{
  if(!detail||!kota||!nama)dialog('<h3>Lengkapi data</h3><p style="margin-top:8px">Isi detail alamat, kota/kabupaten, dan nama penerima.</p>');
  else{const na={label:alamatDraft.label||'Rumah',nama,telp:v('a_telp'),detail,kota,kec:v('a_kec'),prov:v('a_prov'),kel:v('a_kel'),pos:v('a_pos'),jarak:alamatDraft.jarak};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
 }
-else if('pinok' in x){if(alamatDraft){alamatDraft.jarak=ruteKm!=null?ruteKm:pinJarak();if(peta){const c=peta.getCenter();alamatDraft.koor=[c.lat,c.lng]}}go(stack.pop()||'alamat')}
+else if('pinok' in x){pinOk()}
 else if(x.pilih!==undefined){alamatIdx=+x.pilih;alamat=daftarAlamat[alamatIdx]||null;save();render()}
 else if(x.ubah!==undefined){editIdx=+x.ubah;alamatDraft=Object.assign({},daftarAlamat[editIdx]);stack.push(page);go('alamat')}
 else if('tambah' in x){if(lokasiIzin)bukaPinTambah();else mintaLokasi()}
