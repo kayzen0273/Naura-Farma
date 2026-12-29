@@ -34,3 +34,81 @@ alter table users add column if not exists email text unique;
 -- Nama dan kode referral saat daftar
 alter table users add column if not exists name text;
 alter table users add column if not exists referral text;
+
+-- ===== Role dan akses admin =====
+-- Role: customer (default jika tidak ada baris), admin, developer.
+create table if not exists user_roles (
+  phone       text primary key,
+  role        text not null default 'customer' check (role in ('customer', 'admin', 'developer')),
+  updated_at  timestamptz not null default now()
+);
+alter table user_roles enable row level security;
+
+-- Fitur admin yang boleh dipakai role admin. Diatur developer.
+create table if not exists role_features (
+  role     text not null check (role in ('admin')),
+  feature  text not null check (feature in ('produk', 'pesanan', 'pelanggan', 'pengaturan', 'chat')),
+  enabled  boolean not null default true,
+  primary key (role, feature)
+);
+alter table role_features enable row level security;
+
+insert into role_features (role, feature, enabled) values
+  ('admin', 'produk', true), ('admin', 'pesanan', true), ('admin', 'pelanggan', true),
+  ('admin', 'pengaturan', true), ('admin', 'chat', true)
+on conflict (role, feature) do nothing;
+
+-- Developer utama
+insert into user_roles (phone, role) values ('6289538548607', 'developer')
+on conflict (phone) do update set role = 'developer';
+
+-- Produk yang dikelola dari halaman admin
+create table if not exists products (
+  id           bigint generated always as identity primary key,
+  name         text not null,
+  price        int not null check (price >= 0),
+  stock        int not null default 0 check (stock >= 0),
+  image        text,
+  category     text,
+  description  text,
+  active       boolean not null default true,
+  created_at   timestamptz not null default now()
+);
+alter table products enable row level security;
+
+-- Pesanan masuk dari checkout
+create table if not exists orders (
+  id          bigint generated always as identity primary key,
+  phone       text not null,
+  items       jsonb not null,
+  subtotal    int not null,
+  ongkir      int not null default 0,
+  total       int not null,
+  metode      text not null check (metode in ('kirim', 'ambil')),
+  kurir       text,
+  bayar       text,
+  alamat      jsonb,
+  lat         double precision,
+  lng         double precision,
+  status      text not null default 'baru' check (status in ('baru', 'diproses', 'dikirim', 'selesai', 'dibatalkan')),
+  created_at  timestamptz not null default now()
+);
+alter table orders enable row level security;
+
+-- Pengaturan toko (nama, alamat, nomor WhatsApp, jam buka)
+create table if not exists store_settings (
+  key    text primary key,
+  value  text not null default ''
+);
+alter table store_settings enable row level security;
+
+-- Pesan chat antara pelanggan dan tim apotek
+create table if not exists chat_messages (
+  id          bigint generated always as identity primary key,
+  phone       text not null,
+  sender      text not null check (sender in ('customer', 'store')),
+  body        text not null,
+  created_at  timestamptz not null default now()
+);
+alter table chat_messages enable row level security;
+create index if not exists chat_messages_phone_idx on chat_messages (phone, created_at);

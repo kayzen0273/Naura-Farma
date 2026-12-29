@@ -1,5 +1,5 @@
 // GET /api/me   header: Authorization: Bearer <token>
-const { cors, getSession } = require('../lib/shared');
+const { cors, getSession, getRole, fiturUntuk } = require('../lib/shared');
 
 module.exports = async (req, res) => {
   cors(res);
@@ -12,7 +12,9 @@ module.exports = async (req, res) => {
     if (!s || Date.now() > new Date(s.expires_at).getTime()) {
       return res.status(401).json({ ok: false, error: 'Belum masuk' });
     }
-    return res.status(200).json({ ok: true, phone: s.phone });
+    const role = await getRole(s.phone);
+    const fitur = await fiturUntuk(role);
+    return res.status(200).json({ ok: true, phone: s.phone, role, fitur });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });
   }

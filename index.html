@@ -679,7 +679,7 @@ function home(){
  const sec=k=>head(SECTIONS[k][0],'list/'+k)+`<div class="rail">${SECTIONS[k][1].map(card).join('')}</div>`;
  return `<section class="hero"><img src="${FOTO_TOKO}" alt="Tampak depan ${TOKO}"><div><h1>Selamat datang<br>di Apotek<br>Naura Farma</h1><p>Temukan obat, vitamin, dan kebutuhan kesehatan keluarga kamu. Belanja mudah, aman, dan diantar cepat.</p><button class="btn hf" data-scroll="rek">Mulai Belanja</button></div></section>
  <nav class="cats">${CATS.map(([k,n],i)=>`<button class="cat" data-go="${k==='semua'?'kategori':'cat/'+k}">${ico(k,i<2?'red':'')}${n}</button>`).join('')}</nav>
- <div id="rek">${sec('rek')}</div>${sec('baru')}${sec('laris')}
+ <div id="rek">${sec('rek')}</div>${sec('baru')}${sec('laris')}${SECTIONS.toko?sec('toko'):''}
  ${head('Brand Terlaris')}<div class="rail">${['Darlie','Blackmores','La Roche-Posay','Cetaphil','Sterimar'].map(n=>`<button class="brand box hf" data-search="${n}">${n}</button>`).join('')}</div>
  ${head('Keuntungan Belanja di '+TOKO)}<div class="perks">${[['instan','Instan'],['toko','Apotek Resmi'],['member','Member Benefit'],['bpom','Produk di BPOM']].map(([k,n])=>`<div>${sv(I[k])}${n}</div>`).join('')}</div>
  ${head('Apotek Kami','apotek')}<div style="padding:0 15px"><img src="${FOTO_TOKO}" alt="" style="width:100%;border-radius:8px"><b class="hf" style="display:block;margin-top:9px">${TOKO}</b><p class="sub" style="margin-top:4px">${ALAMAT}</p></div>
@@ -721,8 +721,8 @@ const pesananSaya=()=>`<div class="psaya"><div class="pshd"><b>Pesanan Saya</b><
 const pesanan=()=>`<div class="rtabs hf">${STATUS.slice(0,3).map(([t],i)=>`<button class="${i===pesananTab?'on':''}" data-pesanan="${i}">${t}</button>`).join('')}</div>`+empty(sad,'Belum Ada Pesanan',`Belum ada pesanan dengan status ${STATUS[pesananTab][0]}.`,'Cari Produk');
 const nomorWA=()=>KONTAK.wa.replace(/\D/g,'').replace(/^0/,'62');
 const TANYA_CHAT=['Apakah obat ini tersedia?','Saya mau tanya soal resep','Kapan pesanan saya dikirim?'];
-const chatPage=()=>`<div class="chat"><div class="cbalon"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div>${nomorWA()?'<p class="cinfo">Pesan dikirim lewat WhatsApp apotek.</p>':'<p class="cinfo">Chat belum aktif. Pesan belum bisa dikirim ke apotek.</p>'}<div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off"><button class="hf">Kirim</button></form></div>`;
-document.addEventListener('submit',e=>{if(e.target.id!=='fchat')return;e.preventDefault();const t=document.getElementById('chatTeks').value.trim();if(!t)return;if(!nomorWA()){dialog('<h3>Chat belum aktif</h3><p style="margin-top:8px">Nomor WhatsApp apotek belum diisi.</p>');return}window.open('https://wa.me/'+nomorWA()+'?text='+encodeURIComponent(t),'_blank','noopener')});
+const chatPage=()=>`<div class="chat"><div class="cbalon"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div><p class="cinfo">Pesan kamu akan diteruskan ke tim apotek.</p><div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off"><button class="hf">Kirim</button></form></div>`;
+document.addEventListener('submit',e=>{if(e.target.id!=='fchat')return;e.preventDefault();const i=document.getElementById('chatTeks');const t=i.value.trim();if(!t)return;kirimChat(t,i)});
 function akun(){
  const qr=QRP;
  const box=list=>`<div class="list boxed">${list.map(([t,k,a,bang])=>row(line(IC[k]),t,a,bang)).join('')}</div>`;
@@ -1263,7 +1263,7 @@ document.addEventListener('click',e=>{
   if(kosong[0]==='wilayah'){document.querySelector('.wilayah').scrollIntoView({behavior:'smooth',block:'center'})}
   else{const f=document.getElementById(kosong[0]);f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}
  }
- else{const na={label:d.label||'Rumah',nama:v('a_nama'),telp:v('a_telp'),detail:v('a_detail'),patokan:v('a_patokan'),kota:d.kota,kec:d.kec||'',prov:d.prov||'',kel:d.kel||'',pos:d.pos||'',jarak:d.jarak};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
+ else{const na={label:d.label||'Rumah',nama:v('a_nama'),telp:v('a_telp'),detail:v('a_detail'),patokan:v('a_patokan'),kota:d.kota,kec:d.kec||'',prov:d.prov||'',kel:d.kel||'',pos:d.pos||'',jarak:d.jarak,koor:d.koor||null};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
 }
 else if('pinok' in x){pinOk()}
 else if(x.pilih!==undefined){alamatIdx=+x.pilih;alamat=daftarAlamat[alamatIdx]||null;save();render()}
@@ -1277,7 +1277,7 @@ else if(x.pesanan!==undefined){pesananTab=+x.pesanan;if(page==='pesanan')render(
 else if(x.tanya){const i=document.getElementById('chatTeks');i.value=x.tanya;i.focus()}
 else if(x.bayarlangsung){bayar=x.bayarlangsung;save();const y=scrollY;render();scrollTo(0,y)}
 else if('okbayar' in x){bayar=pilihanBayar||bayarAktif();pilihanBayar=null;save();go(stack.pop()||'checkout')}
-else if('pesan' in x){dialog('<h3>Pemesanan belum aktif</h3><p style="margin-top:8px">Pesanan dan pembayaran belum dikirim ke apotek.</p>')}
+else if('pesan' in x){kirimPesanan()}
 else if(x.pilihkurir){if(x.pilihkurir==='ambil'){metode='ambil'}else if(!alamat){dialog('<h3>Alamat belum ada</h3><p style="margin-top:8px">Tambahkan alamat pengiriman terlebih dahulu.</p>')}else{metode='kirim';kurir='jne'}save();go(stack.pop()||'checkout')}
 else if('kodebuka' in x){kodeOpen=true;render()}
 else if('kodetutup' in x){kodeOpen=false;render()}
@@ -1391,6 +1391,43 @@ document.addEventListener('input',e=>{
 });
 const fromHash=(awal)=>{let p=location.hash.slice(1).replace('-','/')||'home';if(awal&&p==='masuk')p='home';page=p;render();scrollTo(0,0)};
 addEventListener('hashchange',()=>fromHash(false));fromHash(true);
+
+// ===== Pesanan, chat, dan data toko dari server =====
+const tokenMasuk=()=>{try{return localStorage.getItem('naura_token')}catch{return null}};
+const minta=(teks)=>{dialog('<h3>Silakan masuk</h3><p style="margin-top:8px">'+teks+'</p>');go('masuk')};
+async function kirimPesanan(){
+ const token=tokenMasuk();
+ if(!token){minta('Masuk dulu untuk membuat pesanan.');return}
+ const ids=Object.keys(cart);
+ if(!ids.length)return;
+ const sel=kurirSel(), gratis=sel==='jne'&&kurirGratis(), ongkir=sel==='jne'&&!gratis?18000:0;
+ const payload={items:ids.map(i=>({name:P[i][0],price:P[i][1],qty:cart[i]})),metode,kurir:sel,bayar,ongkir,alamat:metode==='kirim'?alamat:null};
+ try{
+  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(payload)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok){dialog('<h3>Pesanan belum terkirim</h3><p style="margin-top:8px">'+esc(d.error||'Coba lagi beberapa saat lagi.')+'</p>');return}
+  cart={};save();simpanAkun();go('pesanan');
+  dialog('<h3>Pesanan terkirim</h3><p style="margin-top:8px">Nomor pesanan #'+d.id+'. Tim apotek akan segera memprosesnya.</p>');
+ }catch{dialog('<h3>Pesanan belum terkirim</h3><p style="margin-top:8px">Periksa koneksi internetmu.</p>')}
+}
+async function kirimChat(t,input){
+ const token=tokenMasuk();
+ if(!token){minta('Masuk dulu untuk mengirim pesan ke apotek.');return}
+ try{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({body:t})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok){dialog('<h3>Pesan belum terkirim</h3><p style="margin-top:8px">'+esc(d.error||'Coba lagi.')+'</p>');return}
+  input.value='';dialog('<h3>Pesan terkirim</h3><p style="margin-top:8px">Tim apotek akan membalas pesanmu.</p>');
+ }catch{dialog('<h3>Pesan belum terkirim</h3><p style="margin-top:8px">Periksa koneksi internetmu.</p>')}
+}
+// Produk yang dikelola dari halaman admin ditambahkan setelah produk tetap
+(async()=>{try{
+ const d=await (await fetch('/api/store')).json();
+ if(!d.ok)return;
+ if(d.settings&&d.settings.wa)KONTAK.wa=d.settings.wa;
+ const ids=(d.products||[]).map(p=>P.push([p.name,p.price,p.image||kemasan(p.name,B),0,false,{habis:p.stock<=0,ongkir:true,sub:p.category||''}])-1);
+ if(ids.length){SECTIONS.toko=['Produk Pilihan Apotek',ids];render()}
+}catch{}})();
 </script>
 </body>
 </html>

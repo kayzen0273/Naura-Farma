@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Naura Farma</title>
+<style>
+  :root{--b:#2384c6;--o:#f57f22;--bg:#f4f7fa;--tx:#1d2733;--mu:#6b7785;--ln:#dfe6ee;--bad:#e8445a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+  header{background:var(--b);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:16px;margin:0;flex:1}
+  header button{background:#fff;color:var(--b);border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer}
+  nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--ln)}
+  nav button{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
+  nav button.on{background:var(--b);color:#fff;border-color:var(--b)}
+  main{padding:16px;max-width:1100px;margin:0 auto}
+  .card{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:14px}
+  .card h2{font-size:15px;margin:0 0 10px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln);vertical-align:top}
+  th{color:var(--mu);font-weight:600;font-size:12px}
+  input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #c9d3de;border-radius:6px;width:100%}
+  textarea{min-height:70px}
+  label{display:block;font-size:12px;color:var(--mu);margin:8px 0 4px}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .btn{background:var(--b);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:700}
+  .btn.ghost{background:#fff;color:var(--b);border:1px solid var(--b)}
+  .btn.bad{background:var(--bad)}
+  .btn.sm{padding:4px 8px;font-size:12px}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef3f8;font-size:12px}
+  .muted{color:var(--mu);font-size:12px}
+  .msg{padding:8px 10px;border-radius:6px;margin:8px 0;display:none}
+  .msg.err{background:#fde8eb;color:#9b1c2e;display:block}
+  .msg.ok{background:#e6f7ee;color:#156b3f;display:block}
+  .chatwrap{display:grid;grid-template-columns:260px 1fr;gap:12px}
+  .chatlist button{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px;margin-bottom:6px;cursor:pointer}
+  .chatlist button.on{border-color:var(--b)}
+  .thread{max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px;background:#fafbfd;border-radius:8px}
+  .bub{max-width:75%;padding:7px 10px;border-radius:10px;background:#fff;border:1px solid var(--ln)}
+  .bub.store{align-self:flex-end;background:#e6f1fb;border-color:#bcd8f2}
+  .toggle{display:flex;align-items:center;gap:8px;padding:6px 0}
+  .scroll{overflow-x:auto}
+  @media (max-width:700px){.chatwrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Admin Naura Farma</h1>
+  <span id="who" class="muted" style="color:#fff"></span>
+  <button id="keluar" onclick="keluar()" hidden>Keluar</button>
+</header>
+
+<main id="masuk">
+  <div class="card" style="max-width:380px;margin:30px auto">
+    <h2>Masuk admin</h2>
+    <label>Nomor WhatsApp atau Gmail</label>
+    <input id="idn" autocomplete="username">
+    <label>Kata sandi</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <p class="msg err" id="pesanMasuk"></p>
+    <button class="btn" style="margin-top:10px;width:100%" onclick="masukAdmin()">Masuk</button>
+    <p class="muted" style="margin-top:10px">Akun admin dibuat oleh developer. Akun yang belum punya akses admin tidak bisa masuk ke halaman ini.</p>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <nav id="tabs"></nav>
+  <main id="isi"></main>
+</div>
+
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+const waktu=t=>new Date(t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'})+' WIB';
+const TOKEN=()=>localStorage.getItem('naura_token');
+let ME=null;
+
+const NAMA_FITUR={produk:'Kelola Produk',pesanan:'Pesanan Masuk',pelanggan:'Data Pelanggan',pengaturan:'Pengaturan Toko',chat:'Chat Customer'};
+const STATUS=['baru','diproses','dikirim','selesai','dibatalkan'];
+
+async function api(path,opt={}){
+  const r=await fetch(path,{method:opt.method||'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN()},body:opt.body?JSON.stringify(opt.body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401){keluar(true);throw new Error('Sesi habis, silakan masuk lagi')}
+  if(!r.ok)throw new Error(d.error||'Gagal memproses permintaan');
+  return d;
+}
+const aksi=(a,q='')=>api('/api/admin?action='+a+q);
+const kirimAksi=(a,body,q='')=>api('/api/admin?action='+a+q,{method:'POST',body});
+const pesan=(el,teks,jenis='err')=>{if(!el)return;el.className='msg '+jenis;el.textContent=teks;setTimeout(()=>{el.className='msg';el.textContent=''},4000)};
+
+async function masukAdmin(){
+  const err=document.getElementById('pesanMasuk');
+  const idn=document.getElementById('idn').value.trim(), pw=document.getElementById('pw').value;
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:idn,password:pw})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.ok){pesan(err,d.error||'Gagal masuk');return}
+    localStorage.setItem('naura_token',d.token);
+    await mulai();
+  }catch{pesan(err,'Periksa koneksi internetmu')}
+}
+
+async function mulai(){
+  try{
+    const d=await api('/api/me');
+    if(d.role==='customer'){keluar(false);pesan(document.getElementById('pesanMasuk'),'Akun ini tidak punya akses admin');return}
+    ME={phone:d.phone,role:d.role,fitur:d.fitur};
+  }catch{return keluar(false)}
+  document.getElementById('masuk').hidden=true;
+  document.getElementById('app').hidden=false;
+  document.getElementById('keluar').hidden=false;
+  document.getElementById('who').textContent=(ME.role==='developer'?'Developer':'Admin')+' · '+ME.phone;
+  const tabs=ME.fitur.map(f=>[f,NAMA_FITUR[f]]);
+  if(ME.role==='developer')tabs.push(['akses','Role & Akses']);
+  document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" onclick="buka('${k}')">${esc(n)}</button>`).join('');
+  buka(tabs[0]?tabs[0][0]:null);
+}
+
+function keluar(diam){
+  localStorage.removeItem('naura_token');ME=null;
+  document.getElementById('app').hidden=true;document.getElementById('masuk').hidden=false;
+  document.getElementById('keluar').hidden=true;document.getElementById('who').textContent='';
+}
+
+function tandai(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))}
+async function buka(k){
+  tandai(k);
+  const isi=document.getElementById('isi');
+  if(!k){isi.innerHTML='<div class="card">Tidak ada fitur yang aktif untuk akunmu.</div>';return}
+  isi.innerHTML='<p class="muted">Memuat...</p>';
+  try{
+    ({produk:panelProduk,pesanan:panelPesanan,pelanggan:panelPelanggan,pengaturan:panelPengaturan,chat:panelChat,akses:panelAkses})[k](isi);
+  }catch(e){isi.innerHTML='<div class="card"><p class="msg err" style="display:block">'+esc(e.message)+'</p></div>'}
+}
+
+// ===== Produk =====
+let PRODUK=[];
+async function panelProduk(isi){
+  const d=await aksi('products'); PRODUK=d.products;
+  isi.innerHTML=`<div class="card"><h2>Produk</h2><div class="scroll"><table>
+    <tr><th>Nama</th><th>Harga</th><th>Stok</th><th>Kategori</th><th>Aktif</th><th></th></tr>
+    ${PRODUK.map(p=>`<tr><td>${esc(p.name)}</td><td>${rp(p.price)}</td><td>${p.stock}</td><td>${esc(p.category||'-')}</td><td>${p.active?'Ya':'Tidak'}</td>
+    <td><button class="btn ghost sm" onclick="editProduk(${p.id})">Ubah</button> <button class="btn bad sm" onclick="hapusProduk(${p.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">Belum ada produk.</td></tr>'}
+    </table></div><p style="margin-top:10px"><button class="btn" onclick="editProduk(0)">+ Tambah produk</button></p></div>
+    <div class="card" id="formProduk" hidden></div>`;
+}
+function editProduk(id){
+  const p=id?PRODUK.find(x=>x.id===id):{name:'',price:0,stock:0,category:'',description:'',image:'',active:true};
+  const f=document.getElementById('formProduk');
+  f.hidden=false;
+  f.innerHTML=`<h2>${id?'Ubah produk':'Produk baru'}</h2>
+  <div class="row">
+    <div><label>Nama</label><input id="pNama" value="${esc(p.name)}"></div>
+    <div><label>Harga (Rp)</label><input id="pHarga" type="number" min="0" value="${p.price}"></div>
+    <div><label>Stok</label><input id="pStok" type="number" min="0" value="${p.stock}"></div>
+    <div><label>Kategori</label><input id="pKat" value="${esc(p.category||'')}"></div>
+  </div>
+  <label>Deskripsi</label><textarea id="pDesk">${esc(p.description||'')}</textarea>
+  <label>Foto (maks. 1,5 MB)</label><input id="pFoto" type="file" accept="image/*">
+  <div class="toggle"><input type="checkbox" id="pAktif" ${p.active?'checked':''} style="width:auto"> Tampilkan di toko</div>
+  <p class="msg" id="pesanProduk"></p>
+  <button class="btn" onclick="simpanProduk(${id||0})">Simpan</button>
+  <button class="btn ghost" onclick="document.getElementById('formProduk').hidden=true">Batal</button>`;
+  f.dataset.foto=p.image||'';
+}
+function bacaFoto(file){return new Promise((ok,gagal)=>{if(!file)return ok(null);if(file.size>1.5e6)return gagal(new Error('Foto terlalu besar'));const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=gagal;r.readAsDataURL(file)})}
+async function simpanProduk(id){
+  const el=document.getElementById('pesanProduk');
+  try{
+    const file=document.getElementById('pFoto').files[0];
+    const foto=await bacaFoto(file);
+    const body={id:id||undefined,name:document.getElementById('pNama').value,price:document.getElementById('pHarga').value,stock:document.getElementById('pStok').value,category:document.getElementById('pKat').value,description:document.getElementById('pDesk').value,active:document.getElementById('pAktif').checked,image:foto||document.getElementById('formProduk').dataset.foto||null};
+    await kirimAksi('product_save',body);
+    await panelProduk(document.getElementById('isi'));
+  }catch(e){pesan(el,e.message)}
+}
+async function hapusProduk(id){if(!confirm('Hapus produk ini?'))return;try{await kirimAksi('product_delete',{id});panelProduk(document.getElementById('isi'))}catch(e){alert(e.message)}}
+
+// ===== Pesanan =====
+async function panelPesanan(isi){
+  const d=await aksi('orders');
+  isi.innerHTML=`<div class="card"><h2>Pesanan masuk</h2><div class="scroll"><table>
+  <tr><th>#</th><th>Waktu</th><th>Pelanggan</th><th>Barang</th><th>Total</th><th>Pengiriman</th><th>Status</th></tr>
+  ${d.orders.map(o=>`<tr>
+    <td>${o.id}</td>
+    <td>${waktu(o.created_at)}</td>
+    <td>${esc(o.phone)}</td>
+    <td>${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}</td>
+    <td>${rp(o.total)}<div class="muted">ongkir ${rp(o.ongkir)}</div></td>
+    <td>${o.metode==='ambil'?'Ambil di toko':`${o.alamat?esc(o.alamat.detail||''):''}<div class="muted">${o.alamat?esc([o.alamat.kel,o.alamat.kec,o.alamat.kota].filter(Boolean).join(', ')):''}</div>${o.alamat?`<div class="muted">${esc(o.alamat.nama||'')} ${esc(o.alamat.telp||'')}</div>`:''}${o.maps?`<a href="${esc(o.maps)}" target="_blank" rel="noopener">Buka di Google Maps</a>`:''}`}</td>
+    <td><select onchange="ubahStatus(${o.id},this.value)">${STATUS.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td>
+  </tr>`).join('')||'<tr><td colspan="7" class="muted">Belum ada pesanan.</td></tr>'}
+  </table></div></div>`;
+}
+async function ubahStatus(id,status){try{await kirimAksi('order_status',{id,status})}catch(e){alert(e.message)}}
+
+// ===== Pelanggan =====
+async function panelPelanggan(isi){
+  const d=await aksi('customers');
+  const bisaRole=ME.role==='developer';
+  isi.innerHTML=`<div class="card"><h2>Data pelanggan</h2><div class="scroll"><table>
+  <tr><th>Nama</th><th>Nomor</th><th>Gmail</th><th>Daftar</th><th>Pesanan</th><th>Role</th></tr>
+  ${d.customers.map(c=>`<tr><td>${esc(c.name||'-')}</td><td>${esc(c.phone)}</td><td>${esc(c.email||'-')}</td><td>${waktu(c.created_at)}</td><td>${c.pesanan}</td>
+  <td>${bisaRole&&c.phone!=='6289538548607'?`<select onchange="aturRole('${c.phone}',this.value)">${['customer','admin'].map(r=>`<option ${r===c.role?'selected':''}>${r}</option>`).join('')}</select>`:`<span class="tag">${esc(c.role)}</span>`}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Belum ada pelanggan.</td></tr>'}
+  </table></div></div>`;
+}
+async function aturRole(phone,role){try{await kirimAksi('role_set',{phone,role})}catch(e){alert(e.message)}}
+
+// ===== Pengaturan toko =====
+const KUNCI_TOKO=[['nama_toko','Nama toko'],['alamat','Alamat'],['wa','Nomor WhatsApp (format 62...)'],['email','Email'],['jam_buka','Jam operasional']];
+async function panelPengaturan(isi){
+  const d=await aksi('settings');
+  isi.innerHTML=`<div class="card"><h2>Pengaturan toko</h2><div class="row">
+  ${KUNCI_TOKO.map(([k,n])=>`<div><label>${esc(n)}</label><input data-k="${k}" value="${esc(d.settings[k]||'')}"></div>`).join('')}
+  </div><p class="msg" id="pesanToko"></p><button class="btn" style="margin-top:10px" onclick="simpanToko()">Simpan pengaturan</button></div>`;
+}
+async function simpanToko(){
+  const settings={};document.querySelectorAll('[data-k]').forEach(i=>settings[i.dataset.k]=i.value);
+  try{await kirimAksi('settings_save',{settings});pesan(document.getElementById('pesanToko'),'Tersimpan','ok')}catch(e){pesan(document.getElementById('pesanToko'),e.message)}
+}
+
+// ===== Chat =====
+let CHAT_AKTIF=null;
+async function panelChat(isi){
+  const d=await aksi('chats');
+  isi.innerHTML=`<div class="chatwrap"><div class="card chatlist" style="margin:0"><h2>Percakapan</h2>
+    ${d.chats.map(c=>`<button class="${c.phone===CHAT_AKTIF?'on':''}" onclick="bukaChat('${c.phone}')"><b>${esc(c.phone)}</b><div class="muted">${esc(c.terakhir).slice(0,60)}</div></button>`).join('')||'<p class="muted">Belum ada chat.</p>'}
+  </div><div class="card" style="margin:0" id="thread"><p class="muted">Pilih percakapan.</p></div></div>`;
+  if(CHAT_AKTIF)bukaChat(CHAT_AKTIF);
+}
+async function bukaChat(phone){
+  CHAT_AKTIF=phone;
+  const box=document.getElementById('thread');
+  const d=await aksi('chat_thread','&phone='+encodeURIComponent(phone));
+  box.innerHTML=`<h2>${esc(phone)}</h2><div class="thread" id="isiChat">${d.messages.map(m=>`<div class="bub ${m.sender==='store'?'store':''}">${esc(m.body)}<div class="muted">${waktu(m.created_at)}</div></div>`).join('')||'<p class="muted">Belum ada pesan.</p>'}</div>
+  <div class="row" style="margin-top:10px;grid-template-columns:1fr auto"><input id="balas" placeholder="Tulis balasan..."><button class="btn" onclick="kirimBalasan()">Kirim</button></div><p class="msg" id="pesanChat"></p>`;
+  const k=document.getElementById('isiChat');k.scrollTop=k.scrollHeight;
+  document.getElementById('balas').addEventListener('keydown',e=>{if(e.key==='Enter')kirimBalasan()});
+}
+async function kirimBalasan(){
+  const el=document.getElementById('balas');const teks=el.value.trim();if(!teks)return;
+  try{await kirimAksi('chat_reply',{phone:CHAT_AKTIF,body:teks});el.value='';bukaChat(CHAT_AKTIF)}catch(e){pesan(document.getElementById('pesanChat'),e.message)}
+}
+
+// ===== Developer: role dan akses =====
+async function panelAkses(isi){
+  const [r,f]=await Promise.all([aksi('roles'),aksi('features')]);
+  isi.innerHTML=`<div class="card"><h2>Fitur untuk role admin</h2><p class="muted">Developer selalu punya semua fitur. Atur fitur apa saja yang boleh dipakai role admin.</p>
+    ${Object.keys(NAMA_FITUR).map(k=>`<div class="toggle"><input type="checkbox" style="width:auto" ${f.features[k]?'checked':''} onchange="aturFitur('${k}',this.checked)"> ${esc(NAMA_FITUR[k])}</div>`).join('')}
+    <p class="msg" id="pesanAkses"></p></div>
+  <div class="card"><h2>Beri role ke user</h2>
+    <div class="row"><div><label>Nomor WhatsApp (62...)</label><input id="rPhone" placeholder="6281234567890"></div>
+    <div><label>Role</label><select id="rRole"><option value="admin">admin</option><option value="customer">customer</option></select></div></div>
+    <button class="btn" style="margin-top:10px" onclick="beriRole()">Simpan role</button></div>
+  <div class="card"><h2>Daftar role</h2><div class="scroll"><table><tr><th>Nomor</th><th>Role</th><th>Diubah</th></tr>
+    ${r.roles.map(x=>`<tr><td>${esc(x.phone)}</td><td><span class="tag">${esc(x.role)}</span></td><td>${waktu(x.updated_at)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Belum ada role khusus.</td></tr>'}
+    </table></div></div>`;
+}
+async function aturFitur(feature,enabled){try{await kirimAksi('feature_set',{feature,enabled})}catch(e){alert(e.message)}}
+async function beriRole(){
+  const phone=document.getElementById('rPhone').value.replace(/\D/g,'');
+  const role=document.getElementById('rRole').value;
+  try{await kirimAksi('role_set',{phone,role});buka('akses')}catch(e){alert(e.message)}
+}
+
+if(TOKEN())mulai();
+</script>
+</body>
+</html>
