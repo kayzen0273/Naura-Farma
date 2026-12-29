@@ -140,3 +140,7 @@ $$;
 -- Hanya API (service key) yang boleh memanggil fungsi ini.
 revoke execute on function decrement_stock(bigint, int) from public, anon, authenticated;
 revoke execute on function increment_stock(bigint, int) from public, anon, authenticated;
+
+-- Username untuk profil (unik, tanpa huruf besar dibedakan)
+alter table users add column if not exists username text;
+create unique index if not exists users_username_unique on users (lower(username)) where username is not null;

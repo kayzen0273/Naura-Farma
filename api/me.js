@@ -1,10 +1,13 @@
-// GET /api/me   header: Authorization: Bearer <token>
-const { cors, getSession, getRole, fiturUntuk, getUser } = require('../lib/shared');
+// GET  /api/me   header: Authorization: Bearer <token>  -> data akun dan hak akses
+// POST /api/me   { "nama", "username" }                  -> ubah nama dan username
+const { cors, body, db, q, getSession, getRole, fiturUntuk, getUser, updateUser } = require('../lib/shared');
+
+const USERNAME_RE = /^[a-z0-9][a-z0-9_.]{2,19}$/;
 
 module.exports = async (req, res) => {
   cors(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });
+  if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });
 
   try {
     const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -12,12 +15,36 @@ module.exports = async (req, res) => {
     if (!s || Date.now() > new Date(s.expires_at).getTime()) {
       return res.status(401).json({ ok: false, error: 'Belum masuk' });
     }
+
+    if (req.method === 'POST') {
+      const b = body(req);
+      const patch = {};
+      if (b.nama !== undefined) {
+        const nama = String(b.nama || '').trim().slice(0, 80);
+        if (!nama) return res.status(400).json({ ok: false, error: 'Nama tidak boleh kosong' });
+        patch.name = nama;
+      }
+      if (b.username !== undefined) {
+        const username = String(b.username || '').trim().toLowerCase();
+        if (!USERNAME_RE.test(username)) {
+          return res.status(400).json({ ok: false, error: 'Username 3–20 karakter: huruf kecil, angka, titik, atau garis bawah' });
+        }
+        const dipakai = (await db('GET', 'users', { query: `?username=eq.${q(username)}&phone=neq.${q(s.phone)}&select=phone` }))[0];
+        if (dipakai) return res.status(409).json({ ok: false, error: 'Username ini sudah dipakai' });
+        patch.username = username;
+      }
+      if (Object.keys(patch).length) await updateUser(s.phone, patch);
+    }
+
     const role = await getRole(s.phone);
     const fitur = await fiturUntuk(role);
     const u = await getUser(s.phone);
     // Data akun dari pendaftaran: nomor WhatsApp dan email tidak bisa diubah dari aplikasi
     const telp = u && u.phone ? '0' + u.phone.slice(2) : '';
-    return res.status(200).json({ ok: true, phone: s.phone, role, fitur, nama: (u && u.name) || '', email: (u && u.email) || '', telp });
+    return res.status(200).json({
+      ok: true, phone: s.phone, role, fitur,
+      nama: (u && u.name) || '', username: (u && u.username) || '', email: (u && u.email) || '', telp,
+    });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });
   }

@@ -1136,6 +1136,25 @@ function pilihAlamat(){
 }
 
 function getProfil(){if(!profil)profil={nama:'',kelamin:'L',lahir:'',telp:'',email:''};return profil}
+// Simpan nama dan username ke akun; mengembalikan true jika berhasil
+async function simpanProfil(){
+ const p=getProfil();
+ const n=document.getElementById('p_nama'),u=document.getElementById('p_user'),l=document.getElementById('p_lahir');
+ const nama=n?(n.value.trim()||p.nama):p.nama;
+ const username=u?u.value.trim().toLowerCase():(p.username||'');
+ if(l)p.lahir=l.value;
+ const token=tokenMasuk();
+ if(token){
+  try{
+   const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({nama,username})});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok||!d.ok){dialog('<h3>Profil belum tersimpan</h3><p style="margin-top:8px">'+esc(d.error||'Coba lagi.')+'</p>');return false}
+  }catch{dialog('<h3>Profil belum tersimpan</h3><p style="margin-top:8px">Periksa koneksi internetmu.</p>');return false}
+ }
+ p.nama=nama;p.username=username;
+ save();go(stack.pop()||'pengaturan');
+ return true;
+}
 // Ambil nama, email, dan nomor WhatsApp dari akun (diisi saat daftar)
 async function ambilProfilServer(){
  const token=tokenMasuk(); if(!token)return false;
@@ -1148,6 +1167,7 @@ async function ambilProfilServer(){
   if(p.email!==(d.email||'')){p.email=d.email||'';berubah=true}
   if(p.telp!==(d.telp||'')){p.telp=d.telp||'';berubah=true}
   if(!p.nama)isi('nama',d.nama);
+  if(p.username!==(d.username||'')){p.username=d.username||'';berubah=true}
   if(berubah){save();if(location.hash.includes('profil'))render()}
   return berubah;
  }catch{return false}
@@ -1158,6 +1178,8 @@ function profilPage(){
  return `<div class="prf">
   <h1>Ubah Profil Saya</h1>
   <label class="fld"><small>Nama</small><input id="p_nama" value="${esc(p.nama)}" placeholder="Tulis nama lengkap"></label>
+  <label class="fld"><small>Username</small><input id="p_user" value="${esc(p.username||'')}" placeholder="contoh: budi_santoso" autocapitalize="off" autocomplete="off" maxlength="20"></label>
+  <small class="fldnote">3–20 karakter: huruf kecil, angka, titik, atau garis bawah.</small>
   <div class="fldlbl">Jenis Kelamin</div>
   <div class="rad">${[['L','Laki-Laki'],['P','Perempuan']].map(([k,t])=>`<button class="ropt" data-kelamin="${k}"><span class="rc${p.kelamin===k?' on':''}">${p.kelamin===k?'<i></i>':''}</span>${t}</button>`).join('')}</div>
   <div class="fldlbl">Tanggal Lahir</div>
@@ -1371,7 +1393,7 @@ else if(x.hapus!==undefined){hapusIdx=+x.hapus;render()}
 else if('batal' in x){hapusIdx=null;render()}
 else if('hapusya' in x){delete cart[hapusIdx];hapusIdx=null;save();render()}
 else if(x.kelamin){getProfil().kelamin=x.kelamin;save();render()}
-else if('psimpan' in x){const p=getProfil();const n=document.getElementById('p_nama'),l=document.getElementById('p_lahir');if(n)p.nama=n.value.trim()||p.nama;if(l)p.lahir=l.value;save();go(stack.pop()||'pengaturan')}
+else if('psimpan' in x){simpanProfil()}
 else if('sandiok' in x){dialog('<h3>Contoh</h3><p style="margin-top:8px">Kata sandi tidak disimpan di contoh ini.</p>')}
 else if(x.eye){const el=document.getElementById(x.eye);if(el)el.type=el.type==='password'?'text':'password'}
 else if(x.beli){cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('keranjang')}
