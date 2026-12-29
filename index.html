@@ -846,18 +846,27 @@ async function pasangPetaForm(){const el=document.getElementById('petaForm');if(
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(petaForm);
  }catch(e){el.innerHTML='<p style="padding:16px;text-align:center;font-size:13px;color:#777">Peta belum bisa dimuat</p>'}
 }
+async function ambilJson(url){const c=new AbortController();const t=setTimeout(()=>c.abort(),7000);
+ try{return await (await fetch(url,{signal:c.signal,headers:{'Accept-Language':'id'}})).json()}finally{clearTimeout(t)}}
 async function isiAlamatDariPeta(lat,lng){
  if(!alamatDraft)return;
- try{const c=new AbortController();setTimeout(()=>c.abort(),6000);
-  const d=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=id&lat=${lat}&lon=${lng}`,{signal:c.signal})).json();
+ const bersih=v=>(v||'').replace(/^(Kabupaten|Kota|Kecamatan|Kelurahan|Desa|Kec\.|Kel\.)\s+/i,'').trim();
+ try{
+  const d=await ambilJson(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=id&lat=${lat}&lon=${lng}`);
   const a=d.address||{};
-  const bersih=v=>(v||'').replace(/^(Kabupaten|Kota|Kecamatan|Kelurahan|Desa)\s+/i,'').trim();
   alamatDraft.prov=a.state||alamatDraft.prov;
-  alamatDraft.kota=bersih(a.county||a.city||a.town)||alamatDraft.kota;
-  alamatDraft.kec=bersih(a.subdistrict||a.district)||alamatDraft.kec;
-  alamatDraft.kel=bersih(a.village||a.suburb||a.hamlet)||'';
+  alamatDraft.kota=bersih(a.county||a.city||a.town||a.municipality)||alamatDraft.kota;
+  alamatDraft.kec=bersih(a.subdistrict||a.district||a.city_district)||alamatDraft.kec;
+  alamatDraft.kel=bersih(a.village||a.hamlet||a.suburb||a.neighbourhood||a.quarter)||'';
   alamatDraft.pos=a.postcode||'';
   alamatDraft.alamatPeta=d.display_name||'';
+  // Kode pos sering kosong di titik OSM: cari dari nama kelurahan + kecamatan + kota
+  if(!alamatDraft.pos&&alamatDraft.kel){
+   const q=[alamatDraft.kel,alamatDraft.kec,alamatDraft.kota,'Indonesia'].filter(Boolean).join(', ');
+   const hasil=await ambilJson(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=id&accept-language=id&q=${encodeURIComponent(q)}`);
+   const ada=(Array.isArray(hasil)?hasil:[]).find(h=>h.address&&h.address.postcode);
+   if(ada)alamatDraft.pos=ada.address.postcode;
+  }
  }catch(e){}
 }
 async function pinOk(){
