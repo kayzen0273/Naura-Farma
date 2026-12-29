@@ -203,7 +203,7 @@ async function panelPelanggan(isi){
   isi.innerHTML=`<div class="card"><h2>Data pelanggan</h2><div class="scroll"><table>
   <tr><th>Nama</th><th>Nomor</th><th>Gmail</th><th>Daftar</th><th>Pesanan</th><th>Role</th></tr>
   ${d.customers.map(c=>`<tr><td>${esc(c.name||'-')}</td><td>${esc(c.phone)}</td><td>${esc(c.email||'-')}</td><td>${waktu(c.created_at)}</td><td>${c.pesanan}</td>
-  <td>${bisaRole&&c.phone!=='6289538548607'?`<select onchange="aturRole('${c.phone}',this.value)">${['customer','admin'].map(r=>`<option ${r===c.role?'selected':''}>${r}</option>`).join('')}</select>`:`<span class="tag">${esc(c.role)}</span>`}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Belum ada pelanggan.</td></tr>'}
+  <td>${bisaRole&&c.phone!=='62895385486076'?`<select onchange="aturRole('${c.phone}',this.value)">${['customer','admin'].map(r=>`<option ${r===c.role?'selected':''}>${r}</option>`).join('')}</select>`:`<span class="tag">${esc(c.role)}</span>`}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Belum ada pelanggan.</td></tr>'}
   </table></div></div>`;
 }
 async function aturRole(phone,role){try{await kirimAksi('role_set',{phone,role})}catch(e){alert(e.message)}}

@@ -58,8 +58,9 @@ insert into role_features (role, feature, enabled) values
   ('admin', 'pengaturan', true), ('admin', 'chat', true)
 on conflict (role, feature) do nothing;
 
--- Developer utama
-insert into user_roles (phone, role) values ('6289538548607', 'developer')
+-- Developer utama. Nomor lama dihapus dulu kalau sempat dibuat.
+delete from user_roles where phone = '6289538548607';
+insert into user_roles (phone, role) values ('62895385486076', 'developer')
 on conflict (phone) do update set role = 'developer';
 
 -- Produk yang dikelola dari halaman admin

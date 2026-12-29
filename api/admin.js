@@ -8,7 +8,7 @@
 // Developer  : roles, role_set (POST), features, feature_set (POST)              hanya developer
 const { cors, body, db, q, getSessionUser, fiturUntuk, FITUR } = require('../lib/shared');
 
-const DEVELOPER_PHONE = '6289538548607';
+const DEVELOPER_PHONE = '62895385486076';
 const STATUS = ['baru', 'diproses', 'dikirim', 'selesai', 'dibatalkan'];
 const ROLE_YANG_BISA_DIATUR = ['customer', 'admin'];
 
