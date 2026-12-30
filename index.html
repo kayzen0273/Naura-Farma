@@ -865,7 +865,7 @@ function akun(){
  const p=getProfil();ambilProfilServer();ambilPoin();const tampil=esc(p.username||p.nama||'Pengguna');
  return `<div style="display:flex;gap:15px;align-items:center;padding:10px 15px">${sv(c(27,27,26,'#fff')+c(27,23,12,'#fbd3b0')+d('M14 22q-1-17 14-17 14 1 12 17-6-9-13-7t-13 7z','#7a3f10')+d('M10 46q17-22 34 0-17 13-34 0z',B)+d('M27 1a26 26 0 100 52 26 26 0 000-52',0,B),'0 0 54 54',54)}<div><h2 style="font-size:20px">${tampil}</h2><button class="hf" data-go="poin" style="color:var(--b);font-weight:700;margin-top:8px">● ${poinSaya} Poin ›</button></div></div>
 <div style="margin:12px 15px 0;height:114px;border-radius:9px;color:#fff;background:linear-gradient(115deg,#2b49ae,#1f9be0 55%,#8fd2ee);position:relative;padding:10px 12px"><h2>${TOKO}</h2><p class="hf" style="font-size:14px;margin-top:34px;letter-spacing:.5px;display:flex;align-items:center;gap:10px">1220 2625 0013 9915<button aria-label="Salin nomor kartu" data-salin="1220262500139915" style="display:grid;place-items:center;color:#fff"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#2b8fe0" stroke-width="1.6"/></svg></button></p><p>${tampil}</p><button data-member aria-label="Lihat QR membership" style="position:absolute;right:11px;top:10px;background:#fff;border-radius:7px;padding:9px"><svg viewBox="0 0 21 21" width="70" height="70" shape-rendering="crispEdges">${qr}</svg></button></div>
-<div style="margin:16px 16px 0;border-radius:9px;color:#fff;background:linear-gradient(100deg,#2b49ae,#3f9ff0);display:flex;gap:8px;align-items:center;padding:12px"><p style="flex:1;line-height:18px">Ajak temanmu, dapatkan hadiah menarik!</p><b class="hf" style="border:1px solid #fff;border-radius:8px;padding:8px 14px;font-size:14px;letter-spacing:1px">${kodeRefSaya||"------"}</b><span style="display:flex;gap:8px"><button aria-label="Salin kode referral" data-salin="${kodeRefSaya||"------"}" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#7db7f0" stroke-width="1.6"/></svg></button><button aria-label="Bagikan kode referral" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.6 10.6l6.8-3.8M8.6 13.4l6.8 3.8" stroke="#fff" stroke-width="2"/><circle cx="18" cy="5.5" r="3" fill="#fff"/><circle cx="6" cy="12" r="3" fill="#fff"/><circle cx="18" cy="18.5" r="3" fill="#fff"/></svg></button></span></div>
+<div style="margin:16px 16px 0;border-radius:9px;color:#fff;background:linear-gradient(100deg,#2b49ae,#3f9ff0);display:flex;gap:8px;align-items:center;padding:12px"><p style="flex:1;line-height:18px">Ajak temanmu, dapatkan hadiah menarik!</p><b class="hf" style="border:1px solid #fff;border-radius:8px;padding:8px 14px;font-size:14px;letter-spacing:1px">${kodeRefSaya||"------"}</b><span style="display:flex;gap:8px"><button aria-label="Salin kode referral" data-salin="${kodeRefSaya||"------"}" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#7db7f0" stroke-width="1.6"/></svg></button><button aria-label="Bagikan kode referral" data-bagi="${kodeRefSaya}" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.6 10.6l6.8-3.8M8.6 13.4l6.8 3.8" stroke="#fff" stroke-width="2"/><circle cx="18" cy="5.5" r="3" fill="#fff"/><circle cx="6" cy="12" r="3" fill="#fff"/><circle cx="18" cy="18.5" r="3" fill="#fff"/></svg></button></span></div>
 ${ajakanBlk()}
 ${pesananSaya()}
 
@@ -980,7 +980,7 @@ const masuk=()=>{if(lgView==='splash'){setTimeout(splashMulai,0);return splashHt
 <div class="tahap" data-tahap="0">
 <label for="drNama">Nama lengkap</label><div class="kolom"><input id="drNama" autocomplete="name" placeholder="Nama lengkap Anda"></div>
 <label for="drEmail">Gmail</label><div class="kolom"><input id="drEmail" type="email" autocomplete="email" placeholder="nama@gmail.com"></div>
-<label for="drRef">Kode referral (opsional)</label><div class="kolom"><input id="drRef" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kosongkan jika tidak ada"></div>
+<label for="drRef">Kode referral (opsional)</label><div class="kolom"><input id="drRef" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${refAwal}" placeholder="Kosongkan jika tidak ada"></div>
 <button type="button" class="utama" data-lanjut="0">Lanjut</button>
 </div>
 <div class="tahap" data-tahap="1" hidden>
@@ -1477,6 +1477,13 @@ const stack=[];
 const dialog=html=>{$('dlg').className='';$('dBody').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()};
 function detail(i){const f=P[i][5]||{};dialog(`${f.rx?'<p style="color:#c0362c;font-weight:700">Obat keras: wajib resep dokter, diverifikasi apoteker.</p>':''}<img src="${P[i][2]}" alt="" style="display:block;margin:auto;height:170px;max-width:100%;object-fit:contain"><p style="margin-top:12px">${P[i][0]}</p><h3>${rp(P[i][1])}</h3><p style="display:flex;gap:8px;margin-top:12px"><button class="btn hf" ${f.habis?'disabled style="background:#c8c9cd"':`data-add="${i}"`}>${f.habis?'Stok Habis':'+ Keranjang'}</button><button class="btn hf" data-wish="${i}" style="background:var(--b)">${wish.includes(i)?'♥ Tersimpan':'♡ Wishlist'}</button></p>`)}
 
+const refAwal=(()=>{try{return (new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20)}catch{return ''}})();
+async function bagikanKode(kode,btn){
+ const url=location.origin+location.pathname+'?ref='+encodeURIComponent(kode);
+ const teks='Daftar di Apotek Naura Farma pakai kode referral saya: '+kode;
+ if(navigator.share){try{await navigator.share({title:'Apotek Naura Farma',text:teks,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ copyText(teks+'\n'+url,btn);
+}
 function copyText(t,btn){
  const done=()=>{btn.style.opacity='.6';setTimeout(()=>btn.style.opacity='',500);const m=document.createElement('div');m.textContent='Tersalin: '+t;m.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:9;white-space:nowrap';document.body.appendChild(m);setTimeout(()=>m.remove(),1600)};
  const fallback=()=>{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()};
@@ -1489,6 +1496,7 @@ document.addEventListener('click',e=>{
  else if('close' in x)$('dlg').close();
  else if('pakaipoin' in x){pakaiPoinOn=!pakaiPoinOn;render()}
  else if('salin' in x){copyText(x.salin,b)}
+ else if('bagi' in x){if(x.bagi)bagikanKode(x.bagi,b)}
  else if('lupa' in x){formNomor('reset')}
  else if('member' in x){dialog(`<div class="mh hf">Membership</div><div class="mband"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2384c6"/><path d="M12 10.5v6.5M12 6.5v.1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span>Dapat digunakan untuk berbelanja di ${TOKO}.</span></div><div class="mqr"><svg viewBox="0 0 21 21" width="230" height="230" shape-rendering="crispEdges">${QRP}</svg></div><p class="mno hf">1220 2625 0013 9915</p><button class="mtut hf" data-close>Tutup</button>`);$('dlg').classList.add('mem')}
  else if(x.p){stack.push(page);go('produk/'+x.p)}
@@ -1667,6 +1675,7 @@ addEventListener('popstate',()=>{
 const tokenMasuk=()=>{try{return localStorage.getItem('naura_token')}catch{return null}};
 fromHash(true);
 hist=[page];
+if(refAwal&&!masukSudah){go('masuk');lgView='daftar';render()}
 const minta=(teks)=>{masukSudah=false;save();dialog('<h3>Silakan masuk</h3><p style="margin-top:8px">'+teks+'</p>');go('masuk')};
 async function kirimPesanan(){
  const token=tokenMasuk();
