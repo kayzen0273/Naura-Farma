@@ -2,6 +2,7 @@
 // POST /api/me   { "nama", "username" }                  -> ubah nama dan username
 //      { "kataSandiLama", "kataSandiBaru" }            -> ganti kata sandi
 const { cors, body, db, q, getSession, getRole, fiturUntuk, getUser, updateUser, verifyPassword, hashPassword } = require('../lib/shared');
+const { saldoPoin } = require('../lib/poin');
 
 const USERNAME_RE = /^[a-z0-9][a-z0-9_.]{2,19}$/;
 
@@ -64,6 +65,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       ok: true, phone: s.phone, role, fitur,
       nama: (u && u.name) || '', username: (u && u.username) || '', email: (u && u.email) || '', telp,
+      kodeRef: (u && u.kode_ref) || '', poin: await saldoPoin(s.phone),
     });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });

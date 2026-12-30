@@ -160,3 +160,31 @@ create table if not exists reviews (
 );
 create index if not exists reviews_phone_idx on reviews (phone);
 alter table reviews enable row level security;
+
+-- ===== Referral dan poin =====
+-- Kode referral pribadi tiap akun (6 karakter, unik)
+alter table users add column if not exists kode_ref text unique;
+update users set kode_ref = upper(substr(md5(random()::text || phone), 1, 6)) where kode_ref is null;
+
+-- Poin yang dipakai sebagai potongan harga pada subtotal barang
+alter table orders add column if not exists poin_dipakai int not null default 0;
+
+-- Siapa mengajak siapa. Satu orang hanya bisa diajak sekali.
+create table if not exists referrals (
+  referred_phone  text primary key references users(phone),
+  referrer_phone  text not null references users(phone),
+  created_at      timestamptz not null default now(),
+  rewarded_at     timestamptz
+);
+alter table referrals enable row level security;
+
+-- Riwayat poin. Saldo = jumlah amount per akun. Positif = masuk, negatif = dipakai.
+create table if not exists point_ledger (
+  id          bigint generated always as identity primary key,
+  phone       text not null,
+  amount      int not null,
+  alasan      text not null,   -- 'ajakan', 'pakai', 'batal'
+  order_id    bigint,
+  created_at  timestamptz not null default now()
+);
+alter table point_ledger enable row level security;

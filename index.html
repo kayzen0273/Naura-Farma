@@ -813,13 +813,32 @@ const nomorWA=()=>KONTAK.wa.replace(/\D/g,'').replace(/^0/,'62');
 const TANYA_CHAT=['Apakah obat ini tersedia?','Saya mau tanya soal resep','Kapan pesanan saya dikirim?'];
 const chatPage=()=>`<div class="chat"><div class="cbanner"><i>!</i><span>Pesan kamu akan diteruskan ke tim apotek. Balasan akan muncul di sini.</span></div><div class="cwrap" id="riwayatChat"><div class="crow"><div class="bub2"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div></div><div class="cwrap"><div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div></div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off"><button class="hf">Kirim</button></form></div>`;
 document.addEventListener('submit',e=>{if(e.target.id!=='fchat')return;e.preventDefault();const i=document.getElementById('chatTeks');const t=i.value.trim();if(!t)return;kirimChat(t,i)});
+async function ambilPoin(){
+ const token=tokenMasuk(); if(!token)return;
+ try{
+  const r=await fetch('/api/orders?aksi=poin',{headers:{Authorization:'Bearer '+token}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)return;
+  const berubah=d.saldo!==poinSaya||JSON.stringify(d.ajakan)!==JSON.stringify(ajakanData?.ajakan);
+  poinSaya=d.saldo; ajakanData={ajakan:d.ajakan};
+  if(berubah&&(page==='akun'||page==='checkout'))render();
+ }catch{}
+}
+function ajakanBlk(){
+ if(!ajakanData)return '';
+ const isi=ajakanData.ajakan.length
+  ?ajakanData.ajakan.map(a=>`<div class="rinc"><span>${esc(a.nama)} • ${a.pesananSelesai}/${a.target} pesanan selesai</span><b style="color:${a.sudahDapatPoin?'#1a9e5c':'#777'}">${a.sudahDapatPoin?'+2.500 poin':'Menunggu'}</b></div>`).join('')
+  :'<p class="muted" style="margin:0">Belum ada yang diajak. Bagikan kode referralmu!</p>';
+ return `<h3 class="sec" style="font-family:Roboto">Ajakan Saya</h3><div class="blk p0"><div class="pad15">${isi}</div></div>`;
+}
 function akun(){
  const qr=QRP;
  const box=list=>`<div class="list boxed">${list.map(([t,k,a,bang])=>row(line(IC[k]),t,a,bang)).join('')}</div>`;
- const p=getProfil();ambilProfilServer();const tampil=esc(p.username||p.nama||'Pengguna');
- return `<div style="display:flex;gap:15px;align-items:center;padding:10px 15px">${sv(c(27,27,26,'#fff')+c(27,23,12,'#fbd3b0')+d('M14 22q-1-17 14-17 14 1 12 17-6-9-13-7t-13 7z','#7a3f10')+d('M10 46q17-22 34 0-17 13-34 0z',B)+d('M27 1a26 26 0 100 52 26 26 0 000-52',0,B),'0 0 54 54',54)}<div><h2 style="font-size:20px">${tampil}</h2><button class="hf" data-info="Poin" style="color:var(--b);font-weight:700;margin-top:8px">● 0 Points ›</button></div></div>
+ const p=getProfil();ambilProfilServer();ambilPoin();const tampil=esc(p.username||p.nama||'Pengguna');
+ return `<div style="display:flex;gap:15px;align-items:center;padding:10px 15px">${sv(c(27,27,26,'#fff')+c(27,23,12,'#fbd3b0')+d('M14 22q-1-17 14-17 14 1 12 17-6-9-13-7t-13 7z','#7a3f10')+d('M10 46q17-22 34 0-17 13-34 0z',B)+d('M27 1a26 26 0 100 52 26 26 0 000-52',0,B),'0 0 54 54',54)}<div><h2 style="font-size:20px">${tampil}</h2><button class="hf" data-info="Poin" style="color:var(--b);font-weight:700;margin-top:8px">● ${poinSaya} Poin ›</button></div></div>
 <div style="margin:12px 15px 0;height:114px;border-radius:9px;color:#fff;background:linear-gradient(115deg,#2b49ae,#1f9be0 55%,#8fd2ee);position:relative;padding:10px 12px"><h2>${TOKO}</h2><p class="hf" style="font-size:14px;margin-top:34px;letter-spacing:.5px;display:flex;align-items:center;gap:10px">1220 2625 0013 9915<button aria-label="Salin nomor kartu" data-salin="1220262500139915" style="display:grid;place-items:center;color:#fff"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#2b8fe0" stroke-width="1.6"/></svg></button></p><p>${tampil}</p><button data-member aria-label="Lihat QR membership" style="position:absolute;right:11px;top:10px;background:#fff;border-radius:7px;padding:9px"><svg viewBox="0 0 21 21" width="70" height="70" shape-rendering="crispEdges">${qr}</svg></button></div>
-<div style="margin:16px 16px 0;border-radius:9px;color:#fff;background:linear-gradient(100deg,#2b49ae,#3f9ff0);display:flex;gap:8px;align-items:center;padding:12px"><p style="flex:1;line-height:18px">Ajak temanmu, dapatkan hadiah menarik!</p><b class="hf" style="border:1px solid #fff;border-radius:8px;padding:8px 14px;font-size:14px;letter-spacing:1px">AQUJTH</b><span style="display:flex;gap:8px"><button aria-label="Salin kode referral" data-salin="AQUJTH" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#7db7f0" stroke-width="1.6"/></svg></button><button aria-label="Bagikan kode referral" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.6 10.6l6.8-3.8M8.6 13.4l6.8 3.8" stroke="#fff" stroke-width="2"/><circle cx="18" cy="5.5" r="3" fill="#fff"/><circle cx="6" cy="12" r="3" fill="#fff"/><circle cx="18" cy="18.5" r="3" fill="#fff"/></svg></button></span></div>
+<div style="margin:16px 16px 0;border-radius:9px;color:#fff;background:linear-gradient(100deg,#2b49ae,#3f9ff0);display:flex;gap:8px;align-items:center;padding:12px"><p style="flex:1;line-height:18px">Ajak temanmu, dapatkan hadiah menarik!</p><b class="hf" style="border:1px solid #fff;border-radius:8px;padding:8px 14px;font-size:14px;letter-spacing:1px">${kodeRefSaya||"------"}</b><span style="display:flex;gap:8px"><button aria-label="Salin kode referral" data-salin="${kodeRefSaya||"------"}" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#7db7f0" stroke-width="1.6"/></svg></button><button aria-label="Bagikan kode referral" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.6 10.6l6.8-3.8M8.6 13.4l6.8 3.8" stroke="#fff" stroke-width="2"/><circle cx="18" cy="5.5" r="3" fill="#fff"/><circle cx="6" cy="12" r="3" fill="#fff"/><circle cx="18" cy="18.5" r="3" fill="#fff"/></svg></button></span></div>
+${ajakanBlk()}
 ${pesananSaya()}
 
 <h3 class="sec" style="font-family:Roboto">Akun</h3>${box([['Pengaturan Akun','orang','data-go="pengaturan"',belumLengkap()],['Wishlist','hati','data-go="wishlist"']])}
@@ -1254,6 +1273,7 @@ async function ambilProfilServer(){
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok)return false;
   const p=getProfil(); let berubah=false;
+  if(d.kodeRef&&d.kodeRef!==kodeRefSaya){kodeRefSaya=d.kodeRef;berubah=true}
   const isi=(k,v)=>{if(v&&p[k]!==v){p[k]=v;berubah=true}};
   if(p.email!==(d.email||'')){p.email=d.email||'';berubah=true}
   if(p.telp!==(d.telp||'')){p.telp=d.telp||'';berubah=true}
@@ -1354,6 +1374,7 @@ function blokBayar(){
  return `<div class="blk p0"><div class="sec" style="border-bottom:0"><b>Metode Pembayaran</b><button class="msemua hf" data-go="bayar">Lihat Semua ${line('M9 6l6 6-6 6',18)}</button></div>${baris}</div>`;
 }
 let pilihanBayar=null;
+let kodeRefSaya='', poinSaya=0, ajakanData=null, pakaiPoinOn=false;
 function bayarPage(){
  return `<div class="kg byr">${BAYAR.map(([judul,daftar])=>`<h4>${judul}</h4>${daftar.map(([k,logo,nama,ket])=>{const info=k==='tunai'?ketTunai():ket;return `<button class="kopt hf" data-pilihbayar="${k}"><span class="logo">${logo}</span><span style="flex:1;min-width:0"><span class="nm">${nama}</span>${info?`<span class="est">${info}</span>`:''}</span>${radio2((pilihanBayar||bayarAktif())===k)}</button>`}).join('')}`).join('')}<div class="byr-ok"><button class="coBtn hf" data-okbayar>Konfirmasi</button></div></div>`;
 }
@@ -1362,6 +1383,8 @@ function checkoutPage(){
  if(!ids.length)return '<p class="kosong">Keranjang kamu kosong.</p>';
  const sel=kurirSel(), gratis=sel==='jne'&&kurirGratis(), ongkir=sel==='jne'&&!gratis?18000:0;
  const sub=ids.reduce((a,i)=>a+P[i][1]*cart[i],0);
+ ambilPoin();
+ const potPoin=pakaiPoinOn&&poinSaya>0?Math.min(poinSaya,sub):0;
  const adaRx=ids.some(i=>(P[i][5]||{}).rx);
  const namaKurir=sel==='ambil'?'Ambil ke Toko':sel==='jne'?'Kurir Apotek':'Pilih Kurir Pengiriman';
  const alamatBlk=metode==='ambil'?ambilCard():(alamat?`<div class="blk p0"><div class="sec"><b>Alamat Pengiriman</b><button class="ganti hf" data-go="pilihalamat">Ganti Alamat</button></div><div class="addr"><div class="hd" style="justify-content:flex-start;gap:8px"><b style="font-size:17px">${esc(alamat.label)}</b>${alamatIdx===0?'<span class="utamaB">Utama</span>':''}</div><div class="anm">${esc(alamat.nama)}${alamat.telp?` (${esc(alamat.telp)})`:''}</div><div class="aad">${esc(alamat.detail)}, ${esc(alamat.kel?alamat.kel+', ':'')}${esc(alamat.kec?alamat.kec+', ':'')}${esc(alamat.kota)}, ${esc(alamat.prov)}${alamat.pos?' '+esc(alamat.pos):''}</div>${alamat.jarak!==undefined?`<div class="ajr" style="color:${kurirGratis()?'#1a9e5c':'#777'};font-weight:${kurirGratis()?700:400}">${kurirGratis()?'Gratis ongkir • ':''}${kmTxt(alamat.jarak)} dari apotek</div>`:''}</div></div>`:'');
@@ -1373,17 +1396,19 @@ function checkoutPage(){
    </div>
   </div>
   <button class="kuprow hf" data-go="kupon"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><rect x="1" y="6" width="38" height="22" rx="4" fill="#2f86de"/><rect x="20" y="2" width="16" height="10" rx="2" transform="rotate(-18 28 7)" fill="#ffb020"/><circle cx="10" cy="13" r="2.4" fill="#fff"/><circle cx="25" cy="21" r="2.4" fill="#fff"/><path d="M28 10L12 24" stroke="#fff" stroke-width="2"/></svg><b style="font-weight:800;font-size:17px">Gunakan Kupon</b><span style="margin-left:auto;color:#888">${line('M9 6l6 6-6 6',20)}</span></button>
+  ${poinSaya>0?`<button class="kuprow hf" data-pakaipoin><b style="font-weight:800;font-size:17px">${pakaiPoinOn?'Poin dipakai':'Pakai Poin'}</b><span style="margin-left:auto;color:#888">Saldo ${poinSaya} poin</span></button>`:''}
   ${blokBayar()}
   <div class="blk p0"><div class="sec" style="border-bottom:0"><b>Rincian Pembelian</b></div>
    <div class="pad15" style="padding-bottom:14px">
    <div class="rinc"><span>Total harga</span><span>${rp(sub)}</span></div>
+   ${potPoin?`<div class="rinc"><span>Potongan poin</span><span style="color:#1a9e5c">-${rp(potPoin)}</span></div>`:''}
    <div class="rinc"><span>Total ongkir</span><span>${gratis?`<s style="color:#999;font-weight:400;margin-right:6px">${rp(18000)}</s><b style="color:#1a9e5c">Gratis Ongkir</b>`:rp(ongkir)}</span></div>
-   <div class="rinc tot2"><span>Total Pembayaran</span><b class="tot">${rp(sub+ongkir)}</b></div>
+   <div class="rinc tot2"><span>Total Pembayaran</span><b class="tot">${rp(sub-potPoin+ongkir)}</b></div>
    </div>
   </div>
   ${sel?'':`<div class="infoB"><span style="flex:none;display:flex"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#1e7fd1"/><circle cx="18" cy="11.5" r="2.3" fill="#fff"/><rect x="16.1" y="16" width="3.8" height="11.5" rx="1.6" fill="#fff"/></svg></span><span>Pilih pengiriman terlebih dahulu sebelum bayar</span></div>`}
   ${adaRx?`<div class="warnB"><span style="flex:none;display:flex"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L22.5 21h-21z" fill="#e53945"/><rect x="10.9" y="9" width="2.2" height="7" rx="1" fill="#fff"/><circle cx="12" cy="18.2" r="1.3" fill="#fff"/></svg></span><span>Ada produk yang memerlukan Konsultasi sebelum pesanan dapat di proses</span></div>`:''}
-  <div class="kbar cobar"><div><div class="ct">Total <b>${rp(sub+ongkir)}</b></div>${gratis?`<div class="ch">Hemat <b>${rp(18000)}</b></div>`:''}</div><button class="hf" ${sel?'data-pesan':'data-go="kurir"'}>Buat Pesanan</button></div>
+  <div class="kbar cobar"><div><div class="ct">Total <b>${rp(sub-potPoin+ongkir)}</b></div>${gratis?`<div class="ch">Hemat <b>${rp(18000)}</b></div>`:''}</div><button class="hf" ${sel?'data-pesan':'data-go="kurir"'}>Buat Pesanan</button></div>
  </div>`;
 }
 function kurirPage(){
@@ -1434,6 +1459,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const x=b.dataset;
  if('clearq' in x){qraw='';query='';render();$('q')?.focus()}
  else if('close' in x)$('dlg').close();
+ else if('pakaipoin' in x){pakaiPoinOn=!pakaiPoinOn;render()}
  else if('salin' in x){copyText(x.salin,b)}
  else if('lupa' in x){formNomor('reset')}
  else if('member' in x){dialog(`<div class="mh hf">Membership</div><div class="mband"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2384c6"/><path d="M12 10.5v6.5M12 6.5v.1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span>Dapat digunakan untuk berbelanja di ${TOKO}.</span></div><div class="mqr"><svg viewBox="0 0 21 21" width="230" height="230" shape-rendering="crispEdges">${QRP}</svg></div><p class="mno hf">1220 2625 0013 9915</p><button class="mtut hf" data-close>Tutup</button>`);$('dlg').classList.add('mem')}
@@ -1619,12 +1645,12 @@ async function kirimPesanan(){
  const ids=aktifIds();
  if(!ids.length)return;
  const sel=kurirSel(), gratis=sel==='jne'&&kurirGratis(), ongkir=sel==='jne'&&!gratis?18000:0;
- const payload={items:ids.map(i=>({name:P[i][0],price:P[i][1],qty:cart[i]})),metode,kurir:sel,bayar,ongkir,alamat:metode==='kirim'?alamat:null};
+ const payload={items:ids.map(i=>({name:P[i][0],price:P[i][1],qty:cart[i]})),metode,kurir:sel,bayar,ongkir,alamat:metode==='kirim'?alamat:null,pakaiPoin:pakaiPoinOn?poinSaya:0};
  try{
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(payload)});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok){dialog('<h3>Pesanan belum terkirim</h3><p style="margin-top:8px">'+esc(d.error||'Coba lagi beberapa saat lagi.')+'</p>');return}
-  cart={};save();simpanAkun();go('pesanan');
+  cart={};save();simpanAkun();pakaiPoinOn=false;ambilPoin();go('pesanan');
   dialog('<h3>Pesanan terkirim</h3><p style="margin-top:8px">Nomor pesanan #'+d.id+'. Tim apotek akan segera memprosesnya.</p>');
  }catch{dialog('<h3>Pesanan belum terkirim</h3><p style="margin-top:8px">Periksa koneksi internetmu.</p>')}
 }
