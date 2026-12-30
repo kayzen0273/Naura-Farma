@@ -797,11 +797,15 @@ function akun(){
 <div style="margin:16px 16px 0;border-radius:9px;color:#fff;background:linear-gradient(100deg,#2b49ae,#3f9ff0);display:flex;gap:8px;align-items:center;padding:12px"><p style="flex:1;line-height:18px">Ajak temanmu, dapatkan hadiah menarik!</p><b class="hf" style="border:1px solid #fff;border-radius:8px;padding:8px 14px;font-size:14px;letter-spacing:1px">AQUJTH</b><span style="display:flex;gap:8px"><button aria-label="Salin kode referral" data-salin="AQUJTH" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#7db7f0" stroke-width="1.6"/></svg></button><button aria-label="Bagikan kode referral" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.6 10.6l6.8-3.8M8.6 13.4l6.8 3.8" stroke="#fff" stroke-width="2"/><circle cx="18" cy="5.5" r="3" fill="#fff"/><circle cx="6" cy="12" r="3" fill="#fff"/><circle cx="18" cy="18.5" r="3" fill="#fff"/></svg></button></span></div>
 ${pesananSaya()}
 <h3 class="sec" style="font-family:Roboto">Transaksi</h3>${box([['Transaksi','nota','data-go="transaksi"'],['Ulasan Produk','jempol','data-go="ulasan"']])}
-<h3 class="sec" style="font-family:Roboto">Akun</h3>${box([['Pengaturan Akun','orang','data-go="pengaturan"',1],['Wishlist','hati','data-go="wishlist"']])}
+<h3 class="sec" style="font-family:Roboto">Akun</h3>${box([['Pengaturan Akun','orang','data-go="pengaturan"',belumLengkap()],['Wishlist','hati','data-go="wishlist"']])}
 <h3 class="sec" style="font-family:Roboto">Bantuan</h3>${box([['Pusat Bantuan','headset','data-go="bantuan"'],['Sarankan Produk','kubus','data-info="Sarankan Produk"']])}
 <button class="hf" data-info="Logout" style="display:block;margin:30px auto 20px;color:#e8445a;font-weight:800;letter-spacing:1px">LOGOUT</button><p style="text-align:center;color:#777;padding-bottom:12px">Version 1.0.0</p>`}
 
-const pengaturan=()=>[['Ubah Profil','orang',1],['Daftar Alamat','pin',1],['Buat Kata Sandi','kunci',0]].map(([t,k,b])=>row(line(IC[k]),t,`data-go="${({'Ubah Profil':'profil','Daftar Alamat':'daftaralamat','Buat Kata Sandi':'sandi'})[t]}"`,b)).join('');
+const profilLengkap=()=>{const p=getProfil();return !!(p.nama&&p.username&&p.email&&p.telp)};
+const alamatAda=()=>daftarAlamat.length>0;
+const belumLengkap=()=>!profilLengkap()||!alamatAda();
+function pengaturanPage(){ambilProfilServer();return pengaturan()}
+const pengaturan=()=>[['Ubah Profil','orang',!profilLengkap()],['Daftar Alamat','pin',!alamatAda()],['Buat Kata Sandi','kunci',0]].map(([t,k,b])=>row(line(IC[k]),t,`data-go="${({'Ubah Profil':'profil','Daftar Alamat':'daftaralamat','Buat Kata Sandi':'sandi'})[t]}"`,b)).join('');
 const promo=()=>`<div class="about" style="padding-top:30px;font-size:12.5px;line-height:15px"><h3>Promo ${TOKO} Terbaru</h3><p>Beli obat, vitamin, dan alat kesehatan di apotek online ${TOKO}. Temukan penawaran seperti potongan harga dan gratis ongkir dengan syarat tertentu. Pilih produk, tentukan alamat pengiriman, lalu selesaikan transaksi.</p><h3>Promo Diskon ${TOKO}</h3><p>Cari harga hemat untuk obat, suplemen, alat kesehatan, dan produk kecantikan.</p></div><button class="line hf" data-info="Promo">Baca Selengkapnya</button>${footer()}`;
 const ulasan=()=>`<div class="rtabs hf">${['Menunggu Ulasan','Sudah Diulas'].map((t,i)=>`<button class="${i===revTab?'on':''}" data-rev="${i}">${t}</button>`).join('')}</div>`+empty(sad,'Oops! Review tidak ditemukan',revTab?'Kamu belum memberi ulasan.':'Kamu belum memiliki transaksi yang sedang berlangsung, belanja yuk?','Cari Produk');
 const wishlist=()=>`<label class="search" style="margin:11px 15px;background:#f4f4f4;color:#666;height:37px">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',18)}<input id="wq" placeholder="Cari Wishlist disini" aria-label="Cari Wishlist"></label>`+(wish.length?`<div class="grid">${wish.map(card).join('')}</div>`:empty(sad,'Oops! Belum ada produk favorit','Kamu belum memiliki produk favorit, yuk tambahkan produk favoritmu?','Cari Produk'));
@@ -942,7 +946,7 @@ function setView(v){
 
 const PERLU_MASUK=['pesanan','akun','pengaturan','ulasan','transaksi','wishlist'];
 
-const PAGES={chat:[TOKO,chatPage],pesanan:['Pesanan Saya',pesanan],masuk:['Masuk atau Daftar',masuk],home:['',home],kategori:['',kategori],promo:['Promo',promo],akun:['Akun Saya',akun],bantuan:['Pusat Bantuan',bantuan],pengaturan:['Pengaturan Akun',pengaturan],ulasan:['Ulasan Produk',ulasan],transaksi:['Transaksi',()=>empty(bags,'Belum Ada Transaksi',`Nikmati promo menarik untuk pembelian pertama Anda di ${TOKO}. Yuk, mulai belanja sekarang!`,'Kembali Belanja')],wishlist:['Wishlist',wishlist],keranjang:['Keranjang',keranjang],
+const PAGES={chat:[TOKO,chatPage],pesanan:['Pesanan Saya',pesanan],masuk:['Masuk atau Daftar',masuk],home:['',home],kategori:['',kategori],promo:['Promo',promo],akun:['Akun Saya',akun],bantuan:['Pusat Bantuan',bantuan],pengaturan:['Pengaturan Akun',pengaturanPage],ulasan:['Ulasan Produk',ulasan],transaksi:['Transaksi',()=>empty(bags,'Belum Ada Transaksi',`Nikmati promo menarik untuk pembelian pertama Anda di ${TOKO}. Yuk, mulai belanja sekarang!`,'Kembali Belanja')],wishlist:['Wishlist',wishlist],keranjang:['Keranjang',keranjang],
  apotek:['Apotek Kami',()=>`<img src="${FOTO_TOKO}" alt="" style="width:100%"><h3 style="margin:14px 15px 6px">${TOKO}</h3><p style="margin:0 15px;color:#555;line-height:19px">${ALAMAT}</p>`],
  artikel:['Artikel Kesehatan',()=>ARTIKEL.map(([k,t])=>row(line(IC.nota),t,`data-info="${t}"`)).join('')]};
 let page='home';
@@ -982,7 +986,7 @@ function render(){
  const tabbed=a==='home'||a==='akun'||a==='masuk'; $('main').className=tabbed?'tabbed':''; $('tabs').hidden=!tabbed;
  const on=a==='akun', abu=a==='akun'||a==='masuk';
  const pintu=sv(d('M10 3h11v18l-11 2z',a==='masuk'?B:'none',a==='masuk'?0:'currentColor',1.8)+d('M14 3h7v16h-7z',a==='masuk'?O:'none')+d('M1 12h10M7 8l4 4-4 4',0,a==='masuk'?B:'currentColor',1.8),'0 0 24 24',22);
- $('tabs').innerHTML=[['home','Home',line('M4 21V10l8-7 8 7v11h-5v-6H9v6z')],['kategori','Kategori',line('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')],['promo','Promo',line('M3 3h8l10 10-8 8L3 11zM8 8v.1')],masukSudah?['akun','Akun',on?sv(c(12,7,5,O)+d('M3 22q1-10 9-10t9 10z',B),'0 0 24 24',22):line(IC.orang)]:['masuk','Masuk',pintu]].map(([k,n,s])=>`<button data-go="${k}" class="${k===a?'on':''}">${s}${n}${k==='akun'?'<b class="bang">!</b>':''}</button>`).join('');
+ $('tabs').innerHTML=[['home','Home',line('M4 21V10l8-7 8 7v11h-5v-6H9v6z')],['kategori','Kategori',line('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')],['promo','Promo',line('M3 3h8l10 10-8 8L3 11zM8 8v.1')],masukSudah?['akun','Akun',on?sv(c(12,7,5,O)+d('M3 22q1-10 9-10t9 10z',B),'0 0 24 24',22):line(IC.orang)]:['masuk','Masuk',pintu]].map(([k,n,s])=>`<button data-go="${k}" class="${k===a?'on':''}">${s}${n}${k==='akun'&&belumLengkap()?'<b class="bang">!</b>':''}</button>`).join('');
 }
 
 const MERK={'Sansulin Log-G Dispopen 100 IU Injection 3 ml':'SANBE FARMA'};
@@ -1169,7 +1173,7 @@ async function ambilProfilServer(){
   if(p.telp!==(d.telp||'')){p.telp=d.telp||'';berubah=true}
   if(!p.nama)isi('nama',d.nama);
   if(p.username!==(d.username||'')){p.username=d.username||'';berubah=true}
-  if(berubah){save();if(/profil|akun/.test(location.hash))render()}
+  if(berubah){save();if(/profil|akun|pengaturan/.test(location.hash))render()}
   return berubah;
  }catch{return false}
 }
