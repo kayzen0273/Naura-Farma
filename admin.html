@@ -401,6 +401,22 @@ function bukaStatus(id,cur){statusId=id;document.getElementById('mdlSub').textCo
 function tutupStatus(){document.getElementById('modalStatus').hidden=true;statusId=null}
 async function pilihStatus(s){const id=statusId;tutupStatus();try{await kirimAksi('order_status',{id,status:s});const b=document.getElementById('st-'+id);if(b){b.textContent=LABEL_STATUS[s]+' ▾';b.setAttribute('onclick',`bukaStatus(${id},'${s}')`)}}catch(e){alert(e.message)}}
 
+// ===== Tombol kembali Android (admin) =====
+// Tutup menu dulu, lalu kembali ke tab pertama; keluar aplikasi hanya dari tab pertama.
+function pasangTombolKembaliAdmin(){
+  const c=window.Capacitor;
+  const app=c&&c.isNativePlatform&&c.isNativePlatform()?c.Plugins.App:null;
+  if(!app)return;
+  app.addListener('backButton',()=>{
+    if(document.body.classList.contains('menu-buka')){tutupMenu();return}
+    const pertama=document.querySelector('#tabs button')?.dataset.t;
+    const aktif=document.querySelector('#tabs button.on')?.dataset.t;
+    if(aktif&&pertama&&aktif!==pertama){buka(pertama);return}
+    app.exitApp();
+  });
+}
+setTimeout(pasangTombolKembaliAdmin,1000);
+
 // ===== Pengumuman (push ke aplikasi) =====
 let pengumumanKirim=false;
 async function panelPengumuman(isi){
