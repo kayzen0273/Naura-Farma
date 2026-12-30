@@ -18,6 +18,15 @@ module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });
 
   try {
+    // Versi APK terbaru untuk cek pembaruan di aplikasi (dibaca dari release GitHub)
+    if (req.query && req.query.versi !== undefined) {
+      const r = await fetch('https://github.com/kayzen0273/Naura-Farma/releases/download/apk-terbaru/version.json');
+      if (!r.ok) return res.status(404).json({ ok: false });
+      const v = await r.json();
+      res.setHeader('Cache-Control', 'public, max-age=600');
+      return res.status(200).json({ ok: true, versionCode: Number(v.versionCode) || 0, url: 'https://github.com/kayzen0273/Naura-Farma/releases/latest/download/naura-farma.apk' });
+    }
+
     if (req.query && req.query.image !== undefined) {
       const id = Number(req.query.image);
       if (!Number.isInteger(id) || id <= 0) return res.status(400).end();
