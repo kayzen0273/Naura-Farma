@@ -5,8 +5,9 @@
 // Pelanggan  : customers                                                         fitur: pelanggan
 // Pengaturan : settings, settings_save (POST)                                    fitur: pengaturan
 // Chat       : chats, chat_thread (?phone=), chat_reply (POST)                   fitur: chat
+// Pengumuman : announcements, announcement_send (POST)                           fitur: pengumuman
 // Developer  : roles, role_set (POST), features, feature_set (POST)              hanya developer
-const { cors, body, db, q, getSessionUser, fiturUntuk, FITUR } = require('../lib/shared');
+const { cors, body, db, q, getSessionUser, fiturUntuk, FITUR, kirimPush } = require('../lib/shared');
 const { cekAjakan, beriPoinBelanja, tarikPoinBelanja } = require('../lib/poin');
 
 const DEVELOPER_PHONE = '62895385486076';
@@ -35,6 +36,7 @@ module.exports = async (req, res) => {
       customers: 'pelanggan',
       settings: 'pengaturan', settings_save: 'pengaturan',
       chats: 'chat', chat_thread: 'chat', chat_reply: 'chat',
+      announcements: 'pengumuman', announcement_send: 'pengumuman',
     };
     const developerSaja = ['roles', 'role_set', 'features', 'feature_set'];
 
@@ -158,6 +160,30 @@ module.exports = async (req, res) => {
         if (!/^\d{8,15}$/.test(phone) || !teks) return kirim(res, 400, { ok: false, error: 'Data balasan tidak lengkap' });
         await db('POST', 'chat_messages', { body: { phone, sender: 'store', body: teks, admin_phone: me.phone }, prefer: 'return=minimal' });
         return kirim(res, 200, { ok: true });
+      }
+
+      // ---------- Pengumuman (push ke aplikasi) ----------
+      case 'announcements': {
+        const rows = await db('GET', 'announcements', { query: '?select=*&order=created_at.desc&limit=50' });
+        return kirim(res, 200, { ok: true, announcements: rows });
+      }
+      case 'announcement_send': {
+        const judul = String(b.title || '').trim().slice(0, 100);
+        const isi = String(b.body || '').trim().slice(0, 1000);
+        if (!judul || !isi) return kirim(res, 400, { ok: false, error: 'Judul dan isi wajib diisi' });
+        const perangkat = await db('GET', 'device_tokens', { query: '?select=token' });
+        const tokens = [...new Set(perangkat.map(p => p.token))];
+        if (!tokens.length) return kirim(res, 400, { ok: false, error: 'Belum ada perangkat terdaftar' });
+        const hasil = await kirimPush(tokens, judul, isi);
+        if (hasil.tidakValid.length) {
+          const daftar = hasil.tidakValid.map(t => `"${q(t)}"`).join(',');
+          await db('DELETE', 'device_tokens', { query: `?token=in.(${daftar})`, prefer: 'return=minimal' });
+        }
+        await db('POST', 'announcements', {
+          body: { title: judul, body: isi, sent_by: me.phone, berhasil: hasil.berhasil, gagal: hasil.gagal },
+          prefer: 'return=minimal',
+        });
+        return kirim(res, 200, { ok: true, berhasil: hasil.berhasil, gagal: hasil.gagal, perangkatDihapus: hasil.tidakValid.length });
       }
 
       // ---------- Profil admin (foto) ----------
