@@ -1,6 +1,7 @@
 // GET  /api/me   header: Authorization: Bearer <token>  -> data akun dan hak akses
 // POST /api/me   { "nama", "username" }                  -> ubah nama dan username
 //      { "kataSandiLama", "kataSandiBaru" }            -> ganti kata sandi
+//      { "perangkat": { "token", "platform", "hapus" } } -> simpan atau hapus token push perangkat
 const { cors, body, db, q, getSession, getRole, fiturUntuk, getUser, updateUser, verifyPassword, hashPassword } = require('../lib/shared');
 const { saldoPoin } = require('../lib/poin');
 
@@ -20,6 +21,24 @@ module.exports = async (req, res) => {
 
     if (req.method === 'POST') {
       const b = body(req);
+
+      // Token push perangkat (aplikasi Android). Saat logout kirim hapus: true.
+      if (b.perangkat !== undefined) {
+        const p = b.perangkat || {};
+        const token = String(p.token || '').trim();
+        if (!/^[A-Za-z0-9:_\-.]{20,4096}$/.test(token)) return res.status(400).json({ ok: false, error: 'Token tidak valid' });
+        if (p.hapus) {
+          await db('DELETE', 'push_tokens', { query: `?token=eq.${q(token)}&phone=eq.${q(s.phone)}`, prefer: 'return=minimal' });
+        } else {
+          await db('POST', 'push_tokens', {
+            query: '?on_conflict=token',
+            body: { token, phone: s.phone, platform: String(p.platform || 'android').slice(0, 20), updated_at: new Date().toISOString() },
+            prefer: 'resolution=merge-duplicates,return=minimal',
+          });
+        }
+        return res.status(200).json({ ok: true });
+      }
+
       const patch = {};
       if (b.nama !== undefined) {
         const nama = String(b.nama || '').trim().slice(0, 80);
