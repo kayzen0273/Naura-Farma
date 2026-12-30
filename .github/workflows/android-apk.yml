@@ -39,7 +39,7 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug -PappVersionCode=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
         with:
@@ -47,7 +47,9 @@ jobs:
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Siapkan file APK untuk diunduh
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk ../naura-farma.apk
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ../naura-farma.apk
+          echo '{"versionCode": ${{ github.run_number }}}' > ../version.json
 
       - name: Terbitkan APK di halaman Rilis
         uses: softprops/action-gh-release@v2
@@ -55,5 +57,7 @@ jobs:
           tag_name: apk-terbaru
           name: APK Terbaru Apotek Naura Farma
           body: APK otomatis dari build terbaru. Unduh naura-farma.apk lalu pasang di HP Android.
-          files: naura-farma.apk
+          files: |
+            naura-farma.apk
+            version.json
           make_latest: true

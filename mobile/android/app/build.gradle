@@ -7,7 +7,8 @@ android {
         applicationId "com.nauranfarma.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        // Nomor build dari CI (github.run_number), dipakai untuk cek pembaruan di aplikasi
+        versionCode project.hasProperty('appVersionCode') ? project.property('appVersionCode').toInteger() : 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
