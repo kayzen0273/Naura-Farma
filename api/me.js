@@ -1,6 +1,7 @@
 // GET  /api/me   header: Authorization: Bearer <token>  -> data akun dan hak akses
 // POST /api/me   { "nama", "username" }                  -> ubah nama dan username
-const { cors, body, db, q, getSession, getRole, fiturUntuk, getUser, updateUser } = require('../lib/shared');
+//      { "kataSandiLama", "kataSandiBaru" }            -> ganti kata sandi
+const { cors, body, db, q, getSession, getRole, fiturUntuk, getUser, updateUser, verifyPassword, hashPassword } = require('../lib/shared');
 
 const USERNAME_RE = /^[a-z0-9][a-z0-9_.]{2,19}$/;
 
@@ -32,6 +33,25 @@ module.exports = async (req, res) => {
         const dipakai = (await db('GET', 'users', { query: `?username=eq.${q(username)}&phone=neq.${q(s.phone)}&select=phone` }))[0];
         if (dipakai) return res.status(409).json({ ok: false, error: 'Username ini sudah dipakai' });
         patch.username = username;
+      }
+      if (b.kataSandiBaru !== undefined) {
+        const lama = String(b.kataSandiLama || '');
+        const baru = String(b.kataSandiBaru || '');
+        if (baru.length < 8) return res.status(400).json({ ok: false, error: 'Kata sandi baru minimal 8 karakter' });
+        const u = await getUser(s.phone);
+        if (!u || !u.password_hash) return res.status(400).json({ ok: false, error: 'Akun ini belum punya kata sandi' });
+        if (u.locked_until && new Date(u.locked_until).getTime() > Date.now()) {
+          return res.status(429).json({ ok: false, error: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' });
+        }
+        if (!verifyPassword(lama, u.password_hash)) {
+          const gagal = (u.failed_attempts || 0) + 1;
+          const kunci = gagal >= 5 ? { failed_attempts: 0, locked_until: new Date(Date.now() + 15 * 60 * 1000).toISOString() } : { failed_attempts: gagal };
+          await updateUser(s.phone, kunci);
+          return res.status(401).json({ ok: false, error: 'Kata sandi lama salah' });
+        }
+        patch.password_hash = hashPassword(baru);
+        patch.failed_attempts = 0;
+        patch.locked_until = null;
       }
       if (Object.keys(patch).length) await updateUser(s.phone, patch);
     }

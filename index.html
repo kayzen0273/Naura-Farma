@@ -1020,7 +1020,7 @@ document.addEventListener('input',e=>{if(alamatDraft&&e.target.id&&e.target.id.s
  const id=e.target.id||'';
  if(id.startsWith('p_'))getProfil()[id.slice(2)]=e.target.value;
  if(id==='k_kode'){const t=document.getElementById('kgbtn');if(t)t.disabled=!e.target.value.trim()}
- if(id==='s1'||id==='s2'){const a=document.getElementById('s1').value,b=document.getElementById('s2').value,t=document.getElementById('sbtn');if(t)t.disabled=!(a.length>=6&&a===b)}
+ if(id==='sl'||id==='s1'||id==='s2'){const l=document.getElementById('sl').value,a=document.getElementById('s1').value,b=document.getElementById('s2').value,t=document.getElementById('sbtn');if(t)t.disabled=!(l.length>=1&&a.length>=8&&a===b)}
 });
 async function ambilJson(url){const c=new AbortController();const t=setTimeout(()=>c.abort(),7000);
  try{return await (await fetch(url,{signal:c.signal,headers:{'Accept-Language':'id'}})).json()}finally{clearTimeout(t)}}
@@ -1141,6 +1141,19 @@ function pilihAlamat(){
 }
 
 function getProfil(){if(!profil)profil={nama:'',kelamin:'L',lahir:'',telp:'',email:''};return profil}
+// Ganti kata sandi: wajib isi kata sandi lama
+async function gantiSandi(){
+ const lama=document.getElementById('sl').value, baru=document.getElementById('s1').value;
+ const token=tokenMasuk();
+ const t=document.getElementById('sbtn'); if(t)t.disabled=true;
+ try{
+  const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({kataSandiLama:lama,kataSandiBaru:baru})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok){if(t)t.disabled=false;dialog('<h3>Kata sandi belum diubah</h3><p style="margin-top:8px">'+esc(d.error||'Coba lagi.')+'</p>');return}
+  dialog('<h3>Kata sandi berhasil diubah</h3>');
+  setTimeout(()=>{$('dlg').close();go(stack.pop()||'pengaturan')},1200);
+ }catch{if(t)t.disabled=false;dialog('<h3>Kata sandi belum diubah</h3><p style="margin-top:8px">Periksa koneksi internetmu.</p>')}
+}
 // Simpan nama dan username ke akun; mengembalikan true jika berhasil
 async function simpanProfil(){
  const p=getProfil();
@@ -1212,9 +1225,10 @@ function sandiPage(){
   <div class="a">Atur Kata Sandi</div>
   <h2>Buat kata sandi baru untuk akun kamu.</h2>
   <label class="bx"><input value="${esc(p.email)}" readonly aria-label="Nomor Ponsel atau Email"></label>
-  <label class="bx"><input id="s1" type="password" placeholder="Kata Sandi" autocomplete="new-password">${eye('s1')}</label>
-  <label class="bx"><input id="s2" type="password" placeholder="Ulangi Kata Sandi" autocomplete="new-password">${eye('s2')}</label>
-  <button class="simpan hf" id="sbtn" data-sandiok disabled style="margin:6px 0 0;width:100%">Selanjutnya</button>
+  <label class="bx"><input id="sl" type="password" placeholder="Kata Sandi Lama" autocomplete="current-password">${eye('sl')}</label>
+  <label class="bx"><input id="s1" type="password" placeholder="Kata Sandi Baru (minimal 8 karakter)" autocomplete="new-password">${eye('s1')}</label>
+  <label class="bx"><input id="s2" type="password" placeholder="Ulangi Kata Sandi Baru" autocomplete="new-password">${eye('s2')}</label>
+  <button class="simpan hf" id="sbtn" data-sandiok disabled style="margin:6px 0 0;width:100%">Simpan Kata Sandi</button>
  </div>`;
 }
 
@@ -1399,7 +1413,7 @@ else if('batal' in x){hapusIdx=null;render()}
 else if('hapusya' in x){delete cart[hapusIdx];hapusIdx=null;save();render()}
 else if(x.kelamin){getProfil().kelamin=x.kelamin;save();render()}
 else if('psimpan' in x){simpanProfil()}
-else if('sandiok' in x){dialog('<h3>Contoh</h3><p style="margin-top:8px">Kata sandi tidak disimpan di contoh ini.</p>')}
+else if('sandiok' in x){gantiSandi()}
 else if(x.eye){const el=document.getElementById(x.eye);if(el)el.type=el.type==='password'?'text':'password'}
 else if(x.beli){cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('keranjang')}
  else if(x.rev){revTab=+x.rev;render()}
