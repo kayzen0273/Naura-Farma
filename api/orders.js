@@ -5,7 +5,7 @@
 // nama barang dan jumlahnya, lalu dicocokkan dengan katalog.
 const { cors, body, db, getSessionUser } = require('../lib/shared');
 const katalogTetap = require('../lib/catalog.json');
-const { saldoPoin, daftarAjakan } = require('../lib/poin');
+const { saldoPoin, daftarAjakan, riwayatPoin } = require('../lib/poin');
 
 const ONGKIR_KURIR = 18000;
 const KECAMATAN_GRATIS_ONGKIR = 'kertasemaya';
@@ -82,8 +82,8 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, ...(await daftarUlasan(me)) });
       }
       if (aksi === 'poin') {
-        const [saldo, ajakan] = await Promise.all([saldoPoin(me.phone), daftarAjakan(me.phone)]);
-        return res.status(200).json({ ok: true, saldo, ajakan });
+        const [saldo, ajakan, riwayat] = await Promise.all([saldoPoin(me.phone), daftarAjakan(me.phone), riwayatPoin(me.phone)]);
+        return res.status(200).json({ ok: true, saldo, ajakan, riwayat });
       }
       const rows = await db('GET', 'orders', { query: `?phone=eq.${encodeURIComponent(me.phone)}&select=id,items,total,status,metode,created_at&order=created_at.desc&limit=100` });
       return res.status(200).json({ ok: true, orders: rows });
