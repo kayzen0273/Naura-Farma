@@ -94,7 +94,7 @@ module.exports = async (req, res) => {
       // ---------- Pelanggan ----------
       case 'customers': {
         const [users, roles, orders] = await Promise.all([
-          db('GET', 'users', { query: '?select=phone,name,email,created_at&order=created_at.desc&limit=500' }),
+          db('GET', 'users', { query: '?select=phone,name,username,email,created_at&order=created_at.desc&limit=500' }),
           db('GET', 'user_roles', { query: '?select=phone,role' }),
           db('GET', 'orders', { query: '?select=phone,total' }),
         ]);
