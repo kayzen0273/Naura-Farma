@@ -164,23 +164,23 @@ module.exports = async (req, res) => {
 
       // ---------- Pengumuman (push ke aplikasi) ----------
       case 'announcements': {
-        const rows = await db('GET', 'announcements', { query: '?select=*&order=created_at.desc&limit=50' });
+        const rows = await db('GET', 'pengumuman', { query: '?select=*&order=created_at.desc&limit=50' });
         return kirim(res, 200, { ok: true, announcements: rows });
       }
       case 'announcement_send': {
         const judul = String(b.title || '').trim().slice(0, 100);
         const isi = String(b.body || '').trim().slice(0, 1000);
         if (!judul || !isi) return kirim(res, 400, { ok: false, error: 'Judul dan isi wajib diisi' });
-        const perangkat = await db('GET', 'device_tokens', { query: '?select=token' });
+        const perangkat = await db('GET', 'push_tokens', { query: '?select=token' });
         const tokens = [...new Set(perangkat.map(p => p.token))];
         if (!tokens.length) return kirim(res, 400, { ok: false, error: 'Belum ada perangkat terdaftar' });
         const hasil = await kirimPush(tokens, judul, isi);
         if (hasil.tidakValid.length) {
           const daftar = hasil.tidakValid.map(t => `"${q(t)}"`).join(',');
-          await db('DELETE', 'device_tokens', { query: `?token=in.(${daftar})`, prefer: 'return=minimal' });
+          await db('DELETE', 'push_tokens', { query: `?token=in.(${daftar})`, prefer: 'return=minimal' });
         }
-        await db('POST', 'announcements', {
-          body: { title: judul, body: isi, sent_by: me.phone, berhasil: hasil.berhasil, gagal: hasil.gagal },
+        await db('POST', 'pengumuman', {
+          body: { judul, isi, dibuat_oleh: me.phone, terkirim: hasil.berhasil },
           prefer: 'return=minimal',
         });
         return kirim(res, 200, { ok: true, berhasil: hasil.berhasil, gagal: hasil.gagal, perangkatDihapus: hasil.tidakValid.length });

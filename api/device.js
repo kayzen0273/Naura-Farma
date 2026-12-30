@@ -19,9 +19,9 @@ module.exports = async (req, res) => {
     }
 
     if (b.hapus) {
-      await db('DELETE', 'device_tokens', { query: `?token=eq.${q(token)}&phone=eq.${q(me.phone)}`, prefer: 'return=minimal' });
+      await db('DELETE', 'push_tokens', { query: `?token=eq.${q(token)}&phone=eq.${q(me.phone)}`, prefer: 'return=minimal' });
     } else {
-      await db('POST', 'device_tokens', {
+      await db('POST', 'push_tokens', {
         query: '?on_conflict=token',
         body: {
           token,

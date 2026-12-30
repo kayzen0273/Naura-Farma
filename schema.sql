@@ -186,26 +186,24 @@ create table if not exists referrals (
 alter table referrals enable row level security;
 
 -- Token notifikasi (FCM) dari aplikasi Android, satu baris per perangkat
-create table if not exists device_tokens (
+create table if not exists push_tokens (
   token       text primary key,
   phone       text not null,
-  platform    text not null default 'android',
+  platform    text not null,
   updated_at  timestamptz not null default now()
 );
-create index if not exists device_tokens_phone_idx on device_tokens (phone);
-alter table device_tokens enable row level security;
+alter table push_tokens enable row level security;
 
 -- Riwayat pengumuman yang sudah dikirim
-create table if not exists announcements (
+create table if not exists pengumuman (
   id          bigint generated always as identity primary key,
-  title       text not null,
-  body        text not null,
-  sent_by     text not null,
-  berhasil    int not null default 0,
-  gagal       int not null default 0,
+  judul       text not null,
+  isi         text not null,
+  dibuat_oleh text,
+  terkirim    int not null default 0,
   created_at  timestamptz not null default now()
 );
-alter table announcements enable row level security;
+alter table pengumuman enable row level security;
 
 -- Riwayat poin. Saldo = jumlah amount per akun. Positif = masuk, negatif = dipakai.
 create table if not exists point_ledger (
