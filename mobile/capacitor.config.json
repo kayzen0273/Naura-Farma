@@ -1,0 +1,14 @@
+{
+  "appId": "com.nauranfarma.app",
+  "appName": "Apotek Naura Farma",
+  "webDir": "www",
+  "server": {
+    "url": "https://naurafarma.vercel.app/",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#ffffff"
+  }
+}
