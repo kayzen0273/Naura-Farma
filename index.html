@@ -842,6 +842,11 @@ function ajakanBlk(){
   :'<p style="color:#777;margin:0">Belum ada yang diajak. Bagikan kode referralmu!</p>';
  return `<h3 class="sec" style="font-family:Roboto">Ajakan Saya</h3><div style="margin:0 16px;border:1px solid #e5e9f0;border-radius:12px;padding:6px 14px 12px;background:#fff">${isi}<button data-go="poin" style="margin-top:8px;color:var(--b);font-weight:700">Lihat progres dan riwayat poin ›</button></div>`;
 }
+function barisTukarPoin(){
+ const aktif=pakaiPoinOn&&poinSaya>0;
+ const sakelar=`<button class="hf" data-pakaipoin aria-pressed="${aktif}" aria-label="Pakai poin di checkout" ${poinSaya<=0?'disabled':''} style="width:52px;height:30px;border-radius:15px;border:0;padding:0;position:relative;flex:none;background:${aktif?'#ee4d2d':'#d5d9e0'};transition:background .2s;opacity:${poinSaya<=0?'.5':'1'}"><span style="position:absolute;top:3px;left:${aktif?'25px':'3px'};width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></span></button>`;
+ return `<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff"><span style="width:34px;height:34px;border-radius:50%;border:2px solid #f5a623;color:#f5a623;display:grid;place-items:center;font-weight:800;flex:none">P</span><span style="flex:1;min-width:0"><b style="font-size:15px">Tukarkan ${Number(poinSaya).toLocaleString('id-ID')} Poin</b><small style="display:block;color:#888;margin-top:2px">${poinSaya>0?'Potongan harga untuk pesanan ini':'Belum ada poin untuk ditukar'}</small></span>${sakelar}</div>`;
+}
 function poinPage(){
  ambilPoin();
  const label={ajakan:'Ajakan berhasil',diajak:'Bonus diajak teman',belanja:'Poin belanja',belanja_batal:'Poin belanja dibatalkan',pakai:'Dipakai untuk pesanan',batal:'Pengembalian pesanan dibatalkan'};
@@ -852,12 +857,8 @@ function poinPage(){
  const isiRiwayat=riwayat.length
   ?riwayat.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #eef1f5"><div><div>${label[r.alasan]||esc(r.alasan)}${r.pesanan?' #'+r.pesanan:''}</div><div style="font-size:12px;color:#888">${new Date(r.tanggal).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</div></div><b style="color:${r.jumlah>0?'#1a9e5c':'#d64545'};white-space:nowrap">${r.jumlah>0?'+':''}${Number(r.jumlah).toLocaleString('id-ID')}</b></div>`).join('')
   :'<p style="color:#777;margin:8px 0 0">Belum ada riwayat poin.</p>';
- const aktif=pakaiPoinOn&&poinSaya>0;
- const sakelar=`<button class="hf" data-pakaipoin aria-pressed="${aktif}" aria-label="Pakai poin di checkout" ${poinSaya<=0?'disabled':''} style="width:52px;height:30px;border-radius:15px;border:0;padding:0;position:relative;flex:none;background:${aktif?'#ee4d2d':'#d5d9e0'};transition:background .2s;opacity:${poinSaya<=0?'.5':'1'}"><span style="position:absolute;top:3px;left:${aktif?'25px':'3px'};width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s"></span></button>`;
- const barisTukar=`<div style="margin:12px 16px 0;display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:1px solid #e5e9f0;border-radius:12px"><span style="width:34px;height:34px;border-radius:50%;border:2px solid #f5a623;color:#f5a623;display:grid;place-items:center;font-weight:800;flex:none">P</span><span style="flex:1;min-width:0"><b style="font-size:15px">Tukarkan ${Number(poinSaya).toLocaleString('id-ID')} Poin</b><small style="display:block;color:#888;margin-top:2px">${poinSaya>0?'Potongan harga di checkout':'Belum ada poin untuk ditukar'}</small></span>${sakelar}</div>`;
  return `<div style="padding-bottom:24px">
   <div style="margin:16px;border-radius:12px;padding:18px;color:#fff;background:linear-gradient(115deg,#2b49ae,#1f9be0 55%,#8fd2ee)"><p style="font-size:13px;opacity:.9">Saldo poin</p><b style="font-size:32px">${Number(poinSaya).toLocaleString('id-ID')} Poin</b><p style="font-size:13px;margin-top:8px;opacity:.9">Dipakai sebagai potongan harga di checkout. Tidak ada masa berlaku.</p></div>
-  ${barisTukar}
   ${kartu('Cara dapat poin','<p style="margin:0;line-height:1.5">Ajak teman dengan kode referralmu. Saat temanmu menyelesaikan 3 pesanan, kamu dan temanmu masing-masing dapat 2.500 poin.</p><p style="margin:8px 0 0;line-height:1.5">Belanja: kamu dapat 1% dari harga barang saat pesanan selesai.</p>')}
   ${kartu('Progres ajakan',isiAjakan)}
   ${kartu('Riwayat poin',isiRiwayat)}
@@ -1428,7 +1429,7 @@ function checkoutPage(){
    </div>
   </div>
   <button class="kuprow hf" data-go="kupon"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><rect x="1" y="6" width="38" height="22" rx="4" fill="#2f86de"/><rect x="20" y="2" width="16" height="10" rx="2" transform="rotate(-18 28 7)" fill="#ffb020"/><circle cx="10" cy="13" r="2.4" fill="#fff"/><circle cx="25" cy="21" r="2.4" fill="#fff"/><path d="M28 10L12 24" stroke="#fff" stroke-width="2"/></svg><b style="font-weight:800;font-size:17px">Gunakan Kupon</b><span style="margin-left:auto;color:#888">${line('M9 6l6 6-6 6',20)}</span></button>
-  ${poinSaya>0?`<button class="kuprow hf" data-pakaipoin><b style="font-weight:800;font-size:17px">${pakaiPoinOn?'Poin dipakai':'Pakai Poin'}</b><span style="margin-left:auto;color:#888">Saldo ${poinSaya} poin</span></button>`:''}
+  <div style="margin-top:8px">${barisTukarPoin()}</div>
   ${blokBayar()}
   <div class="blk p0"><div class="sec" style="border-bottom:0"><b>Rincian Pembelian</b></div>
    <div class="pad15" style="padding-bottom:14px">
