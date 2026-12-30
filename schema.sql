@@ -58,6 +58,13 @@ insert into role_features (role, feature, enabled) values
   ('admin', 'pengaturan', true), ('admin', 'chat', true)
 on conflict (role, feature) do nothing;
 
+-- Fitur baru: pengumuman (kirim notifikasi ke aplikasi)
+alter table role_features drop constraint if exists role_features_feature_check;
+alter table role_features add constraint role_features_feature_check
+  check (feature in ('produk', 'pesanan', 'pelanggan', 'pengaturan', 'chat', 'pengumuman'));
+insert into role_features (role, feature, enabled) values ('admin', 'pengumuman', true)
+on conflict (role, feature) do nothing;
+
 -- Developer utama. Nomor lama dihapus dulu kalau sempat dibuat.
 delete from user_roles where phone = '6289538548607';
 insert into user_roles (phone, role) values ('62895385486076', 'developer')
@@ -177,6 +184,26 @@ create table if not exists referrals (
   rewarded_at     timestamptz
 );
 alter table referrals enable row level security;
+
+-- Token notifikasi (FCM) dari aplikasi Android, satu baris per perangkat
+create table if not exists push_tokens (
+  token       text primary key,
+  phone       text not null,
+  platform    text not null,
+  updated_at  timestamptz not null default now()
+);
+alter table push_tokens enable row level security;
+
+-- Riwayat pengumuman yang sudah dikirim
+create table if not exists pengumuman (
+  id          bigint generated always as identity primary key,
+  judul       text not null,
+  isi         text not null,
+  dibuat_oleh text,
+  terkirim    int not null default 0,
+  created_at  timestamptz not null default now()
+);
+alter table pengumuman enable row level security;
 
 -- Riwayat poin. Saldo = jumlah amount per akun. Positif = masuk, negatif = dipakai.
 create table if not exists point_ledger (
