@@ -1780,6 +1780,37 @@ if(page==='chat')loadChat();if(page==='pesanan')loadPesanan();
  if(berubah){save()}
  render();
 }catch{}})();
+
+// Cek perubahan tiap 2 detik (hanya saat tab dibuka). Pesanan, saldo poin, dan chat diperbarui
+// saat berubah. Produk dan harga yang berubah memuat ulang halaman beranda, kategori, atau promo.
+let syncToko=null, syncAkun=null;
+async function cekPerubahan(){
+ if(document.hidden)return;
+ try{
+  const token=tokenMasuk();
+  const [t,a]=await Promise.all([
+   fetch('/api/store?sync=1').then(r=>r.json()).catch(()=>null),
+   token?fetch('/api/orders?aksi=sync',{headers:{Authorization:'Bearer '+token}}).then(r=>r.json()).catch(()=>null):null
+  ]);
+  if(t&&t.ok){
+   if(syncToko!==null&&t.v!==syncToko&&['home','kategori','cat','list','promo'].includes(page.split('/')[0])){location.reload();return}
+   syncToko=t.v;
+  }
+  if(a&&a.ok){
+   if(syncAkun!==null&&a.v!==syncAkun)segarkanAkun();
+   syncAkun=a.v;
+  }
+ }catch{}
+}
+function segarkanAkun(){
+ const halaman=page.split('/')[0];
+ if(halaman==='pesanan')loadPesanan();
+ else if(halaman==='chat')loadChat();
+ else if(['akun','poin','checkout'].includes(halaman))ambilPoin();
+}
+setInterval(cekPerubahan,2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekPerubahan()});
+cekPerubahan();
 </script>
 </body>
 </html>

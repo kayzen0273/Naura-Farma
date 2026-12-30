@@ -24,6 +24,16 @@ module.exports = async (req, res) => {
       return await kirimFoto(req, res, id);
     }
 
+    if (req.query && req.query.sync !== undefined) {
+      const [settingRows, products] = await Promise.all([
+        db('GET', 'store_settings', { query: '?select=key,value' }),
+        db('GET', 'products', { query: '?active=eq.true&select=id,name,price,stock,category,description,has_image&order=id.asc' }),
+      ]);
+      const v = require('crypto').createHash('sha1').update(JSON.stringify([settingRows, products])).digest('hex');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({ ok: true, v });
+    }
+
     const [settingRows, products] = await Promise.all([
       db('GET', 'store_settings', { query: '?select=key,value' }),
       db('GET', 'products', { query: '?active=eq.true&select=id,name,price,stock,category,description,has_image&order=id.asc' }),

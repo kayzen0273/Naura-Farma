@@ -3,6 +3,7 @@
 //
 // Harga dan ongkir dihitung di server. Nilai dari aplikasi hanya dipakai untuk
 // nama barang dan jumlahnya, lalu dicocokkan dengan katalog.
+const crypto = require('crypto');
 const { cors, body, db, getSessionUser } = require('../lib/shared');
 const katalogTetap = require('../lib/catalog.json');
 const { saldoPoin, daftarAjakan, riwayatPoin } = require('../lib/poin');
@@ -80,6 +81,18 @@ module.exports = async (req, res) => {
       const aksi = new URL(req.url, 'http://x').searchParams.get('aksi');
       if (aksi === 'ulasan') {
         return res.status(200).json({ ok: true, ...(await daftarUlasan(me)) });
+      }
+      // Sidik jari kondisi akun: pesanan, saldo poin, dan chat terakhir. Dipakai untuk cek perubahan tiap 2 detik.
+      if (aksi === 'sync') {
+        const phone = encodeURIComponent(me.phone);
+        const [pesanan, saldo, chat] = await Promise.all([
+          db('GET', 'orders', { query: `?phone=eq.${phone}&select=id,status,total&order=id.desc&limit=50` }),
+          saldoPoin(me.phone),
+          db('GET', 'chat_messages', { query: `?phone=eq.${phone}&select=sender,body,created_at&order=created_at.desc&limit=1` }),
+        ]);
+        const v = crypto.createHash('sha1').update(JSON.stringify([pesanan, saldo, chat[0] || null])).digest('hex');
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(200).json({ ok: true, v });
       }
       if (aksi === 'poin') {
         const [saldo, ajakan, riwayat] = await Promise.all([saldoPoin(me.phone), daftarAjakan(me.phone), riwayatPoin(me.phone)]);
