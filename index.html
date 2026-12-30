@@ -816,7 +816,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='fchat')return;e.prevent
 function akun(){
  const qr=QRP;
  const box=list=>`<div class="list boxed">${list.map(([t,k,a,bang])=>row(line(IC[k]),t,a,bang)).join('')}</div>`;
- const p=getProfil();ambilProfilServer();const tampil=esc(p.nama||'Pengguna');
+ const p=getProfil();ambilProfilServer();const tampil=esc(p.username||p.nama||'Pengguna');
  return `<div style="display:flex;gap:15px;align-items:center;padding:10px 15px">${sv(c(27,27,26,'#fff')+c(27,23,12,'#fbd3b0')+d('M14 22q-1-17 14-17 14 1 12 17-6-9-13-7t-13 7z','#7a3f10')+d('M10 46q17-22 34 0-17 13-34 0z',B)+d('M27 1a26 26 0 100 52 26 26 0 000-52',0,B),'0 0 54 54',54)}<div><h2 style="font-size:20px">${tampil}</h2><button class="hf" data-info="Poin" style="color:var(--b);font-weight:700;margin-top:8px">● 0 Points ›</button></div></div>
 <div style="margin:12px 15px 0;height:114px;border-radius:9px;color:#fff;background:linear-gradient(115deg,#2b49ae,#1f9be0 55%,#8fd2ee);position:relative;padding:10px 12px"><h2>${TOKO}</h2><p class="hf" style="font-size:14px;margin-top:34px;letter-spacing:.5px;display:flex;align-items:center;gap:10px">1220 2625 0013 9915<button aria-label="Salin nomor kartu" data-salin="1220262500139915" style="display:grid;place-items:center;color:#fff"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#2b8fe0" stroke-width="1.6"/></svg></button></p><p>${tampil}</p><button data-member aria-label="Lihat QR membership" style="position:absolute;right:11px;top:10px;background:#fff;border-radius:7px;padding:9px"><svg viewBox="0 0 21 21" width="70" height="70" shape-rendering="crispEdges">${qr}</svg></button></div>
 <div style="margin:16px 16px 0;border-radius:9px;color:#fff;background:linear-gradient(100deg,#2b49ae,#3f9ff0);display:flex;gap:8px;align-items:center;padding:12px"><p style="flex:1;line-height:18px">Ajak temanmu, dapatkan hadiah menarik!</p><b class="hf" style="border:1px solid #fff;border-radius:8px;padding:8px 14px;font-size:14px;letter-spacing:1px">AQUJTH</b><span style="display:flex;gap:8px"><button aria-label="Salin kode referral" data-salin="AQUJTH" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="13" height="15" rx="2.5" fill="#fff"/><rect x="8" y="7" width="14" height="15" rx="2.5" fill="#fff" stroke="#7db7f0" stroke-width="1.6"/></svg></button><button aria-label="Bagikan kode referral" style="width:40px;height:40px;border-radius:8px;background:#7db7f0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.6 10.6l6.8-3.8M8.6 13.4l6.8 3.8" stroke="#fff" stroke-width="2"/><circle cx="18" cy="5.5" r="3" fill="#fff"/><circle cx="6" cy="12" r="3" fill="#fff"/><circle cx="18" cy="18.5" r="3" fill="#fff"/></svg></button></span></div>
@@ -826,7 +826,7 @@ ${pesananSaya()}
 <h3 class="sec" style="font-family:Roboto">Bantuan</h3>${box([['Pusat Bantuan','headset','data-go="bantuan"'],['Sarankan Produk','kubus','data-info="Sarankan Produk"']])}
 <button class="hf" data-info="Logout" style="display:block;margin:30px auto 20px;color:#e8445a;font-weight:800;letter-spacing:1px">LOGOUT</button><p style="text-align:center;color:#777;padding-bottom:12px">Version 1.0.0</p>`}
 
-const profilLengkap=()=>{const p=getProfil();return !!(p.nama&&p.email&&p.telp)};
+const profilLengkap=()=>{const p=getProfil();return !!(p.nama&&p.username&&p.email&&p.telp)};
 const alamatAda=()=>daftarAlamat.length>0;
 const belumLengkap=()=>!profilLengkap()||!alamatAda();
 function pengaturanPage(){ambilProfilServer();return pengaturan()}
@@ -834,7 +834,7 @@ const pengaturan=()=>[['Ubah Profil','orang',!profilLengkap()],['Daftar Alamat',
 const promo=()=>`<div class="about" style="padding-top:30px;font-size:12.5px;line-height:15px"><h3>Promo ${TOKO} Terbaru</h3><p>Beli obat, vitamin, dan alat kesehatan di apotek online ${TOKO}. Temukan penawaran seperti potongan harga dan gratis ongkir dengan syarat tertentu. Pilih produk, tentukan alamat pengiriman, lalu selesaikan transaksi.</p><h3>Promo Diskon ${TOKO}</h3><p>Cari harga hemat untuk obat, suplemen, alat kesehatan, dan produk kecantikan.</p></div><button class="line hf" data-info="Promo">Baca Selengkapnya</button>${footer()}`;
 let ulasanData=null, nilaiDraft=null;
 const IKON_ORANG='M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6';
-const namaUlasan=()=>{const p=getProfil();return p.nama||'Pengguna'};
+const namaUlasan=()=>{const p=getProfil();return p.username||p.nama||'Pengguna'};
 const tglUlasan=t=>{try{return new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch{return ''}};
 const kartuUlasan=(u,i)=>`<div class="ulx-kartu"><div class="ulx-head"><div class="ulx-ava">${line(IKON_ORANG,18)}</div><div><div class="ulx-nama">${esc(namaUlasan())}</div><div class="ulx-bint">${'★'.repeat(u.bintang)}${'☆'.repeat(5-u.bintang)}</div></div></div><div class="ulx-meta">${esc(tglUlasan(u.tanggal))}</div>${u.komentar?`<div class="ulx-komen">${esc(u.komentar)}</div>`:''}${ulxProduk(u.produk)}<div class="ulx-foot"><span>Membantu ${line('M7 10v10M14 4l-4 6v10h9.5a2 2 0 002-1.7l1.3-7A2 2 0 0021 10h-6z',16)}</span><button class="hf" data-ubahnilai="${i}">Perbarui</button></div></div>`;
 const kartuBelum=(b,i)=>`<div class="ulx-kartu"><div class="ulx-meta">${b.qty} barang · ${esc(tglUlasan(b.tanggal))}</div>${ulxProduk(b.produk)}<div class="ulx-foot"><span></span><button class="hf" data-nilai="${i}">Beri Penilaian</button></div></div>`;
@@ -1227,21 +1227,22 @@ async function gantiSandi(){
   setTimeout(()=>{$('dlg').close();go(stack.pop()||'pengaturan')},1200);
  }catch{if(t)t.disabled=false;dialog('<h3>Kata sandi belum diubah</h3><p style="margin-top:8px">Periksa koneksi internetmu.</p>')}
 }
-// Simpan nama ke akun; mengembalikan true jika berhasil
+// Simpan nama dan username ke akun; mengembalikan true jika berhasil
 async function simpanProfil(){
  const p=getProfil();
- const n=document.getElementById('p_nama'),l=document.getElementById('p_lahir');
+ const n=document.getElementById('p_nama'),u=document.getElementById('p_user'),l=document.getElementById('p_lahir');
  const nama=n?(n.value.trim()||p.nama):p.nama;
+ const username=u?u.value.trim().toLowerCase():(p.username||'');
  if(l)p.lahir=l.value;
  const token=tokenMasuk();
  if(token){
   try{
-   const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({nama})});
+   const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({nama,username})});
    const d=await r.json().catch(()=>({}));
    if(!r.ok||!d.ok){dialog('<h3>Profil belum tersimpan</h3><p style="margin-top:8px">'+esc(d.error||'Coba lagi.')+'</p>');return false}
   }catch{dialog('<h3>Profil belum tersimpan</h3><p style="margin-top:8px">Periksa koneksi internetmu.</p>');return false}
  }
- p.nama=nama;
+ p.nama=nama;p.username=username;
  save();go(stack.pop()||'pengaturan');
  return true;
 }
@@ -1257,6 +1258,7 @@ async function ambilProfilServer(){
   if(p.email!==(d.email||'')){p.email=d.email||'';berubah=true}
   if(p.telp!==(d.telp||'')){p.telp=d.telp||'';berubah=true}
   if(!p.nama)isi('nama',d.nama);
+  if(p.username!==(d.username||'')){p.username=d.username||'';berubah=true}
   if(berubah){save();if(/profil|akun|pengaturan/.test(location.hash))render()}
   return berubah;
  }catch{return false}
@@ -1267,6 +1269,8 @@ function profilPage(){
  return `<div class="prf">
   <h1>Ubah Profil Saya</h1>
   <label class="fld"><small>Nama</small><input id="p_nama" value="${esc(p.nama)}" placeholder="Tulis nama lengkap"></label>
+  <label class="fld"><small>Username</small><input id="p_user" value="${esc(p.username||'')}" placeholder="contoh: budi_santoso" autocapitalize="off" autocomplete="off" maxlength="20"></label>
+  <small class="fldnote">3–20 karakter: huruf kecil, angka, titik, atau garis bawah.</small>
   <div class="fldlbl">Jenis Kelamin</div>
   <div class="rad">${[['L','Laki-Laki'],['P','Perempuan']].map(([k,t])=>`<button class="ropt" data-kelamin="${k}"><span class="rc${p.kelamin===k?' on':''}">${p.kelamin===k?'<i></i>':''}</span>${t}</button>`).join('')}</div>
   <div class="fldlbl">Tanggal Lahir</div>

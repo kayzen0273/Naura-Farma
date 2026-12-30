@@ -1,8 +1,9 @@
 // GET  /api/me   header: Authorization: Bearer <token>  -> data akun dan hak akses
-// POST /api/me   { "nama" }                            -> ubah nama
+// POST /api/me   { "nama", "username" }                  -> ubah nama dan username
 //      { "kataSandiLama", "kataSandiBaru" }            -> ganti kata sandi
 const { cors, body, db, q, getSession, getRole, fiturUntuk, getUser, updateUser, verifyPassword, hashPassword } = require('../lib/shared');
 
+const USERNAME_RE = /^[a-z0-9][a-z0-9_.]{2,19}$/;
 
 module.exports = async (req, res) => {
   cors(res);
@@ -23,6 +24,15 @@ module.exports = async (req, res) => {
         const nama = String(b.nama || '').trim().slice(0, 80);
         if (!nama) return res.status(400).json({ ok: false, error: 'Nama tidak boleh kosong' });
         patch.name = nama;
+      }
+      if (b.username !== undefined) {
+        const username = String(b.username || '').trim().toLowerCase();
+        if (!USERNAME_RE.test(username)) {
+          return res.status(400).json({ ok: false, error: 'Username 3–20 karakter: huruf kecil, angka, titik, atau garis bawah' });
+        }
+        const dipakai = (await db('GET', 'users', { query: `?username=eq.${q(username)}&phone=neq.${q(s.phone)}&select=phone` }))[0];
+        if (dipakai) return res.status(409).json({ ok: false, error: 'Username ini sudah dipakai' });
+        patch.username = username;
       }
       if (b.kataSandiBaru !== undefined) {
         const lama = String(b.kataSandiLama || '');
@@ -53,7 +63,7 @@ module.exports = async (req, res) => {
     const telp = u && u.phone ? '0' + u.phone.slice(2) : '';
     return res.status(200).json({
       ok: true, phone: s.phone, role, fitur,
-      nama: (u && u.name) || '', email: (u && u.email) || '', telp,
+      nama: (u && u.name) || '', username: (u && u.username) || '', email: (u && u.email) || '', telp,
     });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });
