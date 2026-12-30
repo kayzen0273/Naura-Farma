@@ -7,7 +7,7 @@
 // Chat       : chats, chat_thread (?phone=), chat_reply (POST)                   fitur: chat
 // Developer  : roles, role_set (POST), features, feature_set (POST)              hanya developer
 const { cors, body, db, q, getSessionUser, fiturUntuk, FITUR } = require('../lib/shared');
-const { cekAjakan } = require('../lib/poin');
+const { cekAjakan, beriPoinBelanja, tarikPoinBelanja } = require('../lib/poin');
 
 const DEVELOPER_PHONE = '62895385486076';
 const STATUS = ['baru', 'diproses', 'dikirim', 'selesai', 'dibatalkan'];
@@ -89,9 +89,16 @@ module.exports = async (req, res) => {
       case 'order_status': {
         if (!STATUS.includes(b.status)) return kirim(res, 400, { ok: false, error: 'Status tidak valid' });
         const id = Number(b.id);
-        const [lama] = await db('GET', 'orders', { query: `?id=eq.${id}&select=phone,status,poin_dipakai` });
+        const [lama] = await db('GET', 'orders', { query: `?id=eq.${id}&select=phone,status,poin_dipakai,subtotal` });
         await db('PATCH', 'orders', { query: `?id=eq.${id}`, body: { status: b.status }, prefer: 'return=minimal' });
-        if (lama && b.status === 'selesai') await cekAjakan(lama.phone);
+        if (lama && b.status === 'selesai' && lama.status !== 'selesai') {
+          await beriPoinBelanja(id, lama.phone, lama.subtotal);
+          await cekAjakan(lama.phone);
+        }
+        // Pesanan yang tadinya selesai lalu berubah: poin belanjanya ditarik kembali
+        if (lama && lama.status === 'selesai' && b.status !== 'selesai') {
+          await tarikPoinBelanja(id, lama.phone);
+        }
         // Pesanan dibatalkan: poin yang sudah dipakai dikembalikan (sekali saja)
         if (lama && b.status === 'dibatalkan' && lama.status !== 'dibatalkan' && lama.poin_dipakai > 0) {
           await db('POST', 'point_ledger', { body: { phone: lama.phone, amount: lama.poin_dipakai, alasan: 'batal', order_id: id }, prefer: 'return=minimal' });
