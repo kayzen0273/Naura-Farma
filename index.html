@@ -1480,12 +1480,24 @@ function detail(i){const f=P[i][5]||{};dialog(`${f.rx?'<p style="color:#c0362c;f
 const refAwal=(()=>{try{return (new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20)}catch{return ''}})();
 async function bagikanKode(kode,btn){
  const url=location.origin+location.pathname+'?ref='+encodeURIComponent(kode);
- const teks='Daftar di Apotek Naura Farma pakai kode referral saya: '+kode;
- if(navigator.share){try{await navigator.share({title:'Apotek Naura Farma',text:teks,url});return}catch(e){if(e&&e.name==='AbortError')return}}
- copyText(teks+'\n'+url,btn);
+ const pesan=`💚 *KAMI ADA UNTUK ANDA* 💚
+
+Hai! 👋 Butuh obat? Belanja di *Apotek Naura Farma* sekarang makin mudah! 📱💊
+Yuk, daftar sekarang!
+
+🛒 Pesan lewat aplikasi
+🛵 *GRATIS ONGKIR* se-wilayah Kertasemaya
+✨ Kumpulkan poin, dapat potongan harga
+
+🔑 Kode referral: *${kode}*
+👉 ${url}
+
+#ApotekNauraFarma #BelanjaOnline #Kertasemaya`;
+ if(navigator.share){try{await navigator.share({title:'Apotek Naura Farma',text:pesan});return}catch(e){if(e&&e.name==='AbortError')return}}
+ copyText(pesan,btn,'Pesan undangan disalin');
 }
-function copyText(t,btn){
- const done=()=>{btn.style.opacity='.6';setTimeout(()=>btn.style.opacity='',500);const m=document.createElement('div');m.textContent='Tersalin: '+t;m.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:9;white-space:nowrap';document.body.appendChild(m);setTimeout(()=>m.remove(),1600)};
+function copyText(t,btn,label){
+ const done=()=>{btn.style.opacity='.6';setTimeout(()=>btn.style.opacity='',500);const m=document.createElement('div');m.textContent=label||('Tersalin: '+t);m.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:9;white-space:nowrap';document.body.appendChild(m);setTimeout(()=>m.remove(),1600)};
  const fallback=()=>{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()};
  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fallback)}else fallback()}catch(e){fallback()}
 }
