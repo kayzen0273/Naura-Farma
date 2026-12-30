@@ -835,7 +835,7 @@ function ajakanBlk(){
 }
 function poinPage(){
  ambilPoin();
- const label={ajakan:'Ajakan berhasil',diajak:'Bonus diajak teman',pakai:'Dipakai untuk pesanan',batal:'Pengembalian pesanan dibatalkan'};
+ const label={ajakan:'Ajakan berhasil',diajak:'Bonus diajak teman',belanja:'Poin belanja',belanja_batal:'Poin belanja dibatalkan',pakai:'Dipakai untuk pesanan',batal:'Pengembalian pesanan dibatalkan'};
  const kartu=(judul,isi)=>`<div style="margin:12px 16px 0;border:1px solid #e5e9f0;border-radius:12px;padding:14px;background:#fff"><b style="font-size:15px">${judul}</b><div style="margin-top:6px">${isi}</div></div>`;
  const ajakan=ajakanData?ajakanData.ajakan:[];
  const riwayat=riwayatData||[];
@@ -845,7 +845,7 @@ function poinPage(){
   :'<p style="color:#777;margin:8px 0 0">Belum ada riwayat poin.</p>';
  return `<div style="padding-bottom:24px">
   <div style="margin:16px;border-radius:12px;padding:18px;color:#fff;background:linear-gradient(115deg,#2b49ae,#1f9be0 55%,#8fd2ee)"><p style="font-size:13px;opacity:.9">Saldo poin</p><b style="font-size:32px">${Number(poinSaya).toLocaleString('id-ID')} Poin</b><p style="font-size:13px;margin-top:8px;opacity:.9">Dipakai sebagai potongan harga di checkout. Tidak ada masa berlaku.</p></div>
-  ${kartu('Cara dapat poin','<p style="margin:0;line-height:1.5">Ajak teman dengan kode referralmu. Saat temanmu menyelesaikan 3 pesanan, kamu dan temanmu masing-masing dapat 2.500 poin.</p>')}
+  ${kartu('Cara dapat poin','<p style="margin:0;line-height:1.5">Ajak teman dengan kode referralmu. Saat temanmu menyelesaikan 3 pesanan, kamu dan temanmu masing-masing dapat 2.500 poin.</p><p style="margin:8px 0 0;line-height:1.5">Belanja: kamu dapat 1% dari harga barang saat pesanan selesai.</p>')}
   ${kartu('Progres ajakan',isiAjakan)}
   ${kartu('Riwayat poin',isiRiwayat)}
  </div>`;
