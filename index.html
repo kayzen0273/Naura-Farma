@@ -1650,17 +1650,7 @@ async function kirimChat(t,input){
  }catch{gagal()}
 }
 let lastChatJson='',timerChat=null;
-async function loadChat(){
- const el=document.getElementById('riwayatChat');const token=tokenMasuk();
- if(!el||!token)return;
- try{
-  const r=await fetch('/api/chat',{headers:{Authorization:'Bearer '+token}});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok||!d.ok)return;
-  const json=JSON.stringify(d);
-  if(json===lastChatJson)return;
-  const adaBaru=!lastChatJson||d.messages.length>(JSON.parse(lastChatJson).messages||[]).length;
-  lastChatJson=json;
+function tampilChat(d,el){
   const jam=t=>new Date(t).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'});
   el.innerHTML=`<div class="crow"><div class="bub2"><b>${esc(TOKO)}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div>`+d.messages.map(m=>m.sender==='store'
     ?`<div class="crow"><div class="bub2"><p>${esc(m.body)}</p><span class="jam">${jam(m.created_at)}</span></div></div>`
@@ -1669,6 +1659,22 @@ async function loadChat(){
   const terakhir=[...d.messages].reverse().find(m=>m.sender==='store'&&m.admin_phone&&d.avatars&&d.avatars[m.admin_phone]);
   fotoHeaderChat=terakhir?d.avatars[terakhir.admin_phone]:null;
   pasangHeaderChat();
+  el.dataset.isi='1';
+}
+async function loadChat(){
+ const el=document.getElementById('riwayatChat');const token=tokenMasuk();
+ if(!el||!token)return;
+ if(el.dataset.isi!=='1'){let awal=null;if(lastChatJson){try{awal=JSON.parse(lastChatJson)}catch{}}else{try{const c=JSON.parse(localStorage.getItem('naura-cache-chat')||'null');if(c&&c.t===token)awal=c.d}catch{}}if(awal){tampilChat(awal,el);el.scrollTop=el.scrollHeight}}
+ try{
+  const r=await fetch('/api/chat',{headers:{Authorization:'Bearer '+token}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)return;
+  const json=JSON.stringify(d);
+  if(json===lastChatJson&&el.dataset.isi==='1')return;
+  const adaBaru=!lastChatJson||d.messages.length>(JSON.parse(lastChatJson).messages||[]).length;
+  lastChatJson=json;
+  try{localStorage.setItem('naura-cache-chat',JSON.stringify({t:token,d}))}catch{}
+  tampilChat(d,el);
   if(adaBaru)el.scrollTop=el.scrollHeight;
   el.scrollTop=el.scrollHeight;
  }catch{}
