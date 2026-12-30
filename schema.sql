@@ -183,7 +183,7 @@ create table if not exists point_ledger (
   id          bigint generated always as identity primary key,
   phone       text not null,
   amount      int not null,
-  alasan      text not null,   -- 'ajakan', 'pakai', 'batal'
+  alasan      text not null,   -- 'ajakan' (pengajak), 'diajak' (yang diajak), 'pakai', 'batal'
   order_id    bigint,
   created_at  timestamptz not null default now()
 );
