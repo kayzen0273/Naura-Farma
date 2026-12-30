@@ -5,6 +5,7 @@
 // nama barang dan jumlahnya, lalu dicocokkan dengan katalog.
 const { cors, body, db, getSessionUser } = require('../lib/shared');
 const katalogTetap = require('../lib/catalog.json');
+const { saldoPoin, daftarAjakan } = require('../lib/poin');
 
 const ONGKIR_KURIR = 18000;
 const KECAMATAN_GRATIS_ONGKIR = 'kertasemaya';
@@ -76,8 +77,13 @@ module.exports = async (req, res) => {
     if (!me) return res.status(401).json({ ok: false, error: 'Silakan masuk terlebih dahulu' });
 
     if (req.method === 'GET') {
-      if (new URL(req.url, 'http://x').searchParams.get('aksi') === 'ulasan') {
+      const aksi = new URL(req.url, 'http://x').searchParams.get('aksi');
+      if (aksi === 'ulasan') {
         return res.status(200).json({ ok: true, ...(await daftarUlasan(me)) });
+      }
+      if (aksi === 'poin') {
+        const [saldo, ajakan] = await Promise.all([saldoPoin(me.phone), daftarAjakan(me.phone)]);
+        return res.status(200).json({ ok: true, saldo, ajakan });
       }
       const rows = await db('GET', 'orders', { query: `?phone=eq.${encodeURIComponent(me.phone)}&select=id,items,total,status,metode,created_at&order=created_at.desc&limit=100` });
       return res.status(200).json({ ok: true, orders: rows });
@@ -119,6 +125,11 @@ module.exports = async (req, res) => {
 
     // Ongkir dihitung di server sesuai metode dan alamat
     const subtotal = bersih.reduce((a, it) => a + it.price * it.qty, 0);
+
+    // Poin dipakai sebagai potongan subtotal barang saja, tidak untuk ongkir.
+    // Dibatasi oleh jumlah yang diminta, subtotal, dan saldo akun.
+    const diminta = Math.max(0, Math.trunc(Number(b.pakaiPoin)) || 0);
+    const poinDipakai = diminta ? Math.min(diminta, subtotal, await saldoPoin(me.phone)) : 0;
     let kurir = null, ongkir = 0;
     if (metode === 'kirim') {
       if (b.kurir !== 'jne') return res.status(400).json({ ok: false, error: 'Pilih kurir pengiriman' });
@@ -151,7 +162,8 @@ module.exports = async (req, res) => {
           items: bersih.map(({ name, price, qty }) => ({ name, price, qty })),
           subtotal,
           ongkir,
-          total: subtotal + ongkir,
+          poin_dipakai: poinDipakai,
+          total: subtotal - poinDipakai + ongkir,
           metode,
           kurir,
           bayar: b.bayar ? String(b.bayar).slice(0, 50) : null,
@@ -166,7 +178,10 @@ module.exports = async (req, res) => {
       await kembalikan();
       throw e;
     }
-    return res.status(201).json({ ok: true, id: order?.id, total: subtotal + ongkir, ongkir });
+    if (poinDipakai > 0) {
+      await db('POST', 'point_ledger', { body: { phone: me.phone, amount: -poinDipakai, alasan: 'pakai', order_id: order?.id }, prefer: 'return=minimal' });
+    }
+    return res.status(201).json({ ok: true, id: order?.id, total: subtotal - poinDipakai + ongkir, ongkir, poinDipakai });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });
   }
