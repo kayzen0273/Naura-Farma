@@ -23,6 +23,50 @@ async function ambilKatalog() {
 const kurangiStok = (id, qty) => db('POST', 'rpc/decrement_stock', { body: { p_id: id, p_qty: qty } });
 const tambahStok = (id, qty) => db('POST', 'rpc/increment_stock', { body: { p_id: id, p_qty: qty } });
 
+// Ulasan: daftar produk yang belum dinilai dan ulasan milik sendiri
+async function daftarUlasan(me) {
+  const phone = encodeURIComponent(me.phone);
+  const [pesanan, ulasan] = await Promise.all([
+    db('GET', 'orders', { query: `?phone=eq.${phone}&status=eq.selesai&select=id,items,created_at&order=created_at.desc&limit=100` }),
+    db('GET', 'reviews', { query: `?phone=eq.${phone}&select=id,order_id,product_name,rating,comment,created_at&order=updated_at.desc&limit=200` }),
+  ]);
+  const sudah = new Set(ulasan.map(u => `${u.order_id}|${u.product_name}`));
+  const belum = [];
+  for (const o of pesanan) {
+    for (const it of o.items || []) {
+      if (!sudah.has(`${o.id}|${it.name}`)) {
+        belum.push({ orderId: o.id, produk: it.name, qty: it.qty, harga: it.price, tanggal: o.created_at });
+      }
+    }
+  }
+  return {
+    belum,
+    sudah: ulasan.map(u => ({ id: u.id, orderId: u.order_id, produk: u.product_name, bintang: u.rating, komentar: u.comment, tanggal: u.created_at })),
+  };
+}
+
+// Simpan atau perbarui ulasan. Hanya untuk produk dari pesanan yang sudah selesai.
+async function simpanUlasan(me, b, res) {
+  const orderId = Math.trunc(Number(b.orderId));
+  const produk = String(b.produk || '').slice(0, 200);
+  const bintang = Math.trunc(Number(b.bintang));
+  const komentar = String(b.komentar || '').trim().slice(0, 500);
+  if (!(orderId > 0) || !produk) return res.status(400).json({ ok: false, error: 'Data ulasan tidak lengkap' });
+  if (!(bintang >= 1 && bintang <= 5)) return res.status(400).json({ ok: false, error: 'Pilih bintang 1 sampai 5' });
+
+  const [order] = await db('GET', 'orders', { query: `?id=eq.${orderId}&phone=eq.${encodeURIComponent(me.phone)}&status=eq.selesai&select=id,items` });
+  if (!order || !(order.items || []).some(it => it.name === produk)) {
+    return res.status(400).json({ ok: false, error: 'Hanya produk dari pesanan yang sudah selesai yang bisa dinilai' });
+  }
+
+  await db('POST', 'reviews', {
+    query: '?on_conflict=order_id,product_name',
+    body: { order_id: orderId, phone: me.phone, product_name: produk, rating: bintang, comment: komentar, updated_at: new Date().toISOString() },
+    prefer: 'resolution=merge-duplicates,return=minimal',
+  });
+  return res.status(200).json({ ok: true });
+}
+
 module.exports = async (req, res) => {
   cors(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -32,11 +76,17 @@ module.exports = async (req, res) => {
     if (!me) return res.status(401).json({ ok: false, error: 'Silakan masuk terlebih dahulu' });
 
     if (req.method === 'GET') {
+      if (new URL(req.url, 'http://x').searchParams.get('aksi') === 'ulasan') {
+        return res.status(200).json({ ok: true, ...(await daftarUlasan(me)) });
+      }
       const rows = await db('GET', 'orders', { query: `?phone=eq.${encodeURIComponent(me.phone)}&select=id,items,total,status,metode,created_at&order=created_at.desc&limit=100` });
       return res.status(200).json({ ok: true, orders: rows });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });
+
+    const bu = body(req);
+    if (bu.aksi === 'ulasan') return simpanUlasan(me, bu, res);
 
     // Batasi jumlah pesanan per nomor supaya tidak bisa dibanjiri
     const sejak = new Date(Date.now() - BATAS_PESANAN.jendela).toISOString();

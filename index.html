@@ -107,6 +107,10 @@ main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
 .ulx-prod span{font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ulx-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--mu);font-size:14px}
 .ulx-foot button{border:1px solid var(--o);background:#fff;color:var(--o);border-radius:8px;padding:7px 14px;font-weight:600;font-family:inherit;cursor:pointer}
+.ulx-komen{font-size:14px;line-height:1.5;margin:8px 0 0;white-space:pre-wrap}
+.ulx-pilih{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.ulx-pilih button{background:none;border:0;font-size:34px;line-height:1;color:#cfd4dc;padding:0 2px;cursor:pointer}
+.ulx-pilih button.on{color:#ffb400}
 .ulx-kosong{text-align:center;color:var(--o);padding:36px 24px;font-size:14px}
 .ulx-kosong p{color:var(--mu);margin-top:6px}
 </style></head><body>
@@ -828,14 +832,53 @@ const belumLengkap=()=>!profilLengkap()||!alamatAda();
 function pengaturanPage(){ambilProfilServer();return pengaturan()}
 const pengaturan=()=>[['Ubah Profil','orang',!profilLengkap()],['Daftar Alamat','pin',!alamatAda()],['Buat Kata Sandi','kunci',0]].map(([t,k,b])=>row(line(IC[k]),t,`data-go="${({'Ubah Profil':'profil','Daftar Alamat':'daftaralamat','Buat Kata Sandi':'sandi'})[t]}"`,b)).join('');
 const promo=()=>`<div class="about" style="padding-top:30px;font-size:12.5px;line-height:15px"><h3>Promo ${TOKO} Terbaru</h3><p>Beli obat, vitamin, dan alat kesehatan di apotek online ${TOKO}. Temukan penawaran seperti potongan harga dan gratis ongkir dengan syarat tertentu. Pilih produk, tentukan alamat pengiriman, lalu selesaikan transaksi.</p><h3>Promo Diskon ${TOKO}</h3><p>Cari harga hemat untuk obat, suplemen, alat kesehatan, dan produk kecantikan.</p></div><button class="line hf" data-info="Promo">Baca Selengkapnya</button>${footer()}`;
-const ulasanStat=[['Ulasan',0],['Koin Didapatkan',0],['Terbantu',0],['Dilihat',0]];
-const kartuUlasan=u=>`<div class="ulx-kartu"><div class="ulx-head"><div class="ulx-ava">${line('M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6',18)}</div><div><div class="ulx-nama">${esc(u.nama)}</div><div class="ulx-bint">${'★'.repeat(u.bintang)}${'☆'.repeat(5-u.bintang)}</div></div></div>${u.varian?`<div class="ulx-meta">Variasi: ${esc(u.varian)}</div>`:''}<div class="ulx-meta">${esc(u.tanggal)}</div><div class="ulx-prod">${u.gambar?`<img src="${esc(u.gambar)}" alt="">`:''}<span>${esc(u.produk)}</span></div><div class="ulx-foot"><span>Membantu ${line('M7 10v10M14 4l-4 6v10h9.5a2 2 0 002-1.7l1.3-7A2 2 0 0021 10h-6z',16)}</span><button class="hf" data-info="Perbarui ulasan">Perbarui</button></div></div>`;
-const ulasan=()=>{
- const daftar=[]; // ulasan tersimpan belum ada; kartu di atas siap dipakai saat datanya tersedia
- const judul=revTab===0?'Belum ada produk untuk dinilai':'Belum ada penilaian';
- const pesan=revTab===0?'Produk dari pesanan yang sudah selesai akan muncul di sini.':'Penilaian yang kamu berikan akan muncul di sini.';
- return `<div class="ulx-stat">${ulasanStat.map(([t,n])=>`<div><b>${n}</b><small>${t}</small></div>`).join('')}</div><div class="ulx-tabs">${['Belum Dinilai','Penilaian Saya'].map((t,i)=>`<button class="${i===revTab?'on':''}" data-rev="${i}">${t}</button>`).join('')}</div>${daftar.length?daftar.map(kartuUlasan).join(''):`<div class="ulx-kosong"><b>${judul}</b><p>${pesan}</p></div>`}`;
+let ulasanData=null, nilaiDraft=null;
+const IKON_ORANG='M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6';
+const namaUlasan=()=>{const p=getProfil();return p.username||p.nama||'Pengguna'};
+const tglUlasan=t=>{try{return new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch{return ''}};
+const kartuUlasan=(u,i)=>`<div class="ulx-kartu"><div class="ulx-head"><div class="ulx-ava">${line(IKON_ORANG,18)}</div><div><div class="ulx-nama">${esc(namaUlasan())}</div><div class="ulx-bint">${'★'.repeat(u.bintang)}${'☆'.repeat(5-u.bintang)}</div></div></div><div class="ulx-meta">${esc(tglUlasan(u.tanggal))}</div>${u.komentar?`<div class="ulx-komen">${esc(u.komentar)}</div>`:''}<div class="ulx-prod"><span>${esc(u.produk)}</span></div><div class="ulx-foot"><span>Membantu ${line('M7 10v10M14 4l-4 6v10h9.5a2 2 0 002-1.7l1.3-7A2 2 0 0021 10h-6z',16)}</span><button class="hf" data-ubahnilai="${i}">Perbarui</button></div></div>`;
+const kartuBelum=(b,i)=>`<div class="ulx-kartu"><div class="ulx-meta">${b.qty} barang · ${esc(tglUlasan(b.tanggal))}</div><div class="ulx-prod"><span>${esc(b.produk)}</span></div><div class="ulx-foot"><span></span><button class="hf" data-nilai="${i}">Beri Penilaian</button></div></div>`;
+const ulxKosong=(j,p)=>`<div class="ulx-kosong"><b>${j}</b><p>${p}</p></div>`;
+const ulxIsi=()=>{
+ if(!ulasanData)return '<div class="memuat">Memuat ulasan…</div>';
+ if(revTab===0)return ulasanData.belum.length?ulasanData.belum.map(kartuBelum).join(''):ulxKosong('Belum ada produk untuk dinilai','Produk dari pesanan yang sudah selesai akan muncul di sini.');
+ return ulasanData.sudah.length?ulasanData.sudah.map(kartuUlasan).join(''):ulxKosong('Belum ada penilaian','Penilaian yang kamu berikan akan muncul di sini.');
 };
+const ulasanBody=()=>{
+ const n=ulasanData?ulasanData.sudah.length:0;
+ const stat=[['Ulasan',n],['Koin Didapatkan',0],['Terbantu',0],['Dilihat',0]];
+ return `<div class="ulx-stat">${stat.map(([t,v])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><div class="ulx-tabs">${['Belum Dinilai','Penilaian Saya'].map((t,i)=>`<button class="${i===revTab?'on':''}" data-rev="${i}">${t}</button>`).join('')}</div>${ulxIsi()}`;
+};
+const ulasan=()=>`<div id="ulxBody">${ulasanBody()}</div>`;
+async function loadUlasan(){
+ const token=tokenMasuk();
+ if(!token||page!=='ulasan')return;
+ try{
+  const r=await fetch('/api/orders?aksi=ulasan',{headers:{Authorization:'Bearer '+token}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)return;
+  ulasanData={belum:d.belum||[],sudah:d.sudah||[]};
+  const box=$('ulxBody');if(box&&page==='ulasan')box.innerHTML=ulasanBody();
+ }catch{}
+}
+const tampilNilai=()=>{
+ const d=nilaiDraft;
+ dialog(`<h3>${esc(d.produk)}</h3><p style="margin-top:6px;color:#666">Bagaimana pendapatmu tentang produk ini?</p><div class="ulx-pilih">${[1,2,3,4,5].map(n=>`<button data-bint="${n}" class="${n<=d.bintang?'on':''}" aria-label="${n} bintang">★</button>`).join('')}</div><textarea id="u_kom" maxlength="500" placeholder="Ceritakan pengalamanmu (opsional)" style="width:100%;margin-top:10px;min-height:90px;border:1px solid var(--ln);border-radius:8px;padding:10px;font:inherit">${esc(d.komentar)}</textarea><p id="u_err" style="color:#c00;font-size:13px;margin-top:6px;min-height:16px"></p><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px"><button class="hf" data-close style="padding:9px 14px">Batal</button><button class="hf" data-kirimnilai style="background:var(--o);color:#fff;border-radius:8px;padding:9px 18px;font-weight:600">Kirim</button></div>`);
+};
+const bukaNilai=d=>{nilaiDraft={orderId:d.orderId,produk:d.produk,bintang:d.bintang||0,komentar:d.komentar||''};tampilNilai()};
+async function kirimNilai(){
+ const d=nilaiDraft;if(!d)return;
+ const err=$('u_err');
+ d.komentar=$('u_kom')?.value||'';
+ if(!d.bintang){if(err)err.textContent='Pilih bintang dulu ya.';return}
+ try{
+  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tokenMasuk()},body:JSON.stringify({aksi:'ulasan',orderId:d.orderId,produk:d.produk,bintang:d.bintang,komentar:d.komentar})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok){if(err)err.textContent=j.error||'Gagal menyimpan. Coba lagi.';return}
+  nilaiDraft=null;$('dlg').close();
+  await loadUlasan();
+ }catch{if(err)err.textContent='Koneksi bermasalah. Coba lagi.'}
+}
 const wishlist=()=>`<label class="search" style="margin:11px 15px;background:#f4f4f4;color:#666;height:37px">${line('M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',18)}<input id="wq" placeholder="Cari Wishlist disini" aria-label="Cari Wishlist"></label>`+(wish.length?`<div class="grid">${wish.map(card).join('')}</div>`:empty(sad,'Oops! Belum ada produk favorit','Kamu belum memiliki produk favorit, yuk tambahkan produk favoritmu?','Cari Produk'));
 const KCHK=on=>`<span class="kchk" style="background:${on?'var(--o)':'#fff'};border-color:${on?'var(--o)':'#bbb'}">${on?sv(d('M5 12.5l4.5 4.5L19 7',0,'#fff',3),'0 0 24 24',14):''}</span>`;
 function keranjang(){
@@ -1452,6 +1495,10 @@ else if('sandiok' in x){gantiSandi()}
 else if(x.eye){const el=document.getElementById(x.eye);if(el)el.type=el.type==='password'?'text':'password'}
 else if(x.beli){cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('keranjang')}
  else if(x.rev){revTab=+x.rev;render()}
+ else if(x.nilai!==undefined){const b=ulasanData&&ulasanData.belum[+x.nilai];if(b)bukaNilai({orderId:b.orderId,produk:b.produk})}
+ else if(x.ubahnilai!==undefined){const u=ulasanData&&ulasanData.sudah[+x.ubahnilai];if(u)bukaNilai({orderId:u.orderId,produk:u.produk,bintang:u.bintang,komentar:u.komentar})}
+ else if(x.bint!==undefined){if(nilaiDraft){nilaiDraft.komentar=$('u_kom')?.value||'';nilaiDraft.bintang=+x.bint;tampilNilai()}}
+ else if('kirimnilai' in x){kirimNilai()}
  else if('back' in x)go(stack.pop()||'home');
  else if(x.go){if(x.go!==page){stack.push(page);go(x.go)}else go(page)}
  else if(x.scroll)$(x.scroll).scrollIntoView({behavior:'smooth'});
@@ -1660,7 +1707,7 @@ async function loadPesanan(){
 // Setelah halaman chat atau pesanan dibuat ulang, isi bagian yang datanya dari server
 let timerPesanan=null;
 const renderTanpaData=render;
-render=function(){renderTanpaData();if(page==='chat'){pasangHeaderChat();loadChat();if(!timerChat)timerChat=setInterval(()=>{if(page==='chat'&&!document.hidden)loadChat();else if(page!=='chat'){clearInterval(timerChat);timerChat=null}},4000)}if(page==='pesanan'){loadPesanan();if(!timerPesanan)timerPesanan=setInterval(()=>{if(page==='pesanan'&&!document.hidden)loadPesanan();else if(page!=='pesanan'){clearInterval(timerPesanan);timerPesanan=null}},15000)}};
+render=function(){renderTanpaData();if(page==='chat'){pasangHeaderChat();loadChat();if(!timerChat)timerChat=setInterval(()=>{if(page==='chat'&&!document.hidden)loadChat();else if(page!=='chat'){clearInterval(timerChat);timerChat=null}},4000)}if(page==='ulasan')loadUlasan();if(page==='pesanan'){loadPesanan();if(!timerPesanan)timerPesanan=setInterval(()=>{if(page==='pesanan'&&!document.hidden)loadPesanan();else if(page!=='pesanan'){clearInterval(timerPesanan);timerPesanan=null}},15000)}};
 if(page==='chat')loadChat();if(page==='pesanan')loadPesanan();
 
 // Produk yang dikelola dari halaman admin ditambahkan setelah produk tetap

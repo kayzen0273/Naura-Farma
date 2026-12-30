@@ -144,3 +144,19 @@ revoke execute on function increment_stock(bigint, int) from public, anon, authe
 -- Username untuk profil (unik, tanpa huruf besar dibedakan)
 alter table users add column if not exists username text;
 create unique index if not exists users_username_unique on users (lower(username)) where username is not null;
+
+-- Ulasan produk dari pesanan yang sudah selesai (satu ulasan per produk per pesanan)
+create table if not exists reviews (
+  id           bigint generated always as identity primary key,
+  order_id     bigint not null references orders(id) on delete cascade,
+  phone        text not null,
+  product_name text not null,
+  rating       int not null check (rating between 1 and 5),
+  comment      text not null default '',
+  helpful      int not null default 0,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  unique (order_id, product_name)
+);
+create index if not exists reviews_phone_idx on reviews (phone);
+alter table reviews enable row level security;
