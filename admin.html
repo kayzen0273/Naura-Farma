@@ -209,7 +209,7 @@ const waktu=t=>new Date(t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateS
 const TOKEN=()=>localStorage.getItem('naura_token');
 let ME=null;
 
-const NAMA_FITUR={produk:'Kelola Produk',pesanan:'Pesanan Masuk',pelanggan:'Data Pelanggan',pengaturan:'Pengaturan Toko',chat:'Chat Customer',akses:'Role & Akses'};
+const NAMA_FITUR={produk:'Kelola Produk',pesanan:'Pesanan Masuk',pelanggan:'Data Pelanggan',pengaturan:'Pengaturan Toko',chat:'Chat Customer',pengumuman:'Pengumuman',akses:'Role & Akses'};
 const STATUS=['baru','diproses','dikirim','selesai','dibatalkan'];
 const LABEL_STATUS={baru:'Menunggu diproses',diproses:'Sedang dikemas',dikirim:'Sedang dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
 
@@ -265,8 +265,9 @@ function keluar(diam){
   document.getElementById('keluar').hidden=true;const who=document.getElementById('who');who.hidden=true;who.textContent='';
 }
 
-const JUDUL={produk:'Kelola produk',pesanan:'Pesanan masuk',pelanggan:'Data pelanggan',pengaturan:'Pengaturan toko',chat:'Chat customer',akses:'Role & akses',profil:'Profil saya'};
+const JUDUL={produk:'Kelola produk',pesanan:'Pesanan masuk',pelanggan:'Data pelanggan',pengaturan:'Pengaturan toko',chat:'Chat customer',akses:'Role & akses',pengumuman:'Pengumuman',profil:'Profil saya'};
 const IKON={
+  pengumuman:'<path d="M3 11v2a2 2 0 0 0 2 2h1l4 4V5L6 9H5a2 2 0 0 0-2 2z"/><path d="M16 8a5 5 0 0 1 0 8"/>',
   produk:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
   pesanan:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/>',
   pelanggan:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5 6.5-5s5.7 1.5 6.5 5M16 4.6a3.5 3.5 0 010 6.8M18 15c2 .6 3.2 2.2 3.5 5"/>',
@@ -308,7 +309,7 @@ async function buka(k){
   if(!k){isi.innerHTML='<div class="card">Tidak ada fitur yang aktif untuk akunmu.</div>';return}
   isi.innerHTML='<p class="muted">Memuat...</p>';
   try{
-    await ({produk:panelProduk,pesanan:panelPesanan,pelanggan:panelPelanggan,pengaturan:panelPengaturan,chat:panelChat,akses:panelAkses,profil:panelProfil})[k](isi);
+    await ({produk:panelProduk,pesanan:panelPesanan,pelanggan:panelPelanggan,pengaturan:panelPengaturan,chat:panelChat,pengumuman:panelPengumuman,akses:panelAkses,profil:panelProfil})[k](isi);
     labelKolom(isi);
   }catch(e){isi.innerHTML='<div class="card"><p class="msg err" style="display:block">'+esc(e.message)+'</p></div>'}
 }
@@ -399,6 +400,37 @@ const WARNA_STATUS={baru:'#2563eb',diproses:'#d97706',dikirim:'#7c3aed',selesai:
 function bukaStatus(id,cur){statusId=id;document.getElementById('mdlSub').textContent='Pesanan #'+id+' · sekarang: '+LABEL_STATUS[cur];document.getElementById('mdlOpsi').innerHTML=STATUS.map(s=>`<button class="mdl-opsi${s===cur?' on':''}" onclick="pilihStatus('${s}')"><span class="dot" style="background:${WARNA_STATUS[s]}"></span><span class="txt">${LABEL_STATUS[s]}</span><span class="cek"></span></button>`).join('');document.getElementById('modalStatus').hidden=false}
 function tutupStatus(){document.getElementById('modalStatus').hidden=true;statusId=null}
 async function pilihStatus(s){const id=statusId;tutupStatus();try{await kirimAksi('order_status',{id,status:s});const b=document.getElementById('st-'+id);if(b){b.textContent=LABEL_STATUS[s]+' ▾';b.setAttribute('onclick',`bukaStatus(${id},'${s}')`)}}catch(e){alert(e.message)}}
+
+// ===== Pengumuman (push ke aplikasi) =====
+let pengumumanKirim=false;
+async function panelPengumuman(isi){
+  const d=await aksi('announcements');
+  isi.innerHTML=`<div class="card"><h2>Kirim pengumuman</h2><p class="sub">Pengumuman dikirim sebagai notifikasi ke perangkat pengguna aplikasi yang sudah masuk.</p>
+  <form id="fPengumuman" onsubmit="kirimPengumuman(event)">
+    <label>Judul<input id="pjudul" maxlength="100" required></label>
+    <label style="display:block;margin-top:10px">Isi<textarea id="pisi" rows="3" maxlength="1000" required></textarea></label>
+    <p style="margin-top:12px"><button class="btn" type="submit" id="pkirim">Kirim pengumuman</button></p>
+  </form></div>
+  <div class="card"><h2>Riwayat</h2><div class="scroll"><table>
+  <tr><th>Waktu</th><th>Judul</th><th>Isi</th><th>Terkirim</th></tr>
+  ${d.announcements.map(p=>`<tr><td>${waktu(p.created_at)}</td><td>${esc(p.judul)}</td><td>${esc(p.isi)}</td><td>${p.terkirim}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Belum ada pengumuman.</td></tr>'}
+  </table></div></div>`;
+}
+async function kirimPengumuman(e){
+  e.preventDefault();
+  if(pengumumanKirim)return;
+  const judul=document.getElementById('pjudul').value.trim();
+  const isiTeks=document.getElementById('pisi').value.trim();
+  if(!confirm('Kirim pengumuman ini ke semua pengguna aplikasi?'))return;
+  const btn=document.getElementById('pkirim');
+  pengumumanKirim=true;btn.disabled=true;
+  try{
+    const r=await kirimAksi('announcement_send',{title:judul,body:isiTeks});
+    alert(`Terkirim ke ${r.berhasil} perangkat${r.gagal?`, gagal ${r.gagal}`:''}.`);
+    await buka('pengumuman');
+  }catch(err){alert(err.message)}
+  finally{pengumumanKirim=false;btn.disabled=false}
+}
 
 // ===== Pelanggan =====
 async function panelPelanggan(isi){
