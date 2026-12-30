@@ -1,5 +1,8 @@
 name: Build APK Android
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -42,3 +45,15 @@ jobs:
         with:
           name: naura-farma-apk
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Siapkan file APK untuk diunduh
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ../naura-farma.apk
+
+      - name: Terbitkan APK di halaman Rilis
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-terbaru
+          name: APK Terbaru Apotek Naura Farma
+          body: APK otomatis dari build terbaru. Unduh naura-farma.apk lalu pasang di HP Android.
+          files: naura-farma.apk
+          make_latest: true

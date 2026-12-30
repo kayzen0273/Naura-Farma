@@ -878,7 +878,7 @@ function akun(){
 ${ajakanBlk()}
 ${pesananSaya()}
 
-<h3 class="sec" style="font-family:Roboto">Akun</h3>${box([['Pengaturan Akun','orang','data-go="pengaturan"',belumLengkap()],['Wishlist','hati','data-go="wishlist"']])}
+<h3 class="sec" style="font-family:Roboto">Akun</h3>${box([['Pengaturan Akun','orang','data-go="pengaturan"',belumLengkap()],['Wishlist','hati','data-go="wishlist"'],['Unduh Aplikasi Android','kubus','data-unduh="1"']])}
 <h3 class="sec" style="font-family:Roboto">Bantuan</h3>${box([['Pusat Bantuan','headset','data-go="bantuan"'],['Sarankan Produk','kubus','data-info="Sarankan Produk"']])}
 <button class="hf" data-info="Logout" style="display:block;margin:30px auto 20px;color:#e8445a;font-weight:800;letter-spacing:1px">LOGOUT</button><p style="text-align:center;color:#777;padding-bottom:12px">Version 1.0.0</p>`}
 
@@ -1580,6 +1580,7 @@ else if('sandiok' in x){gantiSandi()}
 else if(x.eye){const el=document.getElementById(x.eye);if(el)el.type=el.type==='password'?'text':'password'}
 else if(x.beli){if(!masukSudah)minta('Kamu perlu masuk dulu untuk membeli produk.');else{cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('keranjang')}}
  else if(x.rev){revTab=+x.rev;render()}
+ else if('unduh' in x){window.location.href='https://github.com/kayzen0273/Naura-Farma/releases/latest/download/naura-farma.apk'}
  else if(x.nilai!==undefined){const b=ulasanData&&ulasanData.belum[+x.nilai];if(b)bukaNilai({orderId:b.orderId,produk:b.produk})}
  else if(x.ubahnilai!==undefined){const u=ulasanData&&ulasanData.sudah[+x.ubahnilai];if(u)bukaNilai({orderId:u.orderId,produk:u.produk,bintang:u.bintang,komentar:u.komentar})}
  else if(x.bint!==undefined){if(nilaiDraft){nilaiDraft.komentar=$('u_kom')?.value||'';nilaiDraft.bintang=+x.bint;tampilNilai()}}
