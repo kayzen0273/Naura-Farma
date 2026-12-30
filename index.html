@@ -103,7 +103,7 @@ main .co .item .knama,main .co .item .ph{font-size:13.5px;line-height:18px}
 .ulx-bint{color:#ffb400;letter-spacing:2px;font-size:14px}
 .ulx-meta{color:var(--mu);font-size:13px;margin:8px 0 4px}
 .ulx-prod{display:flex;gap:10px;align-items:center;background:#f7f8fa;border-radius:8px;padding:8px;margin-top:8px}
-.ulx-prod img{width:52px;height:52px;object-fit:cover;border-radius:6px;background:#fff;flex:0 0 auto}
+.ulx-prod img{width:64px;height:64px;object-fit:cover;border-radius:6px;background:#fff;flex:0 0 auto}
 .ulx-prod span{font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ulx-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--mu);font-size:14px}
 .ulx-foot button{border:1px solid var(--o);background:#fff;color:var(--o);border-radius:8px;padding:7px 14px;font-weight:600;font-family:inherit;cursor:pointer}
@@ -836,8 +836,10 @@ let ulasanData=null, nilaiDraft=null;
 const IKON_ORANG='M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6';
 const namaUlasan=()=>{const p=getProfil();return p.username||p.nama||'Pengguna'};
 const tglUlasan=t=>{try{return new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch{return ''}};
-const kartuUlasan=(u,i)=>`<div class="ulx-kartu"><div class="ulx-head"><div class="ulx-ava">${line(IKON_ORANG,18)}</div><div><div class="ulx-nama">${esc(namaUlasan())}</div><div class="ulx-bint">${'★'.repeat(u.bintang)}${'☆'.repeat(5-u.bintang)}</div></div></div><div class="ulx-meta">${esc(tglUlasan(u.tanggal))}</div>${u.komentar?`<div class="ulx-komen">${esc(u.komentar)}</div>`:''}<div class="ulx-prod"><span>${esc(u.produk)}</span></div><div class="ulx-foot"><span>Membantu ${line('M7 10v10M14 4l-4 6v10h9.5a2 2 0 002-1.7l1.3-7A2 2 0 0021 10h-6z',16)}</span><button class="hf" data-ubahnilai="${i}">Perbarui</button></div></div>`;
-const kartuBelum=(b,i)=>`<div class="ulx-kartu"><div class="ulx-meta">${b.qty} barang · ${esc(tglUlasan(b.tanggal))}</div><div class="ulx-prod"><span>${esc(b.produk)}</span></div><div class="ulx-foot"><span></span><button class="hf" data-nilai="${i}">Beri Penilaian</button></div></div>`;
+const kartuUlasan=(u,i)=>`<div class="ulx-kartu"><div class="ulx-head"><div class="ulx-ava">${line(IKON_ORANG,18)}</div><div><div class="ulx-nama">${esc(namaUlasan())}</div><div class="ulx-bint">${'★'.repeat(u.bintang)}${'☆'.repeat(5-u.bintang)}</div></div></div><div class="ulx-meta">${esc(tglUlasan(u.tanggal))}</div>${u.komentar?`<div class="ulx-komen">${esc(u.komentar)}</div>`:''}${ulxProduk(u.produk)}<div class="ulx-foot"><span>Membantu ${line('M7 10v10M14 4l-4 6v10h9.5a2 2 0 002-1.7l1.3-7A2 2 0 0021 10h-6z',16)}</span><button class="hf" data-ubahnilai="${i}">Perbarui</button></div></div>`;
+const kartuBelum=(b,i)=>`<div class="ulx-kartu"><div class="ulx-meta">${b.qty} barang · ${esc(tglUlasan(b.tanggal))}</div>${ulxProduk(b.produk)}<div class="ulx-foot"><span></span><button class="hf" data-nilai="${i}">Beri Penilaian</button></div></div>`;
+const gambarProduk=n=>{const p=P.find(x=>x[0]===n);return p&&p[2]?p[2]:""};
+const ulxProduk=n=>{const g=gambarProduk(n);return `<div class="ulx-prod">${g?`<img src="${esc(g)}" alt="">`:""}<span>${esc(n)}</span></div>`};
 const ulxKosong=(j,p)=>`<div class="ulx-kosong"><b>${j}</b><p>${p}</p></div>`;
 const ulxIsi=()=>{
  if(!ulasanData)return '<div class="memuat">Memuat ulasan…</div>';
