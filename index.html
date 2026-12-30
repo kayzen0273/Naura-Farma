@@ -594,19 +594,8 @@ const ALAMAT = 'Jl. Raya Pantura Kertasemaya, depan Puskesmas, Indramayu';
 const FOTO_TOKO = '/assets/img/30c8d36056.jpg', LOGO = '/assets/img/6e5031b39e.png';
 const KONTAK = {email:'(isi email toko)', wa:'(isi nomor WhatsApp)'};
 // [nama, harga, foto, harga coret, label baru]
-const P = [
- /*0*/['Betadine Mouthwash & Gargle 190 ml',48500,'/assets/img/2d3bea3064.jpg'],
- /*1*/['Sterimar Nose Hygiene And Comfort Nasal Spray',183700,'/assets/img/20b075e41f.jpg'],
- /*2*/['New Lungene Swab Antigen Rapid Test isi 5',102500,'/assets/img/679aa2fffc.jpg'],
- /*3*/['Banana Boat Simply Protect Aqua Daily Moisture',186000,'/assets/img/3a4c08c1ba.jpg'],
- /*4*/['Accu-Fine Pen Needle 32G 4 mm',3290,'/assets/img/b0b1756398.jpg',32900,true],
- /*5*/['Sterimar Nose Prone To Cold Nasal Spray 50 ml',185000,'/assets/img/92a2667353.jpg',0,true],
- /*6*/['DHC Vitamin C + B2 14 Capsules',40500,'/assets/img/64112ccc86.jpg',0,true],
- /*7*/['Cetaphil Gentle Skin Cleanser 1000 ml',404400,'/assets/img/8bc3395664.jpg'],
- /*8*/['Bio Oil 200 ml',395000,'/assets/img/6b4e7c6eae.jpg'],
- /*9*/['Cetaphil Gentle Skin Cleanser 500 ml',287000,'/assets/img/7402caa79a.jpg']
-];
-const SECTIONS = {rek:['Rekomendasi Untukmu',[0,1,2,3]], baru:['Ada Yang Baru Loh',[4,5,6]], laris:['Produk Terlaris Kami',[7,8,9]]};
+const P = [];
+const SECTIONS = {rek:['Rekomendasi Untukmu',[]], baru:['Ada Yang Baru Loh',[]], laris:['Produk Terlaris Kami',[]]};
 
 const $ = id => document.getElementById(id);
 const B='#2384c6', O='#f57f22', W='#fff', S='#8fd0f7', L='#ffb066';
@@ -704,7 +693,7 @@ const HARGA={
 const daftarHarga=k=>{const [n,l]=HARGA[k];return `<div class="about"><h3 style="margin-top:30px">Daftar Harga ${n} di ${TOKO}</h3><table class="harga"><tr><th>Nama</th><th>Harga</th></tr>${l.map(([a,h])=>`<tr><td><button data-info="${a}">${a}</button></td><td>${rp(h)}</td></tr>`).join('')}</table></div>`};
 
 // ===== OBAT DIABETES: [nama, harga, warna kemasan, stok habis] =====
-const DIABETES=[['Amaryl 3 mg',17000,'#e0b23a',1,'★ 5.0 | Terjual 551'],['Forxiga 5 mg',30500,'#1f8fd0',1,'★ 5.0 | Terjual 919'],['Metformin 500 mg Hexp',400,'#17b3d1',1,'★ 5.0 | Terjual 156,4k'],['Gludepatic 500 mg',8000,'#3f8f6b',1,'★ 5.0 | Terjual 1,3k'],['Renabetic 5 mg',425,'#7d8fb3',0,''],['Sansulin Rapid Dispopen 100 IU Injection 3 ml',245000,'#8a5fb0',0,''],['Sansulin Log-G Dispopen 100 IU Injection 3 ml',280000,'#5f7fc0',0,''],['Tresiba Flex Touch 100 UI Injection 3 ml',393600,'#9ab52c',1,''],['Actos 15 mg',10800,'#e5b800',0,'★ 5.0'],['Forxiga 10 mg',29100,'#d8492f',0,'★ 5.0'],['Acarbose 100 mg Dexa',2400,'#1c9a94',0,'★ 5.0'],['Amaryl 1 mg',5800,'#d9566a',0,'★ 5.0'],['Glucophage XR 500 mg',4000,'#e8812b',0,'★ 5.0'],['Diamicron MR 60 mg',11400,'#f0a400',0,'★ 5.0'],['Amadiab 3 mg',10200,'#e07b20',1,'★ 5.0'],['Janumet 50 mg/1000 mg',13800,'#4bb4c4',0,'★ 5.0']];
+const DIABETES=[];
 const kemasan=(n,w)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 130" font-family="Arial"><rect x="8" y="12" width="134" height="58" rx="4" fill="#fff" stroke="#ccc"/><rect x="8" y="12" width="12" height="58" fill="${w}"/><text x="28" y="38" font-size="14" font-weight="700" fill="#222">${n.split(' ')[0]}</text><text x="28" y="56" font-size="11" fill="${w}">${n.split(' ').slice(1,4).join(' ')}</text><rect x="20" y="78" width="110" height="44" rx="6" fill="#dfe3e8"/>${[0,1,2,3,4].map(x=>[90,110].map(y=>`<circle cx="${35+x*20}" cy="${y}" r="7" fill="#fff" stroke="${w}"/>`).join('')).join('')}</svg>`);
 const OD=DIABETES.map(([n,h,w,habis,sub])=>P.push([n,h,kemasan(n,w),0,false,{rx:true,habis:!!habis,ongkir:true,sub}])-1);
 let urut='', semuaObat=false;
@@ -726,7 +715,7 @@ const GROUPS={'Ethical':[['resep','Obat Resep'],['tools','Tools & Supplies'],['c
  'Food Supplement':[['vitamin','Vitamin & Supplement'],['suplemen','Bahan'],['herbal','Herbal & Nutrition']],
  'Food & Beverages':[['food','Food & Beverages']]};
 // barang per kategori (nomor urut di P)
-const INCAT={otc:[0,1,5],covid:[2],tools:[4],diabetes:[4],face:[7,9],beauty:[3,8],vitamin:[6],lips:[0]};
+const INCAT={otc:[],covid:[],tools:[],diabetes:[],face:[],beauty:[],vitamin:[],lips:[]};
 
 let cart={}, cartNama={}, wish=[], query='', qraw='', revTab=0, masukSudah=false;
 let alamat=null, daftarAlamat=[], alamatIdx=-1, editIdx=null, profil=null, lokasiIzin=false, metode='kirim', kurir=null, bayar=null;
@@ -763,7 +752,7 @@ function footer(){return `<footer><div class="fr"><h2>${TOKO}</h2><button class=
 
 function home(){
  if(query){const f=P.map((p,i)=>i).filter(i=>P[i][0].toLowerCase().includes(query));return head('Hasil pencarian')+(f.length?`<div class="grid">${f.map(card).join('')}</div>`:'<p style="padding:0 15px">Barang tidak ditemukan.</p>')}
- const sec=k=>head(SECTIONS[k][0],'list/'+k)+`<div class="rail">${SECTIONS[k][1].map(card).join('')}</div>`;
+ const sec=k=>!SECTIONS[k]||!SECTIONS[k][1].length?'':head(SECTIONS[k][0],'list/'+k)+`<div class="rail">${SECTIONS[k][1].map(card).join('')}</div>`;
  return `<section class="hero"><img src="${FOTO_TOKO}" alt="Tampak depan ${TOKO}"><div><h1>Selamat datang<br>di Apotek<br>Naura Farma</h1><p>Temukan obat, vitamin, dan kebutuhan kesehatan keluarga kamu. Belanja mudah, aman, dan diantar cepat.</p><button class="btn hf" data-scroll="rek">Mulai Belanja</button></div></section>
  <nav class="cats">${CATS.map(([k,n],i)=>`<button class="cat" data-go="${k==='semua'?'kategori':'cat/'+k}">${ico(k,i<2?'red':'')}${n}</button>`).join('')}</nav>
  <div id="rek">${sec('rek')}</div>${sec('baru')}${sec('laris')}${SECTIONS.toko?sec('toko'):''}
@@ -808,7 +797,7 @@ const pesananSaya=()=>`<div class="psaya"><div class="pshd"><b>Pesanan Saya</b><
 const TAB_PESANAN=[['Semua',null],['Belum Bayar',['baru']],['Dikemas',['diproses']],['Dikirim',['dikirim']],['Selesai',['selesai']],['Pembatalan',['dibatalkan']]];
 const ilustrasiKosong=`<svg viewBox="0 0 200 160" width="170" height="136" aria-hidden="true"><circle cx="100" cy="82" r="62" fill="#ececec"/><rect x="62" y="38" width="76" height="92" rx="6" fill="#fff" stroke="#e9c46a" stroke-width="6"/><rect x="82" y="28" width="36" height="16" rx="5" fill="#7fb8b0"/><g fill="#e5e5e5"><rect x="74" y="60" width="10" height="10"/><rect x="74" y="80" width="10" height="10"/><rect x="74" y="100" width="10" height="10"/></g><g stroke="#e5e5e5" stroke-width="5" stroke-linecap="round"><path d="M92 65h30M92 85h30M92 105h22"/></g><path d="M118 118l30-30 8 8-30 30-12 3z" fill="#7fb8b0"/><path d="M148 88l8-8 8 8-8 8z" fill="#e9c46a"/></svg>`;
 const pesanan=()=>`<div class="rtabs rtabs-geser hf">${TAB_PESANAN.map(([t],i)=>`<button class="${i===pesananTab?'on':''}" data-pesanan="${i}">${t}</button>`).join('')}</div><div id="daftarPesanan"></div><div id="kosongPesanan" class="kosong">${ilustrasiKosong}<p class="kosong-j">Belum ada pesanan</p><p class="kosong-s">Pesanan dengan status ini akan muncul di sini.</p></div>${rekomendasiPesanan()}`;
-const rekomendasiPesanan=()=>{const ids=(SECTIONS.rek?SECTIONS.rek[1]:[0,1,2,3]).slice(0,6);return `<div class="sisip"><span></span><b>Kamu mungkin juga suka</b><span></span></div><div class="grid">${ids.map(card).join('')}</div>`};
+const rekomendasiPesanan=()=>{const ids=(SECTIONS.rek?SECTIONS.rek[1]:[]).slice(0,6);if(!ids.length)return '';return `<div class="sisip"><span></span><b>Kamu mungkin juga suka</b><span></span></div><div class="grid">${ids.map(card).join('')}</div>`};
 const nomorWA=()=>KONTAK.wa.replace(/\D/g,'').replace(/^0/,'62');
 const TANYA_CHAT=['Apakah obat ini tersedia?','Saya mau tanya soal resep','Kapan pesanan saya dikirim?'];
 const chatPage=()=>`<div class="chat"><div class="cbanner"><i>!</i><span>Pesan kamu akan diteruskan ke tim apotek. Balasan akan muncul di sini.</span></div><div class="cwrap" id="riwayatChat"><div class="crow"><div class="bub2"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div></div><div class="cwrap"><div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div></div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off"><button class="hf">Kirim</button></form></div>`;
