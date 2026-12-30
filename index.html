@@ -1487,7 +1487,7 @@ document.addEventListener('click',e=>{
  else if('lebih' in x){semuaObat=true;render()}
  else if('filter' in x)dialog('<h3>Urutkan</h3>'+[['','Paling sesuai'],['murah','Harga terendah'],['mahal','Harga tertinggi'],['tersedia','Hanya yang tersedia']].map(([v,t])=>`<button data-urut="${v}" style="display:block;padding:8px 0;${v===urut?'color:var(--o);font-weight:700':''}">${t}</button>`).join(''));
  else if('urut' in x){urut=x.urut;$('dlg').close();render()}
- else if(x.add){cart[x.add]=(cart[x.add]||0)+1;save();render();b.textContent='Ditambahkan ✓'}
+ else if(x.add){if(!masukSudah)minta('Kamu perlu masuk dulu untuk menambahkan produk ke keranjang.');else{cart[x.add]=(cart[x.add]||0)+1;save();render();b.textContent='Ditambahkan ✓'}}
  else if(x.wish){const i=+x.wish;wish=wish.includes(i)?wish.filter(v=>v!==i):[...wish,i];save();render()}
  else if(x.q){cart[x.q]+=+x.n;if(cart[x.q]<=0)delete cart[x.q];save();render()}
  else if('wilayah' in x){bukaWilayah()}
@@ -1540,7 +1540,7 @@ else if(x.kelamin){getProfil().kelamin=x.kelamin;save();render()}
 else if('psimpan' in x){simpanProfil()}
 else if('sandiok' in x){gantiSandi()}
 else if(x.eye){const el=document.getElementById(x.eye);if(el)el.type=el.type==='password'?'text':'password'}
-else if(x.beli){cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('keranjang')}
+else if(x.beli){if(!masukSudah)minta('Kamu perlu masuk dulu untuk membeli produk.');else{cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('keranjang')}}
  else if(x.rev){revTab=+x.rev;render()}
  else if(x.nilai!==undefined){const b=ulasanData&&ulasanData.belum[+x.nilai];if(b)bukaNilai({orderId:b.orderId,produk:b.produk})}
  else if(x.ubahnilai!==undefined){const u=ulasanData&&ulasanData.sudah[+x.ubahnilai];if(u)bukaNilai({orderId:u.orderId,produk:u.produk,bintang:u.bintang,komentar:u.komentar})}
