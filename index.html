@@ -1339,7 +1339,14 @@ const KM_PER_UNIT=0.005;
 function kurirGratis(){return !!alamat&&/^kertasemaya$/i.test((alamat.kec||'').trim())}
 const kmTxt=km=>km.toFixed(1).replace('.',',')+' km';
 const jarakTxt=km=>'Jarak dari apotek: '+kmTxt(km);
-function go(p){if(p!=='bayar')pilihanBayar=null;if(p==='masuk')lgView='splash';hapusIdx=null;kodeOpen=false;if(p!=='alamat'&&p!=='pinpoint'&&p!=='wilayah'){editIdx=null;alamatDraft=null}page=p;query='';qraw='';semuaObat=false;try{history.replaceState(null,'','#'+p.replace('/','-'))}catch{}render();scrollTo(0,0)}
+// Riwayat halaman: setiap pindah halaman dicatat, supaya tombol kembali HP kembali ke halaman sebelumnya
+let hist=[], lewatPopstate=false;
+const hashHalaman=()=>location.hash.slice(1).replace('-','/')||'home';
+function go(p){if(p!=='bayar')pilihanBayar=null;if(p==='masuk')lgView='splash';hapusIdx=null;kodeOpen=false;if(p!=='alamat'&&p!=='pinpoint'&&p!=='wilayah'){editIdx=null;alamatDraft=null}page=p;query='';qraw='';semuaObat=false;
+ const hash='#'+p.replace('/','-');
+ if(hist.length>1&&hist[hist.length-2]===p){hist.pop();lewatPopstate=true;try{history.back()}catch{}}
+ else if(hist[hist.length-1]!==p){hist.push(p);try{history.pushState(null,'',hash)}catch{}}
+ render();scrollTo(0,0)}
 const stack=[];
 const dialog=html=>{$('dlg').className='';$('dBody').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()};
 function detail(i){const f=P[i][5]||{};dialog(`${f.rx?'<p style="color:#c0362c;font-weight:700">Obat keras: wajib resep dokter, diverifikasi apoteker.</p>':''}<img src="${P[i][2]}" alt="" style="display:block;margin:auto;height:170px;max-width:100%;object-fit:contain"><p style="margin-top:12px">${P[i][0]}</p><h3>${rp(P[i][1])}</h3><p style="display:flex;gap:8px;margin-top:12px"><button class="btn hf" ${f.habis?'disabled style="background:#c8c9cd"':`data-add="${i}"`}>${f.habis?'Stok Habis':'+ Keranjang'}</button><button class="btn hf" data-wish="${i}" style="background:var(--b)">${wish.includes(i)?'♥ Tersimpan':'♡ Wishlist'}</button></p>`)}
@@ -1515,7 +1522,15 @@ document.addEventListener('input',e=>{
  if(e.target.id==='hq')document.querySelectorAll('.faq').forEach(k=>k.hidden=!k.textContent.toLowerCase().includes(v));
 });
 const fromHash=(awal)=>{let p=location.hash.slice(1).replace('-','/')||'home';if(awal&&p==='masuk')p='home';page=p;render();scrollTo(0,0)};
-addEventListener('hashchange',()=>fromHash(false));fromHash(true);
+// Tombol kembali browser/HP
+addEventListener('popstate',()=>{
+ if(lewatPopstate){lewatPopstate=false;return}
+ const p=hashHalaman();
+ if(hist.length>1&&hist[hist.length-2]===p)hist.pop();else hist=[p];
+ page=p;query='';qraw='';render();scrollTo(0,0);
+});
+fromHash(true);
+hist=[page];
 
 // ===== Pesanan, chat, dan data toko dari server =====
 const tokenMasuk=()=>{try{return localStorage.getItem('naura_token')}catch{return null}};
