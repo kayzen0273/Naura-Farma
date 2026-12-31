@@ -1176,6 +1176,25 @@ async function pinOk(){
  if(alamatDraft&&peta){const c=peta.getCenter();alamatDraft.koor=[c.lat,c.lng];alamatDraft.jarak=ruteKm!=null?ruteKm:pinJarak();await isiAlamatDariPeta(c.lat,c.lng)}
  else if(alamatDraft)alamatDraft.jarak=ruteKm!=null?ruteKm:pinJarak();
  go(stack.pop()||'alamat');
+ cekKecamatanSetelahIsi();
+}
+// Setelah lokasi diisi, kalau kecamatan belum terisi dari peta, langsung minta diisi
+function cekKecamatanSetelahIsi(){
+ if(alamatDraft&&!(alamatDraft.kec||'').trim())setTimeout(bukaModalKecamatan,350);
+}
+// Dipanggil saat alamat mau disimpan tapi kecamatan belum terisi otomatis
+function bukaModalKecamatan(){
+ dialog(`<h3>Isi kecamatan</h3><p style="margin-top:8px;font-size:14px;color:#555">Kecamatan belum terisi otomatis. Isi dulu supaya kurir mudah menemukan alamatmu.</p>
+ <input id="kecIsi" maxlength="60" placeholder="Nama kecamatan" style="width:100%;margin-top:12px;height:42px;border:1px solid #ccc;border-radius:8px;padding:0 10px;font-size:15px;box-sizing:border-box">
+ <button id="kecSimpan" style="margin-top:12px;width:100%;height:44px;border:0;border-radius:8px;background:#f57c20;color:#fff;font-size:15px;font-weight:700">Simpan kecamatan</button>`);
+ const i=document.getElementById('kecIsi');
+ document.getElementById('kecSimpan').onclick=()=>{
+  const nilai=namaWil(i.value.trim());
+  if(!nilai){i.style.borderColor='#e53935';i.focus();return}
+  if(alamatDraft)alamatDraft.kec=nilai;
+  $('dlg').close();
+  document.querySelector('[data-simpan]')?.click();
+ };
 }
 function syncDraftDariForm(){
  if(!alamatDraft)return;
@@ -1553,6 +1572,7 @@ document.addEventListener('click',e=>{
    try{if(alamatDraft){alamatDraft.koor=[pos.coords.latitude,pos.coords.longitude];await isiAlamatDariPeta(pos.coords.latitude,pos.coords.longitude)}}
    finally{sembunyiLoading()}
    go(stack.pop()||'alamat');
+   cekKecamatanSetelahIsi();
   },()=>{sembunyiLoading();dialog('<h3>Lokasi tidak tersedia</h3><p style="margin-top:8px">Izinkan akses lokasi di pengaturan browser.</p>')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
  }
  else if('simpan' in x){
@@ -1569,6 +1589,7 @@ document.addEventListener('click',e=>{
   else{const f=document.getElementById(kosong[0]);f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}
  }
  else if(!d.koor){dialog('<h3>Tandai lokasi dulu</h3><p style="margin-top:8px">Tandai lokasi alamat di peta atau pakai lokasi saat ini, supaya kurir bisa menemukan tujuan.</p>')}
+  else if(!(d.kec||'').trim()){bukaModalKecamatan()}
   else{const na={label:d.label||'Rumah',nama:v('a_nama'),telp:v('a_telp'),detail:v('a_detail'),patokan:v('a_patokan'),kota:d.kota,kec:d.kec||'',prov:d.prov||'',kel:d.kel||'',pos:d.pos||'',jarak:d.jarak,koor:d.koor||null};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
 }
 else if('pinok' in x){pinOk()}
