@@ -17,27 +17,21 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // Kunci tetap dari GitHub Secrets (diset oleh CI). Tanpa secret, build memakai kunci debug seperti biasa.
+    // Kunci tetap untuk tanda tangan APK, supaya update bisa dipasang tanpa uninstall.
     signingConfigs {
         release {
-            if (System.getenv("ANDROID_KEYSTORE_PATH")) {
-                storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
-                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-            }
+            storeFile file('keystore/naura-release.keystore')
+            storePassword '19d3ea26ba91436169a56b0a8d97bf83'
+            keyAlias 'naura'
+            keyPassword '19d3ea26ba91436169a56b0a8d97bf83'
         }
     }
     buildTypes {
         debug {
-            if (System.getenv("ANDROID_KEYSTORE_PATH")) {
-                signingConfig signingConfigs.release
-            }
+            signingConfig signingConfigs.release
         }
         release {
-            if (System.getenv("ANDROID_KEYSTORE_PATH")) {
-                signingConfig signingConfigs.release
-            }
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
