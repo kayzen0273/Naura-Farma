@@ -1848,12 +1848,13 @@ function lacakHtml(o){
  const selesai=o.status==='selesai';
  const dikirimSekarang=o.status==='dikirim'||selesai;
  const titik=(on)=>`<div style="width:12px;height:12px;border-radius:50%;background:${on?'#1f9a8a':'#cfd8dc'}"></div>`;
+ const tahapLacak=[['Sedang Dikirim',dikirimSekarang],['Menuju Alamatmu',dikirimSekarang],['Pesanan Tiba',selesai]];
  const progres=kirim&&o.status!=='dibatalkan'?`<div style="background:#fff;padding:18px 26px 14px;margin-top:6px">
    <div style="position:relative;display:flex;justify-content:space-between;align-items:center">
      <div style="position:absolute;left:6px;right:6px;top:50%;height:3px;margin-top:-1.5px;background:#cdeee8"></div>
-     ${titik(true)}${selesai?`<div style="width:24px;height:24px;border-radius:50%;background:#1f9a8a;color:#fff;font-size:13px;line-height:24px;text-align:center;position:relative">✓</div>`:titik(false)}
+     ${tahapLacak.map(([t,on],i)=>i===2&&selesai?`<div style="width:24px;height:24px;border-radius:50%;background:#1f9a8a;color:#fff;font-size:13px;line-height:24px;text-align:center;position:relative">✓</div>`:`<div style="width:12px;height:12px;border-radius:50%;background:${on?'#1f9a8a':'#cfd8dc'};position:relative"></div>`).join('')}
    </div>
-   <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#555"><span>Sedang Dikirim</span><span style="color:${selesai?'#1f9a8a':'#999'}">Pesanan Tiba</span></div></div>`:'';
+   <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px">${tahapLacak.map(([t,on])=>`<span style="color:${on?'#333':'#999'}">${t}</span>`).join('')}</div></div>`:'';
  const fotoPertama=(o.items||[])[0];
  const pr=fotoPertama?P.find(p=>p[0]===fotoPertama.name):null;
  const foto=pr?pr[2]:'';
