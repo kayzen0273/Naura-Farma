@@ -179,16 +179,20 @@ module.exports = async (req, res) => {
         const judul = String(b.title || '').trim().slice(0, 100);
         const isi = String(b.body || '').trim().slice(0, 1000);
         if (!judul || !isi) return kirim(res, 400, { ok: false, error: 'Judul dan isi wajib diisi' });
+        // Link opsional: alamat web (https://...) atau halaman aplikasi (contoh: pesanan, promo, cat/obat)
+        const link = String(b.link || '').trim().slice(0, 300);
+        const linkValid = !link || /^https:\/\/[^\s]+$/.test(link) || /^[a-z]+(\/[A-Za-z0-9_-]{1,80})?$/.test(link);
+        if (!linkValid) return kirim(res, 400, { ok: false, error: 'Link tidak valid. Pakai https://... atau nama halaman aplikasi' });
         const perangkat = await db('GET', 'push_tokens', { query: '?select=token' });
         const tokens = [...new Set(perangkat.map(p => p.token))];
         if (!tokens.length) return kirim(res, 400, { ok: false, error: 'Belum ada perangkat terdaftar' });
-        const hasil = await kirimPush(tokens, judul, isi);
+        const hasil = await kirimPush(tokens, judul, isi, link ? { link } : undefined);
         if (hasil.tidakValid.length) {
           const daftar = hasil.tidakValid.map(t => `"${q(t)}"`).join(',');
           await db('DELETE', 'push_tokens', { query: `?token=in.(${daftar})`, prefer: 'return=minimal' });
         }
         await db('POST', 'pengumuman', {
-          body: { judul, isi, dibuat_oleh: me.phone, terkirim: hasil.berhasil },
+          body: { judul, isi, link: link || null, dibuat_oleh: me.phone, terkirim: hasil.berhasil },
           prefer: 'return=minimal',
         });
         return kirim(res, 200, { ok: true, berhasil: hasil.berhasil, gagal: hasil.gagal, perangkatDihapus: hasil.tidakValid.length });

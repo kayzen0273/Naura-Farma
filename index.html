@@ -1939,6 +1939,21 @@ if(page==='chat')loadChat();if(page==='pesanan')loadPesanan();
 // Hanya berjalan di aplikasi native (Capacitor). Di browser biasa semua fungsi ini diam.
 let tokenPushTerakhir=null;
 const plugPush=()=>{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()?c.Plugins.PushNotifications:null};
+// Notifikasi pengumuman: ketuk notifikasi -> buka link tujuan (web di browser, atau halaman di aplikasi)
+const HALAMAN_LINK=['cat','list','sub','rincian','lacak'];
+function bukaLinkPengumuman(link){
+  if(!link)return;
+  if(/^https:\/\//.test(link)){const c=window.Capacitor;if(c&&c.Plugins&&c.Plugins.Browser)c.Plugins.Browser.open({url:link});else window.open(link,'_blank');return}
+  let halaman=String(link).replace(/^#/,'');
+  const kunci=halaman.split('/')[0];
+  if(!(PAGES[kunci]||HALAMAN_LINK.includes(kunci)))halaman='home';
+  stack.push(page);
+  go(halaman);
+}
+async function pasangLinkPengumuman(){
+  const pl=plugPush();if(!pl)return;
+  try{await pl.addListener('pushNotificationActionPerformed',ev=>bukaLinkPengumuman(ev&&ev.notification&&ev.notification.data&&ev.notification.data.link))}catch{}
+}
 async function simpanTokenPush(token,hapus){
   const sesi=tokenMasuk();if(!sesi||!token)return;
   await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sesi},body:JSON.stringify({perangkat:{token,platform:'android',hapus}})}).catch(()=>{});
@@ -1960,6 +1975,7 @@ function batalPush(){
   tokenPushTerakhir=null;
 }
 setTimeout(daftarPush,1500);
+setTimeout(pasangLinkPengumuman,1000);
 
 // ===== Cek pembaruan aplikasi (Android) =====
 // Kalau ada APK yang lebih baru di release, tampilkan modal. APK diunduh lewat browser, lalu pasang sendiri.
