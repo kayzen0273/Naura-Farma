@@ -1218,6 +1218,7 @@ function alamatForm(){
   <div class="akartu"><button class="cari hf" data-go="pinpoint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg><span>Cari alamatmu di sini</span></button></div>
   <div class="akartu"><h3 class="judul">Alamat</h3>
   <button class="wilayah hf" data-wilayah><span class="wtxt">${wilayah?`<small>Provinsi, Kota, Kecamatan, Kode Pos</small><span class="wval">${[a.prov,a.kota,a.kec,a.pos].filter(Boolean).map(esc).join('<br>')}</span>`:'<span class="kosong">Provinsi, Kota, Kecamatan, Kode Pos</span>'}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  ${fld('a_kec','Kecamatan',a.kec,'Nama Kecamatan')}
   ${fld('a_detail','Nama Jalan, Gedung, No. Rumah',a.detail,'Nama Jalan, Gedung, No. Rumah')}
   ${fld('a_patokan','Detail Lainnya',a.patokan,'Detail Lainnya (Cth: Blok / Unit No., Patokan)')}
   </div>
@@ -1524,7 +1525,7 @@ function copyText(t,btn,label){
  const fallback=()=>{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()};
  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fallback)}else fallback()}catch(e){fallback()}
 }
-document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('.fld.salah');if(f&&e.target.value.trim())f.classList.remove('salah');const sb=document.querySelector('[data-simpan]');if(sb)sb.classList.toggle('mati',!(alamatDraft&&alamatDraft.kota)||['a_detail','a_nama','a_telp'].some(id=>{const el=document.getElementById(id);return el&&!el.value.trim()}))});
+document.addEventListener('input',e=>{if(e.target.id==='a_kec'&&alamatDraft)alamatDraft.kec=e.target.value.trim();const f=e.target.closest&&e.target.closest('.fld.salah');if(f&&e.target.value.trim())f.classList.remove('salah');const sb=document.querySelector('[data-simpan]');if(sb)sb.classList.toggle('mati',!(alamatDraft&&alamatDraft.kota)||['a_detail','a_nama','a_telp'].some(id=>{const el=document.getElementById(id);return el&&!el.value.trim()}))});
 document.addEventListener('click',e=>{
  const lc=e.target.closest('[data-lacak]');if(lc){stack.push(page);go('lacak/'+lc.dataset.lacak);return}
  const rc=e.target.closest('[data-rincian]');if(rc){stack.push(page);go('rincian/'+rc.dataset.rincian);return}
@@ -1569,7 +1570,7 @@ document.addEventListener('click',e=>{
   else{const f=document.getElementById(kosong[0]);f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}
  }
  else if(!d.koor){dialog('<h3>Tandai lokasi dulu</h3><p style="margin-top:8px">Tandai lokasi alamat di peta atau pakai lokasi saat ini, supaya kurir bisa menemukan tujuan.</p>')}
-  else{const na={label:d.label||'Rumah',nama:v('a_nama'),telp:v('a_telp'),detail:v('a_detail'),patokan:v('a_patokan'),kota:d.kota,kec:d.kec||'',prov:d.prov||'',kel:d.kel||'',pos:d.pos||'',jarak:d.jarak,koor:d.koor||null};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
+  else{const na={label:d.label||'Rumah',nama:v('a_nama'),telp:v('a_telp'),detail:v('a_detail'),patokan:v('a_patokan'),kota:d.kota,kec:v('a_kec')||d.kec||'',prov:d.prov||'',kel:d.kel||'',pos:d.pos||'',jarak:d.jarak,koor:d.koor||null};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
 }
 else if('pinok' in x){pinOk()}
 else if(x.pilih!==undefined){alamatIdx=+x.pilih;alamat=daftarAlamat[alamatIdx]||null;save();render()}
