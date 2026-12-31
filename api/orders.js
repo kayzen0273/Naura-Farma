@@ -85,6 +85,13 @@ module.exports = async (req, res) => {
         const [saldo, ajakan, riwayat] = await Promise.all([saldoPoin(me.phone), daftarAjakan(me.phone), riwayatPoin(me.phone)]);
         return res.status(200).json({ ok: true, saldo, ajakan, riwayat });
       }
+      if (aksi === 'detail') {
+        const id = Math.trunc(Number(new URL(req.url, 'http://x').searchParams.get('id')));
+        if (!(id > 0)) return res.status(400).json({ ok: false, error: 'Pesanan tidak valid' });
+        const [o] = await db('GET', 'orders', { query: `?id=eq.${id}&phone=eq.${encodeURIComponent(me.phone)}&select=id,items,subtotal,ongkir,total,metode,kurir,bayar,alamat,status,poin_dipakai,created_at` });
+        if (!o) return res.status(404).json({ ok: false, error: 'Pesanan tidak ditemukan' });
+        return res.status(200).json({ ok: true, order: o });
+      }
       const rows = await db('GET', 'orders', { query: `?phone=eq.${encodeURIComponent(me.phone)}&select=id,items,total,status,metode,created_at&order=created_at.desc&limit=100` });
       return res.status(200).json({ ok: true, orders: rows });
     }
