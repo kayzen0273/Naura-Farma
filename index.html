@@ -1556,7 +1556,7 @@ document.addEventListener('click',e=>{
 else if('pinok' in x){pinOk()}
 else if(x.pilih!==undefined){alamatIdx=+x.pilih;alamat=daftarAlamat[alamatIdx]||null;save();render()}
 else if(x.ubah!==undefined){editIdx=+x.ubah;alamatDraft=Object.assign({},daftarAlamat[editIdx]);stack.push(page);go('alamat')}
-else if('tambah' in x){if(lokasiIzin)bukaPinTambah();else mintaLokasi()}
+else if('tambah' in x){bukaTambah()}
 else if('izinya' in x){mintaLokasi()}
 else if('izintidak' in x){izinOpen=false;render()}
 else if(x.metode){metode=x.metode;save();render()}
