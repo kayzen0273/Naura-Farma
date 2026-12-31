@@ -29,30 +29,6 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".IkonDirg"
-            android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ikon_dirg"
-            android:label="@string/app_name"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".IkonPahlawan"
-            android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ikon_pahlawan"
-            android:label="@string/app_name"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
             android:name=".IkonBatik"
             android:targetActivity=".MainActivity"
             android:icon="@mipmap/ikon_batik"
@@ -89,18 +65,6 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".IkonSumpah"
-            android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ikon_sumpah"
-            android:label="@string/app_name"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
             android:name=".IkonKartini"
             android:targetActivity=".MainActivity"
             android:icon="@mipmap/ikon_kartini"
@@ -116,54 +80,6 @@
             android:name=".IkonIbu"
             android:targetActivity=".MainActivity"
             android:icon="@mipmap/ikon_ibu"
-            android:label="@string/app_name"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".IkonKebangkitan"
-            android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ikon_kebangkitan"
-            android:label="@string/app_name"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".IkonAnak"
-            android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ikon_anak"
-            android:label="@string/app_name"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".IkonHardiknas"
-            android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ikon_hardiknas"
-            android:label="@string/app_name"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".IkonSampah"
-            android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ikon_sampah"
             android:label="@string/app_name"
             android:enabled="false"
             android:exported="true">
@@ -196,18 +112,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
-        <activity-alias
-            android:name=".IkonKesaktian"
-            android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ikon_kesaktian"
-            android:label="@string/app_name"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -216,6 +120,30 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+        <activity-alias
+            android:name=".IkonIdulfitri"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ikon_idulfitri"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IkonRamadhan"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ikon_ramadhan"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 
     <!-- Permissions -->
