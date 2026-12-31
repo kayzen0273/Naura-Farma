@@ -472,12 +472,14 @@ async function segarPelanggan(){
 async function aturRole(phone,role){try{await kirimAksi('role_set',{phone,role})}catch(e){alert(e.message)}}
 
 // ===== Pengaturan toko =====
+const IKON_OPSI=[['default','Default (hijau)'],['dirg','Dirg Kemerdekaan RI (17 Agustus)'],['pahlawan','Hari Pahlawan (10 November)'],['batik','Hari Batik Nasional (2 Oktober)'],['gizi','Hari Gizi Nasional (25 Januari)'],['kesehatan','Hari Kesehatan Nasional (12 November)'],['sumpah','Hari Sumpah Pemuda (28 Oktober)'],['kartini','Hari Kartini (21 April)'],['ibu','Hari Ibu (22 Desember)'],['kebangkitan','Hari Kebangkitan Nasional (20 Mei)'],['anak','Hari Anak Nasional (23 Juli)'],['hardiknas','Hardiknas (2 Mei)'],['sampah','Hari Peduli Sampah Nasional (21 Februari)'],['donor','Hari Donor Darah (14 Juni)'],['tahunbaru','Tahun Baru 2027 (1 Januari)'],['kesaktian','Hari Kesaktian Pancasila (1 Oktober)']];
 const KUNCI_TOKO=[['nama_toko','Nama toko'],['alamat','Alamat'],['wa','Nomor WhatsApp (format 62...)'],['email','Email'],['jam_buka','Jam operasional']];
 async function panelPengaturan(isi){
   const d=await aksi('settings');
   isi.innerHTML=`<div class="card"><h2>Pengaturan toko</h2><p class="sub">Informasi ini dipakai di aplikasi toko.</p><div class="row">
   ${KUNCI_TOKO.map(([k,n])=>`<div><label>${esc(n)}</label><input data-k="${k}" value="${esc(d.settings[k]||'')}"></div>`).join('')}
-  </div><p class="msg" id="pesanToko"></p><button class="btn" style="margin-top:14px" onclick="simpanToko()">Simpan pengaturan</button></div>`;
+  <div><label>Ikon aplikasi Android</label><select data-k="ikon_aktif">${IKON_OPSI.map(([v,n])=>`<option value="${v}" ${(d.settings.ikon_aktif||'default')===v?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+  </div><p class="sub" style="margin-top:8px">Ikon berubah di aplikasi Android setelah aplikasi dibuka. Pilihan hanya dari ikon yang sudah ada di aplikasi.</p><p class="msg" id="pesanToko"></p><button class="btn" style="margin-top:14px" onclick="simpanToko()">Simpan pengaturan</button></div>`;
 }
 async function simpanToko(){
   const settings={};document.querySelectorAll('[data-k]').forEach(i=>settings[i.dataset.k]=i.value);

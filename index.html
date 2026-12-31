@@ -1809,6 +1809,7 @@ if(page==='chat')loadChat();if(page==='pesanan')loadPesanan();
  const d=await (await fetch('/api/store')).json();
  if(!d.ok)return;
  if(d.settings&&d.settings.wa)KONTAK.wa=d.settings.wa;
+ if(d.settings)terapkanIkon(d.settings.ikon_aktif||'default');
  const ids=(d.products||[]).map(p=>P.push([p.name,p.price,p.image||kemasan(p.name,B),0,false,{habis:p.stock<=0,ongkir:true,sub:p.category||''}])-1);
  if(ids.length){SECTIONS.toko=['Produk Pilihan Apotek',ids]}
  // Buang barang di keranjang yang posisinya sudah berubah atau produknya sudah dihapus
@@ -1875,6 +1876,17 @@ async function cekUpdate(){
   }catch{}
 }
 setTimeout(cekUpdate,3000);
+
+// ===== Ikon aplikasi (Android) =====
+// Ikon dipilih dari admin (setting ikon_aktif). Hanya jalan di aplikasi native yang sudah punya plugin IkonAplikasi.
+async function terapkanIkon(id){
+  const c=window.Capacitor;
+  if(!c||!c.isNativePlatform||!c.isNativePlatform())return;
+  const pl=c.Plugins&&c.Plugins.IkonAplikasi;
+  if(!pl)return;
+  if(localStorage.getItem('ikon_terpasang')===id)return;
+  try{await pl.setIkon({id});localStorage.setItem('ikon_terpasang',id)}catch{}
+}
 
 // ===== Tombol kembali Android =====
 // Kembali ke layar sebelumnya; keluar aplikasi hanya dari beranda.
