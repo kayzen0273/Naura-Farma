@@ -6,6 +6,7 @@
 // Pengaturan : settings, settings_save (POST)                                    fitur: pengaturan
 // Chat       : chats, chat_thread (?phone=), chat_reply (POST)                   fitur: chat
 // Pengumuman : announcements, announcement_send (POST)                           fitur: pengumuman
+// Promo      : promo_get, promo_save (POST)  layer promo saat aplikasi dibuka      fitur: pengumuman
 // Developer  : roles, role_set (POST), features, feature_set (POST)              hanya developer
 const { cors, body, db, q, getSessionUser, fiturUntuk, FITUR, kirimPush } = require('../lib/shared');
 const { cekAjakan, beriPoinBelanja, tarikPoinBelanja } = require('../lib/poin');
@@ -36,7 +37,7 @@ module.exports = async (req, res) => {
       customers: 'pelanggan',
       settings: 'pengaturan', settings_save: 'pengaturan',
       chats: 'chat', chat_thread: 'chat', chat_reply: 'chat',
-      announcements: 'pengumuman', announcement_send: 'pengumuman',
+      announcements: 'pengumuman', announcement_send: 'pengumuman', promo_get: 'pengumuman', promo_save: 'pengumuman',
     };
     const developerSaja = ['roles', 'role_set', 'features', 'feature_set'];
 
@@ -196,6 +197,52 @@ module.exports = async (req, res) => {
           prefer: 'return=minimal',
         });
         return kirim(res, 200, { ok: true, berhasil: hasil.berhasil, gagal: hasil.gagal, perangkatDihapus: hasil.tidakValid.length });
+      }
+
+      // ---------- Promo (layer saat aplikasi dibuka) ----------
+      // Disimpan di store_settings: key 'promo' (JSON teks) dan 'promo_gambar' (data URL)
+      case 'promo_get': {
+        const [p] = await db('GET', 'store_settings', { query: '?key=eq.promo&select=value' });
+        let promo = null;
+        try { promo = p ? JSON.parse(p.value) : null; } catch { promo = null; }
+        if (promo) promo.gambar = promo.ada_gambar ? `/api/store?promo_gambar=1&v=${promo.id}` : null;
+        return kirim(res, 200, { ok: true, promo });
+      }
+      case 'promo_save': {
+        const judul = String(b.judul || '').trim().slice(0, 100);
+        const isi = String(b.isi || '').trim().slice(0, 500);
+        const link = String(b.link || '').trim().slice(0, 300);
+        const aktif = b.aktif === true;
+        const linkValid = !link || /^https:\/\/[^\s]+$/.test(link) || /^[a-z]+(\/[A-Za-z0-9_-]{1,80})?$/.test(link);
+        if (!linkValid) return kirim(res, 400, { ok: false, error: 'Link tidak valid. Pakai https://... atau nama halaman aplikasi' });
+        if (aktif && !judul) return kirim(res, 400, { ok: false, error: 'Judul promo wajib diisi' });
+        // gambar: undefined = tidak diubah, null = dihapus, teks = foto baru (jpeg/png/webp)
+        let gambarBaru;
+        if (b.gambar === null) gambarBaru = '';
+        else if (typeof b.gambar === 'string') {
+          if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.gambar)) return kirim(res, 400, { ok: false, error: 'Format gambar tidak didukung' });
+          if (b.gambar.length > 400000) return kirim(res, 400, { ok: false, error: 'Gambar terlalu besar' });
+          gambarBaru = b.gambar;
+        }
+        const [lama] = await db('GET', 'store_settings', { query: '?key=eq.promo&select=value' });
+        let lamaPromo = {};
+        try { lamaPromo = lama ? JSON.parse(lama.value) : {}; } catch { lamaPromo = {}; }
+        const adaGambar = gambarBaru === undefined ? !!lamaPromo.ada_gambar : gambarBaru !== '';
+        // id baru setiap disimpan, supaya layer tampil lagi untuk pengguna
+        const promo = { id: Date.now(), judul, isi, link, aktif, ada_gambar: adaGambar };
+        await db('POST', 'store_settings', {
+          query: '?on_conflict=key',
+          body: { key: 'promo', value: JSON.stringify(promo) },
+          prefer: 'resolution=merge-duplicates,return=minimal',
+        });
+        if (gambarBaru !== undefined) {
+          await db('POST', 'store_settings', {
+            query: '?on_conflict=key',
+            body: { key: 'promo_gambar', value: gambarBaru },
+            prefer: 'resolution=merge-duplicates,return=minimal',
+          });
+        }
+        return kirim(res, 200, { ok: true });
       }
 
       // ---------- Profil admin (foto) ----------

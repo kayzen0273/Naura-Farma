@@ -1922,6 +1922,7 @@ if(page==='chat')loadChat();if(page==='pesanan')loadPesanan();
  if(!d.ok)return;
  if(d.settings&&d.settings.wa)KONTAK.wa=d.settings.wa;
  if(d.settings)terapkanIkon(d.settings.ikon_aktif||'default');
+ if(d.promo)setTimeout(()=>tampilPromo(d.promo),600);
  const ids=(d.products||[]).map(p=>P.push([p.name,p.price,p.image||kemasan(p.name,B),0,false,{habis:p.stock<=0,ongkir:true,sub:p.category||''}])-1);
  if(ids.length){SECTIONS.toko=['Produk Pilihan Apotek',ids]}
  // Buang barang di keranjang yang posisinya sudah berubah atau produknya sudah dihapus
@@ -1939,6 +1940,29 @@ if(page==='chat')loadChat();if(page==='pesanan')loadPesanan();
 // Hanya berjalan di aplikasi native (Capacitor). Di browser biasa semua fungsi ini diam.
 let tokenPushTerakhir=null;
 const plugPush=()=>{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()?c.Plugins.PushNotifications:null};
+// ===== Layer promo saat aplikasi dibuka (diatur dari admin) =====
+let tutupPromo=null;
+function tampilPromo(p){
+  if(!p||!p.id||tutupPromo)return;
+  if(!document.getElementById('promoStyle')){
+    const s=document.createElement('style');s.id='promoStyle';
+    s.textContent='#promoLayer{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}#promoLayer .pk{background:#fff;border-radius:18px;width:min(90vw,340px);overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3);position:relative}#promoLayer img{width:100%;display:block;max-height:260px;object-fit:cover}#promoLayer .pi{padding:16px 18px 18px}#promoLayer h3{margin:0 0 6px;font-size:18px;color:#1d1d1d}#promoLayer p{margin:0 0 14px;font-size:14px;line-height:20px;color:#555;white-space:pre-line}#promoLayer .pb{display:flex;gap:8px}#promoLayer .pb button{flex:1;border:0;border-radius:10px;padding:11px;font-weight:700;font-size:14px;cursor:pointer}#promoLayer .pu{background:#f57f22;color:#fff}#promoLayer .pt{background:#eef5fb;color:#2384c6}#promoLayer .px{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:18px;line-height:30px;padding:0;cursor:pointer}';
+    document.head.appendChild(s);
+  }
+  const w=document.createElement('div');w.id='promoLayer';
+  w.innerHTML='<div class="pk"><button class="px" aria-label="Tutup">×</button>'+(p.gambar?'<img alt="">':'')+'<div class="pi"><h3></h3><p></p><div class="pb">'+(p.link?'<button class="pu" data-lihat>Lihat</button>':'')+'<button class="pt" data-tutup>Tutup</button></div></div></div>';
+  if(p.gambar)w.querySelector('img').src=p.gambar;
+  w.querySelector('h3').textContent=p.judul||'';
+  w.querySelector('p').textContent=p.isi||'';
+  const tutup=()=>{w.remove();tutupPromo=null};
+  tutupPromo=tutup;
+  w.addEventListener('click',e=>{
+    if(e.target===w||e.target.closest('.px')||e.target.closest('[data-tutup]')){tutup();return}
+    if(p.link&&(e.target.closest('[data-lihat]')||e.target.tagName==='IMG')){tutup();bukaLinkPengumuman(p.link)}
+  });
+  document.body.appendChild(w);
+}
+
 // Notifikasi pengumuman: ketuk notifikasi -> buka link tujuan (web di browser, atau halaman di aplikasi)
 const HALAMAN_LINK=['cat','list','sub','rincian','lacak'];
 function bukaLinkPengumuman(link){
@@ -2023,6 +2047,7 @@ function pasangTombolKembali(){
   const app=c&&c.isNativePlatform&&c.isNativePlatform()?c.Plugins.App:null;
   if(!app)return;
   app.addListener('backButton',()=>{
+    if(tutupPromo){tutupPromo();return}
     if(page!=='home'){history.back();return}
     app.exitApp();
   });

@@ -425,13 +425,24 @@ setTimeout(pasangTombolKembaliAdmin,1000);
 // ===== Pengumuman (push ke aplikasi) =====
 let pengumumanKirim=false;
 async function panelPengumuman(isi){
-  const d=await aksi('announcements');
+  const [d,pr]=await Promise.all([aksi('announcements'),aksi('promo_get')]);
+  const p=pr.promo;
   isi.innerHTML=`<div class="card"><h2>Kirim pengumuman</h2><p class="sub">Pengumuman dikirim sebagai notifikasi ke perangkat pengguna aplikasi yang sudah masuk.</p>
   <form id="fPengumuman" onsubmit="kirimPengumuman(event)">
     <label>Judul<input id="pjudul" maxlength="100" required></label>
     <label style="display:block;margin-top:10px">Isi<textarea id="pisi" rows="3" maxlength="1000" required></textarea></label>
     <label style="display:block;margin-top:10px">Link tujuan (opsional)<input id="plink" maxlength="300" placeholder="https://... atau nama halaman: pesanan, promo, keranjang"></label>
     <p style="margin-top:12px"><button class="btn" type="submit" id="pkirim">Kirim pengumuman</button></p>
+  </form></div>
+  <div class="card"><h2>Promo saat aplikasi dibuka</h2><p class="sub">Layer promo tampil setiap kali pengguna membuka aplikasi. Matikan centang untuk menyembunyikan.</p>
+  <form id="fPromo" onsubmit="simpanPromo(event)">
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="promoAktif" ${p&&p.aktif?'checked':''}> Tampilkan promo</label>
+    <label style="display:block;margin-top:10px">Judul<input id="promoJudul" maxlength="100" value="${esc(p?p.judul:'')}"></label>
+    <label style="display:block;margin-top:10px">Isi<textarea id="promoIsi" rows="3" maxlength="500">${esc(p?p.isi:'')}</textarea></label>
+    <label style="display:block;margin-top:10px">Link tujuan (opsional)<input id="promoLink" maxlength="300" value="${esc(p?p.link:'')}" placeholder="https://... atau nama halaman: pesanan, promo"></label>
+    <label style="display:block;margin-top:10px">Gambar (opsional)<input type="file" id="promoFoto" accept="image/*"></label>
+    ${p&&p.gambar?'<img src="'+p.gambar+'" alt="" style="max-width:200px;border-radius:10px;margin-top:8px;display:block"><label style="display:block;margin-top:6px"><input type="checkbox" id="promoHapusFoto"> Hapus gambar yang sekarang</label>':''}
+    <p style="margin-top:12px"><button class="btn" type="submit" id="promoSimpan">Simpan promo</button></p>
   </form></div>
   <div class="card"><h2>Riwayat</h2><div class="scroll"><table>
   <tr><th>Waktu</th><th>Judul</th><th>Isi</th><th>Link</th><th>Terkirim</th></tr>
@@ -453,6 +464,50 @@ async function kirimPengumuman(e){
     await buka('pengumuman');
   }catch(err){alert(err.message)}
   finally{pengumumanKirim=false;btn.disabled=false}
+}
+
+// Promo: gambar diperkecil dulu di browser supaya tidak terlalu besar untuk disimpan
+function kecilkanGambar(file){
+  return new Promise((ok,gagal)=>{
+    if(file.size>8e6)return gagal(new Error('Gambar terlalu besar (maks. 8 MB)'));
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      const skala=Math.min(1,640/img.width);
+      const c=document.createElement('canvas');c.width=Math.round(img.width*skala);c.height=Math.round(img.height*skala);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      let hasil=c.toDataURL('image/jpeg',0.8);
+      if(hasil.length>390000)hasil=c.toDataURL('image/jpeg',0.6);
+      if(hasil.length>390000)return gagal(new Error('Gambar masih terlalu besar, pakai gambar yang lebih kecil'));
+      ok(hasil);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);gagal(new Error('File bukan gambar yang bisa dibaca'))};
+    img.src=url;
+  });
+}
+async function simpanPromo(e){
+  e.preventDefault();
+  const aktif=document.getElementById('promoAktif').checked;
+  const judul=document.getElementById('promoJudul').value.trim();
+  const isiTeks=document.getElementById('promoIsi').value.trim();
+  const link=document.getElementById('promoLink').value.trim();
+  const fileEl=document.getElementById('promoFoto');
+  const hapusEl=document.getElementById('promoHapusFoto');
+  if(aktif&&!judul)return alert('Judul wajib diisi kalau promo ditampilkan');
+  const payload={aktif,judul,isi:isiTeks,link};
+  try{
+    if(fileEl.files[0])payload.gambar=await kecilkanGambar(fileEl.files[0]);
+    else if(hapusEl&&hapusEl.checked)payload.gambar=null;
+  }catch(err){return alert(err.message)}
+  const btn=document.getElementById('promoSimpan');
+  btn.disabled=true;
+  try{
+    await kirimAksi('promo_save',payload);
+    alert('Promo disimpan.');
+    await buka('pengumuman');
+  }catch(err){alert(err.message)}
+  finally{btn.disabled=false}
 }
 
 // ===== Pelanggan =====
