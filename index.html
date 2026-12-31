@@ -1801,7 +1801,8 @@ function rincianHtml(o){
  const kotak='background:#fff;margin-top:10px;padding:14px 16px';
  const judul='font-weight:700;font-size:15px;margin-bottom:8px';
  const baris=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px"><span style="color:#777">${k}</span><span style="text-align:right">${v}</span></div>`;
- const langkah=o.status==='dibatalkan'?'':`<div style="display:flex;justify-content:space-between;padding:14px 16px;background:#fff">${LANGKAH_PESANAN.map((k,i)=>`<div style="flex:1;text-align:center;font-size:11px;color:${i<=idx?warna:'#aaa'};font-weight:${i===idx?700:400}"><div style="width:12px;height:12px;margin:0 auto 6px;border-radius:50%;background:${i<=idx?warna:'#ddd'}"></div>${LABEL_LANGKAH[k]}</div>`).join('')}</div>`;
+ const LABEL_SEKARANG={baru:'Menunggu Diproses',diproses:'Sedang Dikemas',dikirim:'Sedang Dikirim',selesai:'Pesanan Selesai'};
+ const langkah=o.status==='dibatalkan'||!LABEL_SEKARANG[o.status]?'':`<div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px;background:#fff"><span style="width:12px;height:12px;border-radius:50%;background:${warna}"></span><span style="font-size:15px;font-weight:700;color:${warna}">${LABEL_SEKARANG[o.status]}</span></div>`;
  const keterangan={baru:['Pesanan menunggu diproses apotek',null],diproses:['Pesanan sedang dikemas oleh apotek',o.dibayar_at],dikirim:['Pesanan sedang dalam perjalanan',o.dikirim_at],selesai:['Pesanan telah diterima',o.selesai_at],dibatalkan:['Pesanan dibatalkan',null]}[o.status]||['',null];
  const infoKirim=kirim?`<div style="${kotak}"><div style="${judul}">Info Pengiriman</div>
    ${baris('Kurir','Kurir Apotek (JNE)')}${baris('No. Resi',esc(o.resi||'Belum tersedia'))}
