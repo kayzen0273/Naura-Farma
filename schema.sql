@@ -203,8 +203,9 @@ create table if not exists pengumuman (
   dibuat_oleh text,
   terkirim    int not null default 0,
   created_at  timestamptz not null default now()
+);
 
-alter table pengumuman add column if not exists link text;);
+alter table pengumuman add column if not exists link text;
 alter table pengumuman enable row level security;
 
 -- Riwayat poin. Saldo = jumlah amount per akun. Positif = masuk, negatif = dipakai.

@@ -1,5 +1,7 @@
 // GET /api/store                -> pengaturan toko dan produk aktif (publik)
 // GET /api/store?image=<id>     -> foto satu produk (publik)
+// GET /api/store?promo_gambar=1 -> gambar layer promo (publik)
+// Promo aktif ikut di respons utama sebagai 'promo'
 // Digabung jadi satu function karena batas function Vercel (paket Hobby: 12).
 const { cors, db } = require('../lib/shared');
 
@@ -9,6 +11,15 @@ async function kirimFoto(req, res, id) {
   if (!m) return res.status(404).end();
   res.setHeader('Content-Type', m[1]);
   res.setHeader('Cache-Control', 'public, max-age=3600');
+  return res.status(200).send(Buffer.from(m[2], 'base64'));
+}
+
+async function kirimGambarPromo(res) {
+  const [g] = await db('GET', 'store_settings', { query: '?key=eq.promo_gambar&select=value' });
+  const m = g && /^data:(image\/[a-z+]+);base64,(.+)$/i.exec(g.value);
+  if (!m) return res.status(404).end();
+  res.setHeader('Content-Type', m[1]);
+  res.setHeader('Cache-Control', 'public, max-age=86400');
   return res.status(200).send(Buffer.from(m[2], 'base64'));
 }
 
@@ -27,6 +38,8 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, versionCode: Number(v.versionCode) || 0, url: 'https://github.com/kayzen0273/Naura-Farma/releases/latest/download/naura-farma.apk' });
     }
 
+    if (req.query && req.query.promo_gambar !== undefined) return await kirimGambarPromo(res);
+
     if (req.query && req.query.image !== undefined) {
       const id = Number(req.query.image);
       if (!Number.isInteger(id) || id <= 0) return res.status(400).end();
@@ -34,13 +47,19 @@ module.exports = async (req, res) => {
     }
 
     const [settingRows, products] = await Promise.all([
-      db('GET', 'store_settings', { query: '?select=key,value' }),
+      // Gambar promo tidak ikut di sini (ukurannya besar). Dimuat lewat ?promo_gambar=1
+      db('GET', 'store_settings', { query: '?select=key,value&key=neq.promo_gambar' }),
       db('GET', 'products', { query: '?active=eq.true&select=id,name,price,stock,category,description,has_image&order=id.asc' }),
     ]);
-    const settings = Object.fromEntries(settingRows.map(r => [r.key, r.value]));
+    const settings = Object.fromEntries(settingRows.filter(r => r.key !== 'promo').map(r => [r.key, r.value]));
+    let promo = null;
+    try {
+      const p = JSON.parse((settingRows.find(r => r.key === 'promo') || {}).value || 'null');
+      if (p && p.aktif) promo = { id: p.id, judul: p.judul, isi: p.isi, link: p.link || '', gambar: p.ada_gambar ? `/api/store?promo_gambar=1&v=${p.id}` : null };
+    } catch { promo = null; }
     // Foto tidak ikut di daftar. Dimuat lewat /api/store?image=ID
     const ringan = products.map(p => ({ ...p, image: p.has_image ? `/api/store?image=${p.id}` : null, has_image: undefined }));
-    return res.status(200).json({ ok: true, settings, products: ringan });
+    return res.status(200).json({ ok: true, settings, products: ringan, promo });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });
   }
