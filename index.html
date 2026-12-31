@@ -1176,6 +1176,11 @@ async function pinOk(){
  if(alamatDraft&&peta){const c=peta.getCenter();alamatDraft.koor=[c.lat,c.lng];alamatDraft.jarak=ruteKm!=null?ruteKm:pinJarak();await isiAlamatDariPeta(c.lat,c.lng)}
  else if(alamatDraft)alamatDraft.jarak=ruteKm!=null?ruteKm:pinJarak();
  go(stack.pop()||'alamat');
+ cekKecamatanSetelahIsi();
+}
+// Setelah lokasi diisi, kalau kecamatan belum terisi dari peta, langsung minta diisi
+function cekKecamatanSetelahIsi(){
+ if(alamatDraft&&!(alamatDraft.kec||'').trim())setTimeout(bukaModalKecamatan,350);
 }
 // Dipanggil saat alamat mau disimpan tapi kecamatan belum terisi otomatis
 function bukaModalKecamatan(){
@@ -1567,6 +1572,7 @@ document.addEventListener('click',e=>{
    try{if(alamatDraft){alamatDraft.koor=[pos.coords.latitude,pos.coords.longitude];await isiAlamatDariPeta(pos.coords.latitude,pos.coords.longitude)}}
    finally{sembunyiLoading()}
    go(stack.pop()||'alamat');
+   cekKecamatanSetelahIsi();
   },()=>{sembunyiLoading();dialog('<h3>Lokasi tidak tersedia</h3><p style="margin-top:8px">Izinkan akses lokasi di pengaturan browser.</p>')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
  }
  else if('simpan' in x){
