@@ -16,9 +16,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class IkonPlugin extends Plugin {
 
     private static final String[] VARIAN = {
-        "default", "dirg", "pahlawan", "batik", "gizi", "kesehatan",
-        "sumpah", "kartini", "ibu", "kebangkitan", "anak",
-        "hardiknas", "sampah", "donor", "tahunbaru", "kesaktian"
+        "default", "batik", "gizi", "kesehatan", "kartini", "ibu", "donor", "tahunbaru", "idulfitri", "ramadhan"
     };
 
     private static String namaAlias(String id) {
