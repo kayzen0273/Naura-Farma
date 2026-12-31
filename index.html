@@ -1842,19 +1842,45 @@ async function loadRincian(id){
 }
 function lacakHtml(o){
  const kirim=o.metode==='kirim';
- const kotak='background:#fff;margin-top:6px;padding:12px 14px';
- const judulHijau=o.status==='selesai'?`Pesanan tiba pada ${tglRincian(o.selesai_at).split(' ')[0]}`:o.status==='dikirim'?'Pesanan sedang dalam perjalanan':o.status==='dibatalkan'?'Pesanan dibatalkan':'Pesanan sedang diproses';
- const tahap=[['Sedang Dikirim',o.status==='dikirim'||o.status==='selesai'],['Pesanan Tiba',o.status==='selesai']];
- const progres=kirim&&o.status!=='dibatalkan'?`<div style="${kotak};margin-top:6px;padding:16px 24px 14px"><div style="position:relative;display:flex;justify-content:space-between">
-   <div style="position:absolute;top:8px;left:8px;right:8px;height:3px;background:#cdeee8"></div>
-   ${tahap.map(([t,on])=>`<div style="position:relative;text-align:center;font-size:12px;color:${on?'#1f9a8a':'#888'};font-weight:${on?700:400}"><div style="width:18px;height:18px;margin:0 auto 6px;border-radius:50%;background:${on?'#1f9a8a':'#cfd8dc'};color:#fff;font-size:11px;line-height:18px">${on?'✓':''}</div>${t}</div>`).join('')}</div></div>`:'';
- const resiBlok=kirim?`<div style="${kotak}">
-   <div style="font-size:14px;font-weight:700">Kurir Apotek (JNE)</div>
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span style="color:#333">${o.resi?esc(o.resi):'Nomor resi belum tersedia'}</span>${o.resi?`<button data-salin="${esc(o.resi)}" style="padding:4px 10px;border:1px solid #ccc;border-radius:6px;background:#fff;font-size:12px">Salin</button>`:''}</div>
-   <div style="margin-top:10px"><button data-go="rincian/${o.id}" style="width:100%;height:40px;border:1px solid #ccc;border-radius:8px;background:#fff;font-size:14px">Rincian Pesanan</button></div></div>`:'';
+ const satuLacak=(t)=>t?new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short'}):'';
+ const jamLacak=(t)=>t?new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':'):'';
+ const judul=o.status==='selesai'?`Pesanan tiba pada ${satuLacak(o.selesai_at)}`:o.status==='dikirim'?'Pesanan sedang dalam perjalanan':o.status==='dibatalkan'?'Pesanan dibatalkan':'Pesanan sedang diproses';
+ const selesai=o.status==='selesai';
+ const dikirimSekarang=o.status==='dikirim'||selesai;
+ const titik=(on)=>`<div style="width:12px;height:12px;border-radius:50%;background:${on?'#1f9a8a':'#cfd8dc'}"></div>`;
+ const progres=kirim&&o.status!=='dibatalkan'?`<div style="background:#fff;padding:18px 26px 14px;margin-top:6px">
+   <div style="position:relative;display:flex;justify-content:space-between;align-items:center">
+     <div style="position:absolute;left:6px;right:6px;top:50%;height:3px;margin-top:-1.5px;background:#cdeee8"></div>
+     ${titik(true)}${selesai?`<div style="width:24px;height:24px;border-radius:50%;background:#1f9a8a;color:#fff;font-size:13px;line-height:24px;text-align:center;position:relative">✓</div>`:titik(false)}
+   </div>
+   <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#555"><span>Sedang Dikirim</span><span style="color:${selesai?'#1f9a8a':'#999'}">Pesanan Tiba</span></div></div>`:'';
+ const fotoPertama=(o.items||[])[0];
+ const pr=fotoPertama?P.find(p=>p[0]===fotoPertama.name):null;
+ const foto=pr?pr[2]:'';
+ const resiBlok=kirim?`<div style="background:#fff;margin-top:6px;padding:14px 16px">
+   <div style="display:flex;gap:12px">
+     ${foto?`<img src="${foto}" alt="" style="width:64px;height:64px;object-fit:contain;border:1px solid #eee;border-radius:8px;flex:none">`:''}
+     <div style="flex:1;min-width:0">
+       <div style="font-size:15px;font-weight:700">Kurir Apotek (JNE)</div>
+       <div style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:14px;color:#333">${o.resi?`<span>${esc(o.resi)}</span><button data-salin="${esc(o.resi)}" aria-label="Salin resi" style="border:0;background:none;padding:2px;color:#777">⧉</button>`:'<span style="color:#888">Nomor resi belum tersedia</span>'}</div>
+     </div>
+   </div>
+   <div style="font-size:12px;color:#888;margin:10px 0 0;line-height:1.5">Semua info terbaru mengenai pesananmu ditampilkan pada riwayat di bawah ini.</div>
+   <div style="margin-top:10px;display:flex;justify-content:flex-end"><button data-go="rincian/${o.id}" style="height:36px;padding:0 14px;border:1px solid #ccc;border-radius:8px;background:#fff;font-size:14px">Rincian Pesanan</button></div>
+ </div>`:'';
  const kejadian=[[o.selesai_at,'Pesanan telah diterima oleh pembeli'],[o.dikirim_at,'Pesanan dikirim dari apotek ke alamat tujuan'],[o.dibayar_at,'Pesanan sedang dikemas oleh apotek'],[o.created_at,'Pesanan dibuat']].filter(k=>k[0]);
- const riwayat=kejadian.length?`<div style="${kotak}"><div style="font-weight:700;font-size:14px;margin-bottom:8px">Riwayat Pesanan</div>${kejadian.map(([t,ket],i)=>`<div style="display:flex;gap:12px;padding:8px 0;border-top:${i?'1px solid #f0f0f0':'0'}"><div style="width:96px;flex:none;font-size:12px;color:#888;text-align:right">${tglRincian(t)}</div><div style="font-size:13px;color:${i===0?'#1f9a8a':'#555'};font-weight:${i===0?700:400}">${ket}</div></div>`).join('')}<div style="font-size:11px;color:#999;margin-top:8px">Riwayat perjalanan per lokasi dari kurir belum tersedia di aplikasi.</div></div>`:'';
- return `<div style="background:#f5f5f5;min-height:100%;padding-bottom:12px"><div style="background:#fff;padding:14px 16px;font-size:17px;font-weight:700;color:#1f9a8a">${judulHijau}</div>${progres}${resiBlok}${riwayat}</div>`;
+ const riwayat=kejadian.length?`<div style="background:#fff;margin-top:6px;padding:14px 16px 6px">
+   ${kejadian.map(([t,ket],i)=>`<div style="position:relative;display:flex;gap:14px;padding-bottom:16px">
+     <div style="width:58px;flex:none;text-align:right;font-size:12px;color:${i===0?'#1f9a8a':'#999'};line-height:1.4">${satuLacak(t)}<br>${jamLacak(t)}</div>
+     <div style="position:relative;width:12px;flex:none;display:flex;flex-direction:column;align-items:center">
+       <div style="width:10px;height:10px;margin-top:3px;border-radius:50%;background:${i===0?'#1f9a8a':'#ccc'};z-index:1"></div>
+       ${i<kejadian.length-1?'<div style="flex:1;width:2px;background:#e3e3e3;margin-top:2px"></div>':''}
+     </div>
+     <div style="flex:1;font-size:14px;line-height:1.45;color:${i===0?'#1f9a8a':'#999'};font-weight:${i===0?700:400}">${ket}</div>
+   </div>`).join('')}
+   <div style="font-size:11px;color:#aaa;padding-bottom:8px">Riwayat perjalanan per lokasi dari kurir belum tersedia di aplikasi.</div>
+ </div>`:'';
+ return `<div style="background:#f5f5f5;min-height:100%;padding-bottom:12px"><div style="background:#fff;padding:16px;font-size:17px;font-weight:700;color:#1f9a8a">${judul}</div>${progres}${resiBlok}${riwayat}</div>`;
 }
 async function loadLacak(id){
  const box=document.getElementById('lacakBox');
