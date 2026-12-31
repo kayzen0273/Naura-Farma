@@ -430,11 +430,12 @@ async function panelPengumuman(isi){
   <form id="fPengumuman" onsubmit="kirimPengumuman(event)">
     <label>Judul<input id="pjudul" maxlength="100" required></label>
     <label style="display:block;margin-top:10px">Isi<textarea id="pisi" rows="3" maxlength="1000" required></textarea></label>
+    <label style="display:block;margin-top:10px">Link tujuan (opsional)<input id="plink" maxlength="300" placeholder="https://... atau nama halaman: pesanan, promo, keranjang"></label>
     <p style="margin-top:12px"><button class="btn" type="submit" id="pkirim">Kirim pengumuman</button></p>
   </form></div>
   <div class="card"><h2>Riwayat</h2><div class="scroll"><table>
-  <tr><th>Waktu</th><th>Judul</th><th>Isi</th><th>Terkirim</th></tr>
-  ${d.announcements.map(p=>`<tr><td>${waktu(p.created_at)}</td><td>${esc(p.judul)}</td><td>${esc(p.isi)}</td><td>${p.terkirim}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Belum ada pengumuman.</td></tr>'}
+  <tr><th>Waktu</th><th>Judul</th><th>Isi</th><th>Link</th><th>Terkirim</th></tr>
+  ${d.announcements.map(p=>`<tr><td>${waktu(p.created_at)}</td><td>${esc(p.judul)}</td><td>${esc(p.isi)}</td><td>${p.link?esc(p.link):'<span class="muted">-</span>'}</td><td>${p.terkirim}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Belum ada pengumuman.</td></tr>'}
   </table></div></div>`;
 }
 async function kirimPengumuman(e){
@@ -442,11 +443,12 @@ async function kirimPengumuman(e){
   if(pengumumanKirim)return;
   const judul=document.getElementById('pjudul').value.trim();
   const isiTeks=document.getElementById('pisi').value.trim();
+  const link=document.getElementById('plink').value.trim();
   if(!confirm('Kirim pengumuman ini ke semua pengguna aplikasi?'))return;
   const btn=document.getElementById('pkirim');
   pengumumanKirim=true;btn.disabled=true;
   try{
-    const r=await kirimAksi('announcement_send',{title:judul,body:isiTeks});
+    const r=await kirimAksi('announcement_send',{title:judul,body:isiTeks,link});
     alert(`Terkirim ke ${r.berhasil} perangkat${r.gagal?`, gagal ${r.gagal}`:''}.`);
     await buka('pengumuman');
   }catch(err){alert(err.message)}

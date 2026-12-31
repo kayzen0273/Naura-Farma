@@ -195,7 +195,7 @@ create table if not exists push_tokens (
 );
 alter table push_tokens enable row level security;
 
--- Riwayat pengumuman yang sudah dikirim
+-- Riwayat pengumuman yang sudah dikirim (kolom link: tujuan saat notifikasi diketuk)
 create table if not exists pengumuman (
   id          bigint generated always as identity primary key,
   judul       text not null,
@@ -203,7 +203,8 @@ create table if not exists pengumuman (
   dibuat_oleh text,
   terkirim    int not null default 0,
   created_at  timestamptz not null default now()
-);
+
+alter table pengumuman add column if not exists link text;);
 alter table pengumuman enable row level security;
 
 -- Riwayat poin. Saldo = jumlah amount per akun. Positif = masuk, negatif = dipakai.
