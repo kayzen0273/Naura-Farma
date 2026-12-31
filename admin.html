@@ -399,7 +399,7 @@ let statusId=null;
 const WARNA_STATUS={baru:'#2563eb',diproses:'#d97706',dikirim:'#7c3aed',selesai:'#16a34a',dibatalkan:'#dc2626'};
 function bukaStatus(id,cur){statusId=id;document.getElementById('mdlSub').textContent='Pesanan #'+id+' · sekarang: '+LABEL_STATUS[cur];document.getElementById('mdlOpsi').innerHTML=STATUS.map(s=>`<button class="mdl-opsi${s===cur?' on':''}" onclick="pilihStatus('${s}')"><span class="dot" style="background:${WARNA_STATUS[s]}"></span><span class="txt">${LABEL_STATUS[s]}</span><span class="cek"></span></button>`).join('');document.getElementById('modalStatus').hidden=false}
 function tutupStatus(){document.getElementById('modalStatus').hidden=true;statusId=null}
-async function pilihStatus(s){const id=statusId;tutupStatus();try{await kirimAksi('order_status',{id,status:s});const b=document.getElementById('st-'+id);if(b){b.textContent=LABEL_STATUS[s]+' ▾';b.setAttribute('onclick',`bukaStatus(${id},'${s}')`)}}catch(e){alert(e.message)}}
+async function pilihStatus(s){const id=statusId;tutupStatus();try{const extra=s==='dikirim'?{resi:prompt('Nomor resi pengiriman (kosongkan jika belum ada):')||''}:{};await kirimAksi('order_status',{id,status:s,...extra});const b=document.getElementById('st-'+id);if(b){b.textContent=LABEL_STATUS[s]+' ▾';b.setAttribute('onclick',`bukaStatus(${id},'${s}')`)}}catch(e){alert(e.message)}}
 
 // ===== Tombol kembali Android (admin) =====
 // Tutup menu dulu, lalu kembali ke tab pertama; keluar aplikasi hanya dari tab pertama.

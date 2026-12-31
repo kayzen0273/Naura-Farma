@@ -91,8 +91,16 @@ module.exports = async (req, res) => {
       case 'order_status': {
         if (!STATUS.includes(b.status)) return kirim(res, 400, { ok: false, error: 'Status tidak valid' });
         const id = Number(b.id);
-        const [lama] = await db('GET', 'orders', { query: `?id=eq.${id}&select=phone,status,poin_dipakai,subtotal` });
-        await db('PATCH', 'orders', { query: `?id=eq.${id}`, body: { status: b.status }, prefer: 'return=minimal' });
+        const [lama] = await db('GET', 'orders', { query: `?id=eq.${id}&select=phone,status,poin_dipakai,subtotal,dibayar_at,dikirim_at,selesai_at` });
+        const sekarang = new Date().toISOString();
+        const perubahan = { status: b.status };
+        if (lama) {
+          if (['diproses', 'dikirim', 'selesai'].includes(b.status) && !lama.dibayar_at) perubahan.dibayar_at = sekarang;
+          if (b.status === 'dikirim' && !lama.dikirim_at) perubahan.dikirim_at = sekarang;
+          if (b.status === 'selesai' && !lama.selesai_at) perubahan.selesai_at = sekarang;
+        }
+        if (typeof b.resi === 'string' && b.resi.trim()) perubahan.resi = b.resi.trim().slice(0, 60);
+        await db('PATCH', 'orders', { query: `?id=eq.${id}`, body: perubahan, prefer: 'return=minimal' });
         if (lama && b.status === 'selesai' && lama.status !== 'selesai') {
           await beriPoinBelanja(id, lama.phone, lama.subtotal);
           await cekAjakan(lama.phone);

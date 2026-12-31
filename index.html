@@ -1580,7 +1580,9 @@ else if(x.kelamin){getProfil().kelamin=x.kelamin;save();render()}
 else if('psimpan' in x){simpanProfil()}
 else if('sandiok' in x){gantiSandi()}
 else if(x.eye){const el=document.getElementById(x.eye);if(el)el.type=el.type==='password'?'text':'password'}
-else if(x.beli){if(!masukSudah)minta('Kamu perlu masuk dulu untuk membeli produk.');else{cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('keranjang')}}
+else if(x.belilagi!==undefined){if(!masukSudah)minta('Kamu perlu masuk dulu untuk membeli produk.');else{(rincianAktif?.items||[]).forEach(it=>{const i=P.findIndex(p=>p[0]===it.name);if(i>=0)cart[i]=(cart[i]||0)+(+it.qty||1)});save();stack.push(page);go('keranjang')}}
+ else if(x.salin!==undefined){navigator.clipboard?.writeText(x.salin);dialog('<h3>Tersalin</h3><p style="margin-top:8px">Nomor pesanan sudah disalin.</p>')}
+ else if(x.beli){if(!masukSudah)minta('Kamu perlu masuk dulu untuk membeli produk.');else{cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('keranjang')}}
  else if(x.rev){revTab=+x.rev;render()}
  else if('unduh' in x){window.location.href='https://github.com/kayzen0273/Naura-Farma/releases/latest/download/naura-farma.apk'}
  else if(x.nilai!==undefined){const b=ulasanData&&ulasanData.belum[+x.nilai];if(b)bukaNilai({orderId:b.orderId,produk:b.produk})}
@@ -1785,40 +1787,36 @@ const kartuPesanan=o=>{
  return `<div class="po" data-rincian="${o.id}"><div class="po-h"><span class="po-star">Star</span><b>${esc(TOKO)}</b><span class="po-st">${LABEL_TAB[o.status]||o.status}</span></div>${isi}<div class="po-tot">Total ${jumlah} produk: <b>${rp(o.total)}</b></div>${o.status==='selesai'?'<div class="po-aksi"><button class="po-btn">Beli Lagi</button></div>':''}</div>`;
 };
 function tampilPesanan(orders){const box=document.getElementById('daftarPesanan'),kosong=document.getElementById('kosongPesanan');if(!box)return;const filt=TAB_PESANAN[pesananTab]?.[1];const daftar=orders.filter(o=>!filt||filt.includes(o.status));box.innerHTML=daftar.map(kartuPesanan).join('');box.classList.toggle('ada',daftar.length>0);if(kosong)kosong.hidden=daftar.length>0}
+let rincianAktif=null;
 const LANGKAH_PESANAN=['baru','diproses','dikirim','selesai'];
 const LABEL_LANGKAH={baru:'Pesanan dibuat',diproses:'Dikemas',dikirim:'Dikirim',selesai:'Selesai'};
+const BANNER_RINCIAN={baru:'Menunggu Diproses',diproses:'Sedang Dikemas',dikirim:'Sedang Dikirim',selesai:'Pesanan Selesai',dibatalkan:'Pesanan Dibatalkan'};
+const tglRincian=t=>t?new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(/\./g,':'):'-';
 function rincianHtml(o){
  const warna=o.status==='selesai'?'#1f9a8a':o.status==='dibatalkan'?'#888':'#f57c20';
  const idx=LANGKAH_PESANAN.indexOf(o.status);
- const langkah=o.status==='dibatalkan'?'':`<div style="display:flex;justify-content:space-between;padding:16px 18px;background:#fff">${LANGKAH_PESANAN.map((k,i)=>`<div style="flex:1;text-align:center;font-size:12px;color:${i<=idx?warna:'#aaa'};font-weight:${i===idx?700:400}"><div style="width:14px;height:14px;margin:0 auto 6px;border-radius:50%;background:${i<=idx?warna:'#ddd'}"></div>${LABEL_LANGKAH[k]}</div>`).join('')}</div>`;
  const kirim=o.metode==='kirim';
  const a=o.alamat||{};
  const alamatTeks=[a.detail,a.kel,a.kec,a.kota,a.prov,a.pos].filter(Boolean).map(esc).join(', ');
- const isi=(o.items||[]).map(it=>{const pr=P.find(p=>p[0]===it.name);const img=pr?pr[2]:'';const was=pr?pr[3]:0;const hrg=it.price??(pr?pr[1]:0);
-  return `<div style="display:flex;gap:12px;padding:12px 0;border-top:1px solid #eee"><img src="${img}" alt="" style="width:64px;height:64px;object-fit:contain;border:1px solid #eee;border-radius:8px"><div style="flex:1;min-width:0"><div style="font-size:14px;color:#222">${esc(it.name)}</div><div style="font-size:12px;color:#888">x${+it.qty||1}</div><div style="text-align:right;font-size:14px">${was&&was>hrg?`<s style="color:#999;font-size:12px">${rp(was)}</s> `:''}<b>${rp(hrg)}</b></div></div></div>`}).join('');
+ const kotak='background:#fff;margin-top:10px;padding:14px 16px';
+ const judul='font-weight:700;font-size:15px;margin-bottom:8px';
  const baris=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px"><span style="color:#777">${k}</span><span style="text-align:right">${v}</span></div>`;
- const tgl=o.created_at?new Date(o.created_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'';
- return `<div style="background:${warna};color:#fff;padding:16px 18px;font-size:18px;font-weight:700">${LABEL_TAB[o.status]||o.status}</div>
- ${langkah}
- <div style="background:#fff;margin-top:10px;padding:14px 18px">
-  <div style="font-weight:700;margin-bottom:6px">${kirim?'Alamat Pengiriman':'Ambil di Apotek'}</div>
-  ${kirim?`<div style="font-size:14px">${esc(a.nama||'')} ${a.telp?`<span style="color:#888">(${esc(a.telp)})</span>`:''}</div><div style="font-size:13px;color:#555;line-height:1.5;margin-top:4px">${alamatTeks}</div>`:`<div style="font-size:13px;color:#555">Ambil langsung di ${esc(TOKO)}</div>`}
- </div>
- <div style="background:#fff;margin-top:10px;padding:4px 18px 10px"><div style="font-weight:700;padding:12px 0 2px">${esc(TOKO)}</div>${isi}</div>
- <div style="background:#fff;margin-top:10px;padding:14px 18px">
-  ${baris('Subtotal barang',rp(o.subtotal))}
-  ${baris('Ongkos kirim',kirim?(o.ongkir?rp(o.ongkir):'Gratis'):'-')}
-  ${o.poin_dipakai?baris('Poin dipakai','-'+rp(o.poin_dipakai)):''}
-  <div style="display:flex;justify-content:space-between;padding:10px 0 0;border-top:1px solid #eee;margin-top:6px;font-weight:700"><span>Total Pesanan</span><span>${rp(o.total)}</span></div>
- </div>
- <div style="background:#fff;margin-top:10px;padding:14px 18px 18px">
-  <div style="font-weight:700;margin-bottom:6px">Info Pesanan</div>
-  ${baris('No. Pesanan','#'+o.id)}
-  ${baris('Metode Pembayaran','COD')}
-  ${baris('Metode Pengiriman',kirim?'Kurir Apotek':'Ambil di Apotek')}
-  ${baris('Waktu Pemesanan',esc(tgl))}
- </div>
- <div style="height:24px"></div>`;
+ const langkah=o.status==='dibatalkan'?'':`<div style="display:flex;justify-content:space-between;padding:14px 16px;background:#fff">${LANGKAH_PESANAN.map((k,i)=>`<div style="flex:1;text-align:center;font-size:11px;color:${i<=idx?warna:'#aaa'};font-weight:${i===idx?700:400}"><div style="width:12px;height:12px;margin:0 auto 6px;border-radius:50%;background:${i<=idx?warna:'#ddd'}"></div>${LABEL_LANGKAH[k]}</div>`).join('')}</div>`;
+ const keterangan={baru:['Pesanan menunggu diproses apotek',null],diproses:['Pesanan sedang dikemas oleh apotek',o.dibayar_at],dikirim:['Pesanan sedang dalam perjalanan',o.dikirim_at],selesai:['Pesanan telah diterima',o.selesai_at],dibatalkan:['Pesanan dibatalkan',null]}[o.status]||['',null];
+ const infoKirim=kirim?`<div style="${kotak}"><div style="${judul}">Info Pengiriman</div>
+   ${baris('Kurir','Kurir Apotek (JNE)')}${baris('No. Resi',esc(o.resi||'Belum tersedia'))}
+   <div style="margin-top:10px;padding:10px 12px;background:#f7f7f7;border-radius:8px;font-size:13px;color:#333">${esc(keterangan[0])}${keterangan[1]?`<div style="color:#888;margin-top:4px">${tglRincian(keterangan[1])}</div>`:''}</div></div>`:
+   `<div style="${kotak}"><div style="${judul}">Ambil di Apotek</div><div style="font-size:13px;color:#555">Ambil langsung di ${esc(TOKO)}</div></div>`;
+ const alamatBlok=kirim?`<div style="${kotak}"><div style="${judul}">Alamat Pengiriman</div><div style="font-size:14px">${esc(a.nama||'')} ${a.telp?`<span style="color:#888">(${esc(a.telp)})</span>`:''}</div><div style="font-size:13px;color:#555;line-height:1.5;margin-top:4px">${alamatTeks}</div></div>`:'';
+ const isi=(o.items||[]).map(it=>{const pr=P.find(p=>p[0]===it.name);const img=pr?pr[2]:'';const was=pr?pr[3]:0;const hrg=it.price??(pr?pr[1]:0);
+  return `<div style="display:flex;gap:12px;padding:12px 0;border-top:1px solid #eee"><img src="${img}" alt="" style="width:72px;height:72px;object-fit:contain;border:1px solid #eee;border-radius:8px"><div style="flex:1;min-width:0"><div style="font-size:14px;color:#222">${esc(it.name)}</div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px"><span style="font-size:12px;color:#888">x${+it.qty||1}</span><span style="text-align:right;font-size:14px">${was&&was>hrg?`<s style="color:#999;font-size:12px">${rp(was)}</s> `:''}<b>${rp(hrg)}</b></span></div></div></div>`}).join('');
+ const bantuan=`<div style="${kotak}"><div style="${judul}">Butuh Bantuan?</div><div style="font-size:12px;color:#888;margin-bottom:4px">Semua info terbaru mengenai pesananmu ditampilkan pada Info Pengiriman di atas.</div>
+   ${[['Ajukan Pengembalian'],['Hubungi Penjual'],['Customer Service']].map(([t])=>`<button data-go="chat" style="all:unset;box-sizing:border-box;display:flex;justify-content:space-between;width:100%;padding:13px 0;border-top:1px solid #eee;font-size:14px;cursor:pointer"><span>${t}</span><span style="color:#aaa">›</span></button>`).join('')}</div>`;
+ const infoPesanan=`<div style="${kotak}"><div style="${judul}">Info Pesanan</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px"><span style="color:#777">No. Pesanan</span><span style="display:flex;gap:8px;align-items:center"><b>${o.id}</b><button data-salin="${o.id}" style="padding:4px 10px;border:1px solid #ccc;border-radius:6px;background:#fff;font-size:12px">Salin</button></span></div>
+   ${baris('Metode Pembayaran','COD')}${baris('Waktu Pemesanan',tglRincian(o.created_at))}${baris('Waktu Pembayaran',tglRincian(o.dibayar_at))}${baris('Waktu Pengiriman',tglRincian(o.dikirim_at))}${baris('Waktu Pesanan Selesai',tglRincian(o.selesai_at))}</div>`;
+ const aksi=`<div style="position:sticky;bottom:0;display:flex;gap:10px;padding:10px 12px;background:#fff;border-top:1px solid #eee;margin-top:10px">${o.status==='selesai'?`<button data-go="ulasan" style="flex:1;height:44px;border:1px solid #ccc;border-radius:8px;background:#fff;font-size:15px">Lihat Penilaian</button>`:''}<button data-belilagi="${o.id}" style="flex:1;height:44px;border:1px solid #f57c20;border-radius:8px;background:#fff;color:#f57c20;font-size:15px">Beli Lagi</button></div>`;
+ return `<div style="background:#f5f5f5;min-height:100%"><div style="background:${warna};color:#fff;padding:16px 18px"><div style="font-size:18px;font-weight:700">${BANNER_RINCIAN[o.status]||o.status}</div></div>${langkah}<div style="padding:0 0 4px">${infoKirim}${alamatBlok}<div style="${kotak}"><div style="font-weight:700;font-size:14px;padding-bottom:6px;border-bottom:1px solid #eee">${esc(TOKO)}</div>${isi}<div style="display:flex;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid #eee;font-size:14px"><span style="color:#777">Total Pesanan:</span><b>${rp(o.total)}</b></div></div>${bantuan}${infoPesanan}</div>${aksi}</div>`;
 }
 async function loadRincian(id){
  const box=document.getElementById('rincianBox');
@@ -1829,6 +1827,7 @@ async function loadRincian(id){
   const r=await fetch('/api/orders?aksi=detail&id='+encodeURIComponent(id),{headers:{Authorization:'Bearer '+token}});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok){box.innerHTML=`<div class="memuat">${esc(d.error||'Gagal memuat pesanan')}</div>`;return}
+  rincianAktif=d.order;
   box.innerHTML=rincianHtml(d.order);
  }catch{box.innerHTML='<div class="memuat">Gagal memuat pesanan. Coba lagi.</div>'}
 }

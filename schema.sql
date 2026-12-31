@@ -175,6 +175,7 @@ update users set kode_ref = upper(substr(md5(random()::text || phone), 1, 6)) wh
 
 -- Poin yang dipakai sebagai potongan harga pada subtotal barang
 alter table orders add column if not exists poin_dipakai int not null default 0;
+alter table orders add column if not exists dibayar_at timestamptz, add column if not exists dikirim_at timestamptz, add column if not exists selesai_at timestamptz, add column if not exists resi text;
 
 -- Siapa mengajak siapa. Satu orang hanya bisa diajak sekali.
 create table if not exists referrals (

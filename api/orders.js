@@ -88,7 +88,7 @@ module.exports = async (req, res) => {
       if (aksi === 'detail') {
         const id = Math.trunc(Number(new URL(req.url, 'http://x').searchParams.get('id')));
         if (!(id > 0)) return res.status(400).json({ ok: false, error: 'Pesanan tidak valid' });
-        const [o] = await db('GET', 'orders', { query: `?id=eq.${id}&phone=eq.${encodeURIComponent(me.phone)}&select=id,items,subtotal,ongkir,total,metode,kurir,bayar,alamat,status,poin_dipakai,created_at` });
+        const [o] = await db('GET', 'orders', { query: `?id=eq.${id}&phone=eq.${encodeURIComponent(me.phone)}&select=id,items,subtotal,ongkir,total,metode,kurir,bayar,alamat,status,poin_dipakai,created_at,dibayar_at,dikirim_at,selesai_at,resi` });
         if (!o) return res.status(404).json({ ok: false, error: 'Pesanan tidak ditemukan' });
         return res.status(200).json({ ok: true, order: o });
       }
