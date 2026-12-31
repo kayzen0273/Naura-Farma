@@ -1913,8 +1913,8 @@ async function loadPesanan(){
 // Setelah halaman chat atau pesanan dibuat ulang, isi bagian yang datanya dari server
 let timerPesanan=null;
 const renderTanpaData=render;
-render=function(){renderTanpaData();if(page==='chat'){pasangHeaderChat();loadChat();if(!timerChat)timerChat=setInterval(()=>{if(page==='chat'&&!document.hidden)loadChat();else if(page!=='chat'){clearInterval(timerChat);timerChat=null}},4000)}if(page==='ulasan')loadUlasan();if(page==='pesanan'){loadPesanan();if(!timerPesanan)timerPesanan=setInterval(()=>{if(page==='pesanan'&&!document.hidden)loadPesanan();else if(page!=='pesanan'){clearInterval(timerPesanan);timerPesanan=null}},15000)}};
-if(page==='chat')loadChat();if(page==='pesanan')loadPesanan();if(page.startsWith('rincian/'))loadRincian(page.split('/')[1]);if(page.startsWith('lacak/'))loadLacak(page.split('/')[1]);
+render=function(){renderTanpaData();if(page==='chat'){pasangHeaderChat();loadChat();if(!timerChat)timerChat=setInterval(()=>{if(page==='chat'&&!document.hidden)loadChat();else if(page!=='chat'){clearInterval(timerChat);timerChat=null}},4000)}if(page==='ulasan')loadUlasan();if(page==='pesanan'){loadPesanan();if(!timerPesanan)timerPesanan=setInterval(()=>{if(page==='pesanan'&&!document.hidden)loadPesanan();else if(page!=='pesanan'){clearInterval(timerPesanan);timerPesanan=null}},15000)}if(page.startsWith('rincian/'))loadRincian(page.split('/')[1]);if(page.startsWith('lacak/'))loadLacak(page.split('/')[1]);};
+if(page==='chat')loadChat();if(page==='pesanan')loadPesanan();
 
 // Produk yang dikelola dari halaman admin ditambahkan setelah produk tetap
 (async()=>{try{
