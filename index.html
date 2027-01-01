@@ -1196,10 +1196,11 @@ async function pastikanLokasiAktif(){
 }
 // Setelah lokasi diisi, kalau kecamatan belum terisi dari peta, langsung minta diisi
 function cekKecamatanSetelahIsi(){
- if(alamatDraft&&!(alamatDraft.kec||'').trim())setTimeout(bukaModalKecamatan,350);
+ if(alamatDraft&&!(alamatDraft.kec||'').trim()&&alamatDraft.koor&&/indramayu/i.test(alamatDraft.kota||'')){
+  alamatDraft.kec=tebakKecamatan(alamatDraft.koor[0],alamatDraft.koor[1]);
+  render();
+ }
 }
-// Dipanggil saat alamat mau disimpan tapi kecamatan belum terisi otomatis
-const KEC_INDRAMAYU=["Anjatan","Arahan","Balongan","Bangodua","Bongas","Cantigi","Cikedung","Gabuswetan","Gantar","Haurgeulis","Indramayu","Jatibarang","Juntinyuat","Kandanghaur","Karangampel","Kedokan Bunder","Kertasemaya","Krangkeng","Kroya","Lelea","Lohbener","Losarang","Pasekan","Patrol","Sindang","Sliyeg","Sukagumiwang","Sukra","Terisi","Tukdana","Widasari"];
 // Titik pusat perkiraan tiap kecamatan (bukan batas wilayah). Dipakai hanya sebagai saran.
 const KEC_PUSAT={
  "Haurgeulis":[-6.4667,107.9333],
@@ -1240,22 +1241,6 @@ function tebakKecamatan(lat,lon){
   if(j<jarakMin){jarakMin=j;terdekat=k}
  }
  return terdekat;
-}
-function bukaModalKecamatan(){
- const d=alamatDraft||{};
- const tebak=(d.koor&&/indramayu/i.test(d.kota||''))?tebakKecamatan(d.koor[0],d.koor[1]):'';
- dialog(`<h3>Isi kecamatan</h3><p style="margin-top:8px;font-size:14px;color:#555">Kecamatan belum terisi otomatis. Pilih kecamatanmu supaya kurir mudah menemukan alamatmu.</p>
- ${tebak?`<p style="margin-top:8px;font-size:13px;color:#555">Disarankan: <b>${esc(tebak)}</b> dari titik di peta. Periksa lagi sebelum menyimpan.</p>`:''}
- <select id="kecIsi" style="width:100%;margin-top:12px;height:42px;border:1px solid #ccc;border-radius:8px;padding:0 10px;font-size:15px;box-sizing:border-box;background:#fff"><option value="">Pilih kecamatan</option>${KEC_INDRAMAYU.map(k=>`<option value="${k}"${k===tebak?' selected':''}>${k}</option>`).join('')}</select>
- <button id="kecSimpan" style="margin-top:12px;width:100%;height:44px;border:0;border-radius:8px;background:#f57c20;color:#fff;font-size:15px;font-weight:700">Simpan kecamatan</button>`);
- const i=document.getElementById('kecIsi');
- document.getElementById('kecSimpan').onclick=()=>{
-  const nilai=i.value;
-  if(!nilai){i.style.borderColor='#e53935';i.focus();return}
-  if(alamatDraft)alamatDraft.kec=nilai;
-  $('dlg').close();
-  document.querySelector('[data-simpan]')?.click();
- };
 }
 function syncDraftDariForm(){
  if(!alamatDraft)return;
@@ -1653,7 +1638,6 @@ document.addEventListener('click',e=>{
   else{const f=document.getElementById(kosong[0]);f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}
  }
  else if(!d.koor){dialog('<h3>Tandai lokasi dulu</h3><p style="margin-top:8px">Tandai lokasi alamat di peta atau pakai lokasi saat ini, supaya kurir bisa menemukan tujuan.</p>')}
-  else if(!(d.kec||'').trim()){bukaModalKecamatan()}
   else{const na={label:d.label||'Rumah',nama:v('a_nama'),telp:v('a_telp'),detail:v('a_detail'),patokan:v('a_patokan'),kota:d.kota,kec:d.kec||'',prov:d.prov||'',kel:d.kel||'',pos:d.pos||'',jarak:d.jarak,koor:d.koor||null};if(editIdx!==null){daftarAlamat[editIdx]=na;alamatIdx=editIdx}else{daftarAlamat.push(na);alamatIdx=daftarAlamat.length-1}alamat=na;editIdx=null;alamatDraft=null;save();go(stack.pop()||'keranjang')}
 }
 else if('pinok' in x){pinOk()}
