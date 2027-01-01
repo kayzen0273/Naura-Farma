@@ -397,7 +397,7 @@ async function panelPesanan(isi){
     <td>${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}</td>
     <td class="nw"><b>${rp(o.total)}</b><div class="muted">ongkir ${rp(o.ongkir)}</div></td>
     <td class="cell-alamat">${o.metode==='ambil'?'<span class="muted">Ambil di toko</span>':`<div class="alamat">${o.alamat?esc(o.alamat.detail||''):''}</div><div class="alamat-sub">${o.alamat?esc([o.alamat.kel,o.alamat.kec,o.alamat.kota].filter(Boolean).join(', ')):''}</div>${o.alamat?`<div class="alamat-sub">${esc(o.alamat.nama||'')} ${esc(o.alamat.telp||'')}</div>`:''}${(o.maps||(o.alamat?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', ')):''))?`<a href="${esc(o.maps||('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([o.alamat.detail,o.alamat.kel,o.alamat.kec,o.alamat.kota,o.alamat.prov,o.alamat.pos].filter(Boolean).join(', '))))}" target="_blank" rel="noopener">Buka di Google Maps</a>`:''}`}</td>
-    <td class="cell-aksi"><div class="aksi-pesanan"><button class="pilih-status" id="st-${o.id}" onclick="bukaStatus(${o.id},'${o.status}')">${LABEL_STATUS[o.status]} ▾</button>${o.metode==='kirim'?`<div class="resi-info"><span class="alamat-sub">${o.resi?'Resi: '+esc(o.resi):'Resi belum diisi'}</span>${o.resi?'':`<button class="pilih-status" onclick="ubahResi(${o.id},'${o.status}','')">Isi resi</button>`}</div>`:''}<button class="pilih-status" onclick="cetakNota(${o.id})">Cetak nota</button></div></td>
+    <td class="cell-aksi"><div class="aksi-pesanan"><button class="pilih-status" id="st-${o.id}" onclick="bukaStatus(${o.id},'${o.status}')">${LABEL_STATUS[o.status]} ▾</button>${o.metode==='kirim'?`<div class="resi-info"><span class="alamat-sub">${o.resi?'Resi: '+esc(o.resi):'Resi belum diisi'}</span></div>`:''}<button class="pilih-status" onclick="cetakNota(${o.id})">Cetak nota</button></div></td>
   </tr>`).join('')||'<tr><td colspan="7" class="muted">Belum ada pesanan.</td></tr>'}
   </table></div></div>`;
 }
@@ -439,11 +439,6 @@ let statusId=null;
 const WARNA_STATUS={baru:'#2563eb',diproses:'#d97706',dikirim:'#7c3aed',selesai:'#16a34a',dibatalkan:'#dc2626'};
 function bukaStatus(id,cur){statusId=id;document.getElementById('mdlSub').textContent='Pesanan #'+id+' · sekarang: '+LABEL_STATUS[cur];document.getElementById('mdlOpsi').innerHTML=STATUS.map(s=>`<button class="mdl-opsi${s===cur?' on':''}" onclick="pilihStatus('${s}')"><span class="dot" style="background:${WARNA_STATUS[s]}"></span><span class="txt">${LABEL_STATUS[s]}</span><span class="cek"></span></button>`).join('');document.getElementById('modalStatus').hidden=false}
 function tutupStatus(){document.getElementById('modalStatus').hidden=true;statusId=null}
-async function ubahResi(id,status,lama){
-  const resi=prompt('Nomor resi pengiriman:',lama||'');
-  if(resi===null)return;
-  try{await kirimAksi('order_status',{id,status,resi:resi.trim()});buka('pesanan')}catch(e){alert('Gagal menyimpan resi: '+(e.message||e))}
-}
 async function pilihStatus(s){const id=statusId;tutupStatus();try{const extra={};await kirimAksi('order_status',{id,status:s,...extra});const b=document.getElementById('st-'+id);if(b){b.textContent=LABEL_STATUS[s]+' ▾';b.setAttribute('onclick',`bukaStatus(${id},'${s}')`)}}catch(e){alert(e.message)}}
 
 // ===== Tombol kembali Android (admin) =====

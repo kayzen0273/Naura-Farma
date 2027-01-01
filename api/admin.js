@@ -109,12 +109,6 @@ module.exports = async (req, res) => {
           if (b.status === 'dikirim' && !lama.dikirim_at) perubahan.dikirim_at = sekarang;
           if (b.status === 'selesai' && !lama.selesai_at) perubahan.selesai_at = sekarang;
         }
-        // Resi yang sudah ada tidak bisa diganti. Resi hanya bisa diisi kalau masih kosong.
-        const resiBaru = typeof b.resi === 'string' ? b.resi.trim().slice(0, 60) : '';
-        if (lama && lama.resi && resiBaru && resiBaru !== lama.resi) {
-          return kirim(res, 400, { ok: false, error: 'Nomor resi sudah ada dan tidak bisa diganti' });
-        }
-        if (resiBaru && !(lama && lama.resi)) perubahan.resi = resiBaru;
         // Pesanan dikirim tanpa resi: nomor resi dibuat otomatis
         if (b.status === 'dikirim' && lama && lama.metode === 'kirim' && !lama.resi && !perubahan.resi) {
           perubahan.resi = resiOtomatis(id);
