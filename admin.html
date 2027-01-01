@@ -162,6 +162,7 @@
 .mdl-opsi.on .cek::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .mdl-batal{margin-top:6px;width:100%;padding:14px;border:0;border-radius:14px;background:#f1f5f9;color:#334155;font-size:15px;font-weight:600}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 </head>
 <body>
 <header>
@@ -557,9 +558,9 @@ async function panelPelanggan(isi){
   const d=await aksi('customers');
   pelangganJson=JSON.stringify(d.customers);
   const bisaRole=ME.role==='developer';
-  isi.innerHTML=`<div class="card"><h2>Data pelanggan</h2><p class="sub">Daftar pengguna yang sudah mendaftar. Data diperbarui otomatis.</p><div class="scroll"><table>
-  <tr><th>Nama</th><th>Username</th><th>Nomor</th><th>Gmail</th><th>Daftar</th><th>Pesanan</th><th>Role</th></tr>
-  ${d.customers.map(c=>`<tr><td>${esc(c.name||'-')}</td><td>${esc(c.username||'-')}</td><td>${esc(c.phone)}</td><td>${esc(c.email||'-')}</td><td>${waktu(c.created_at)}</td><td>${c.pesanan}</td>
+  isi.innerHTML=`<div class="card"><h2>Data pelanggan</h2><p class="sub">Daftar pengguna yang sudah mendaftar. Data diperbarui otomatis.</p><p><button class="btn" onclick="bukaScanQR()">Scan QR member</button></p><div class="scroll"><table>
+  <tr><th>Nama</th><th>Username</th><th>Nomor</th><th>Gmail</th><th>Daftar</th><th>Pesanan</th><th>Total belanja</th><th>Poin</th><th>Role</th></tr>
+  ${d.customers.map(c=>`<tr><td>${esc(c.name||'-')}</td><td>${esc(c.username||'-')}</td><td>${esc(c.phone)}</td><td>${esc(c.email||'-')}</td><td>${waktu(c.created_at)}</td><td>${c.pesanan}</td><td>${rp(c.totalBelanja||0)}</td><td><button class="btn ghost" onclick="bukaBeriPoin('${c.phone}')">Beri poin</button></td>
   <td>${bisaRole&&c.phone!=='62895385486076'?`<select onchange="aturRole('${c.phone}',this.value)">${['customer','admin'].map(r=>`<option ${r===c.role?'selected':''}>${r}</option>`).join('')}</select>`:`<span class="tag">${esc(c.role)}</span>`}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Belum ada pelanggan.</td></tr>'}
   </table></div></div>`;
 }
@@ -574,6 +575,91 @@ async function segarPelanggan(){
   }catch{}
 }
 async function aturRole(phone,role){try{await kirimAksi('role_set',{phone,role})}catch(e){alert(e.message)}}
+// ===== Beri poin manual: lewat daftar pelanggan atau scan QR member =====
+const POLA_QR_MEMBER=/^NAURA:(62\d{8,13})$/;
+const tutupLayar=()=>document.getElementById('layarPoin')?.remove();
+function layarBaru(html){
+  tutupLayar();
+  const el=document.createElement('div');
+  el.id='layarPoin';
+  el.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:999;display:grid;place-items:center;padding:16px';
+  el.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0">${html}</div>`;
+  document.body.appendChild(el);
+  return el;
+}
+let streamScan=null,rafScan=0;
+function hentikanScan(){cancelAnimationFrame(rafScan);if(streamScan){streamScan.getTracks().forEach(t=>t.stop());streamScan=null}}
+function tutupScanQR(){hentikanScan();tutupLayar()}
+async function bukaScanQR(){
+  const el=layarBaru(`<h2>Scan QR member</h2><p class="sub">Arahkan kamera ke kode member di HP pelanggan.</p>
+    <video id="vidScan" playsinline muted style="width:100%;border-radius:10px;background:#000"></video>
+    <canvas id="kanvasScan" hidden></canvas>
+    <p class="msg" id="msgScan"></p>
+    <p style="text-align:right;margin:0"><button class="btn ghost" onclick="tutupScanQR()">Batal</button></p>`);
+  const msg=el.querySelector('#msgScan');
+  try{
+    if(typeof jsQR!=='function')throw new Error('Pustaka scan belum termuat, coba lagi');
+    streamScan=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=el.querySelector('#vidScan');
+    v.srcObject=streamScan;
+    await v.play();
+    const k=el.querySelector('#kanvasScan'),ctx=k.getContext('2d',{willReadFrequently:true});
+    let terakhir='';
+    const loop=()=>{
+      if(!streamScan)return;
+      if(v.readyState>=2&&v.videoWidth){
+        k.width=v.videoWidth;k.height=v.videoHeight;
+        ctx.drawImage(v,0,0,k.width,k.height);
+        const gambar=ctx.getImageData(0,0,k.width,k.height);
+        const hasil=jsQR(gambar.data,k.width,k.height,{inversionAttempts:'dontInvert'});
+        if(hasil){
+          const cocok=POLA_QR_MEMBER.exec(hasil.data.trim());
+          if(cocok){hentikanScan();tutupLayar();bukaBeriPoin(cocok[1]);return}
+          const teks='Kode ini bukan kode member Naura Farma';
+          if(terakhir!==teks){terakhir=teks;msg.className='msg err';msg.textContent=teks}
+        }
+      }
+      rafScan=requestAnimationFrame(loop);
+    };
+    loop();
+  }catch(e){
+    hentikanScan();
+    msg.className='msg err';
+    msg.textContent='Kamera tidak bisa dibuka: '+(e.message||e);
+  }
+}
+
+async function bukaBeriPoin(phone){
+  hentikanScan();
+  const el=layarBaru(`<h2>Beri poin</h2><div id="infoPoin" class="sub">Memuat data pelanggan…</div><div id="formPoin"></div><p class="msg" id="msgPoin"></p>`);
+  try{
+    const {pelanggan:p}=await aksi('pelanggan_cari','&phone='+encodeURIComponent(phone));
+    el.querySelector('#infoPoin').innerHTML=`<b>${esc(p.name||p.username||'Pelanggan')}</b><br>${esc(p.phone)}<br>Saldo poin sekarang: <b id="saldoPoin">${Number(p.saldo).toLocaleString('id-ID')}</b>`;
+    el.querySelector('#formPoin').innerHTML=`<label style="display:block;font-weight:600;margin:14px 0 6px">Jumlah poin</label>
+      <input id="jmlPoin" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="contoh: 2500" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--ln);border-radius:10px;font-size:15px">
+      <p style="text-align:right;margin:14px 0 0"><button class="btn ghost" onclick="tutupLayar()">Batal</button> <button class="btn" id="btnKirimPoin">Beri poin</button></p>`;
+    const msg=el.querySelector('#msgPoin');
+    const btn=el.querySelector('#btnKirimPoin');
+    btn.onclick=async()=>{
+      const jumlah=Number(el.querySelector('#jmlPoin').value);
+      if(!Number.isInteger(jumlah)||jumlah<1){pesan(msg,'Isi jumlah poin dengan angka bulat, minimal 1');return}
+      if(!confirm(`Beri ${jumlah.toLocaleString('id-ID')} poin ke ${p.name||p.phone}?`))return;
+      btn.disabled=true;
+      try{
+        const r=await kirimAksi('poin_beri',{phone:p.phone,jumlah});
+        el.querySelector('#saldoPoin').textContent=Number(r.saldo).toLocaleString('id-ID');
+        el.querySelector('#jmlPoin').value='';
+        pesan(msg,`Berhasil. Saldo sekarang ${Number(r.saldo).toLocaleString('id-ID')} poin.`,'ok');
+      }catch(e){pesan(msg,e.message)}
+      finally{btn.disabled=false}
+    };
+  }catch(e){
+    const info=el.querySelector('#infoPoin');
+    info.textContent=e.message;
+    info.className='msg err';
+  }
+}
+
 
 // ===== Pengaturan toko =====
 const IKON_OPSI=[['default','Default (hijau)'],['batik','Hari Batik Nasional (2 Oktober)'],['gizi','Hari Gizi Nasional (25 Januari)'],['kesehatan','Hari Kesehatan Nasional (12 November)'],['kartini','Hari Kartini (21 April)'],['ibu','Hari Ibu (22 Desember)'],['donor','Hari Donor Darah (14 Juni)'],['tahunbaru','Tahun Baru 2027 (1 Januari)'],['idulfitri','Idul Fitri 1448 H'],['ramadhan','Ramadhan']];

@@ -600,6 +600,7 @@ body{max-width:1120px;box-shadow:none}
 <nav class="tabs" id="tabs"></nav>
 <dialog id="dlg"><div id="dBody"></div><p style="text-align:right;margin-top:14px"><button class="hf" style="color:var(--o);font-weight:800" data-close>Tutup</button></p></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 // ===== NAMA TOKO DAN DATA BARANG: ganti di sini =====
 const TOKO = 'Apotek Naura Farma';
@@ -853,8 +854,19 @@ function barisTukarPoin(){
 }
 function poinPage(){
  ambilPoin();
- const label={ajakan:'Ajakan berhasil',diajak:'Bonus diajak teman',belanja:'Poin belanja',belanja_batal:'Poin belanja dibatalkan',pakai:'Dipakai untuk pesanan',batal:'Pengembalian pesanan dibatalkan'};
- const kartu=(judul,isi)=>`<div style="margin:12px 16px 0;border:1px solid #e5e9f0;border-radius:12px;padding:14px;background:#fff"><b style="font-size:15px">${judul}</b><div style="margin-top:6px">${isi}</div></div>`;
+ const label={admin:'Bonus poin dari apotek',ajakan:'Ajakan berhasil',diajak:'Bonus diajak teman',belanja:'Poin belanja',belanja_batal:'Poin belanja dibatalkan',pakai:'Dipakai untuk pesanan',batal:'Pengembalian pesanan dibatalkan'};
+ // Kode QR member: isinya 'NAURA:' + nomor WhatsApp, dibaca admin lewat scan
+const qrMemberHtml=()=>{
+  if(!phoneSaya||typeof qrcode!=='function')return '<p style="text-align:center;color:#777;margin:0">Kode member belum tersedia</p>';
+  try{
+    const q=qrcode(0,'M');q.addData('NAURA:'+phoneSaya);q.make();
+    const n=q.getModuleCount();let p='';
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x} ${y}h1v1h-1z`;
+    return `<svg viewBox="-2 -2 ${n+4} ${n+4}" width="200" height="200" shape-rendering="crispEdges" role="img" aria-label="Kode member"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${p}" fill="#111"/></svg>`;
+  }catch{return '<p style="text-align:center;color:#777;margin:0">Kode member belum tersedia</p>'}
+};
+const kartuMember=()=>kartu('Kode member',`<div style="display:grid;place-items:center">${qrMemberHtml()}</div><p style="text-align:center;font-size:13px;color:#777;margin:8px 0 0">Tunjukkan kode ini ke apotek untuk ditambahkan poin.</p>`);
+const kartu=(judul,isi)=>`<div style="margin:12px 16px 0;border:1px solid #e5e9f0;border-radius:12px;padding:14px;background:#fff"><b style="font-size:15px">${judul}</b><div style="margin-top:6px">${isi}</div></div>`;
  const ajakan=ajakanData?ajakanData.ajakan:[];
  const riwayat=riwayatData||[];
  const isiAjakan=ajakan.length?ajakan.map(barisAjakan).join(''):'<p style="color:#777;margin:8px 0 0">Belum ada yang diajak. Bagikan kode referralmu di halaman Akun.</p>';
@@ -863,6 +875,7 @@ function poinPage(){
   :'<p style="color:#777;margin:8px 0 0">Belum ada riwayat poin.</p>';
  return `<div style="padding-bottom:24px">
   <div style="margin:16px;border-radius:12px;padding:18px;color:#fff;background:linear-gradient(115deg,#2b49ae,#1f9be0 55%,#8fd2ee)"><p style="font-size:13px;opacity:.9">Saldo poin</p><b style="font-size:32px">${Number(poinSaya).toLocaleString('id-ID')} Poin</b><p style="font-size:13px;margin-top:8px;opacity:.9">Dipakai sebagai potongan harga di checkout. Tidak ada masa berlaku.</p></div>
+  ${kartuMember()}
   ${kartu('Cara dapat poin','<p style="margin:0;line-height:1.5">Ajak teman dengan kode referralmu. Saat temanmu menyelesaikan 3 pesanan, kamu dan temanmu masing-masing dapat 2.500 poin.</p><p style="margin:8px 0 0;line-height:1.5">Belanja: kamu dapat 1% dari harga barang saat pesanan selesai.</p>')}
   ${kartu('Progres ajakan',isiAjakan)}
   ${kartu('Riwayat poin',isiRiwayat)}
@@ -1390,12 +1403,13 @@ async function ambilProfilServer(){
   if(!r.ok||!d.ok)return false;
   const p=getProfil(); let berubah=false;
   if(d.kodeRef&&d.kodeRef!==kodeRefSaya){kodeRefSaya=d.kodeRef;berubah=true}
+  if(d.phone&&d.phone!==phoneSaya){phoneSaya=d.phone;berubah=true}
   const isi=(k,v)=>{if(v&&p[k]!==v){p[k]=v;berubah=true}};
   if(p.email!==(d.email||'')){p.email=d.email||'';berubah=true}
   if(p.telp!==(d.telp||'')){p.telp=d.telp||'';berubah=true}
   if(!p.nama)isi('nama',d.nama);
   if(p.username!==(d.username||'')){p.username=d.username||'';berubah=true}
-  if(berubah){save();if(/profil|akun|pengaturan/.test(location.hash))render()}
+  if(berubah){save();if(/profil|akun|pengaturan|poin/.test(location.hash))render()}
   return berubah;
  }catch{return false}
 }
@@ -1546,7 +1560,7 @@ function blokBayar(){
  return `<div class="blk p0"><div class="sec" style="border-bottom:0"><b>Metode Pembayaran</b><button class="msemua hf" data-go="bayar">Lihat Semua ${line('M9 6l6 6-6 6',18)}</button></div>${baris}</div>`;
 }
 let pilihanBayar=null;
-let kodeRefSaya='', poinSaya=0, ajakanData=null, riwayatData=null, pakaiPoinOn=false;
+let phoneSaya='', kodeRefSaya='', poinSaya=0, ajakanData=null, riwayatData=null, pakaiPoinOn=false;
 function bayarPage(){
  return `<div class="kg byr">${BAYAR.map(([judul,daftar])=>`<h4>${judul}</h4>${daftar.map(([k,logo,nama,ket])=>{const info=k==='tunai'?ketTunai():ket;return `<button class="kopt hf" data-pilihbayar="${k}"><span class="logo">${logo}</span><span style="flex:1;min-width:0"><span class="nm">${nama}</span>${info?`<span class="est">${info}</span>`:''}</span>${radio2((pilihanBayar||bayarAktif())===k)}</button>`}).join('')}`).join('')}<div class="byr-ok"><button class="coBtn hf" data-okbayar>Konfirmasi</button></div></div>`;
 }
