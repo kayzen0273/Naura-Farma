@@ -1199,9 +1199,54 @@ function cekKecamatanSetelahIsi(){
  if(alamatDraft&&!(alamatDraft.kec||'').trim())setTimeout(bukaModalKecamatan,350);
 }
 // Dipanggil saat alamat mau disimpan tapi kecamatan belum terisi otomatis
+const KEC_INDRAMAYU=["Anjatan","Arahan","Balongan","Bangodua","Bongas","Cantigi","Cikedung","Gabuswetan","Gantar","Haurgeulis","Indramayu","Jatibarang","Juntinyuat","Kandanghaur","Karangampel","Kedokan Bunder","Kertasemaya","Krangkeng","Kroya","Lelea","Lohbener","Losarang","Pasekan","Patrol","Sindang","Sliyeg","Sukagumiwang","Sukra","Terisi","Tukdana","Widasari"];
+// Titik pusat perkiraan tiap kecamatan (bukan batas wilayah). Dipakai hanya sebagai saran.
+const KEC_PUSAT={
+ "Haurgeulis":[-6.4667,107.9333],
+ "Gantar":[-6.4333,107.9833],
+ "Kroya":[-6.4833,108.05],
+ "Anjatan":[-6.35,107.9333],
+ "Sukra":[-6.3167,108.0333],
+ "Sindang":[-6.4,108.1],
+ "Indramayu":[-6.3333,108.3167],
+ "Balongan":[-6.3667,108.3667],
+ "Juntinyuat":[-6.4167,108.4],
+ "Jatibarang":[-6.4667,108.3],
+ "Kertasemaya":[-6.5,108.35],
+ "Widasari":[-6.4833,108.2833],
+ "Bongas":[-6.3833,108.2833],
+ "Cikedung":[-6.4333,108.2333],
+ "Lelea":[-6.45,108.25],
+ "Bangodua":[-6.4667,108.2],
+ "Tukdana":[-6.45,108.1833],
+ "Gabuswetan":[-6.4,108.1333],
+ "Kandanghaur":[-6.3667,108.0833],
+ "Losarang":[-6.3833,108.1667],
+ "Sukagumiwang":[-6.45,108.3167],
+ "Kedokan Bunder":[-6.3833,108.3167],
+ "Sliyeg":[-6.4333,108.3667],
+ "Arahan":[-6.3333,108.2333],
+ "Cantigi":[-6.3,108.3],
+ "Pasekan":[-6.3,108.3667],
+ "Lohbener":[-6.3833,108.2333]
+};
+function tebakKecamatan(lat,lon){
+ let terdekat=null,jarakMin=Infinity;
+ for(const k in KEC_PUSAT){
+  const [la,lo]=KEC_PUSAT[k];
+  const R=6371000,dLa=(la-lat)*Math.PI/180,dLo=(lo-lon)*Math.PI/180;
+  const a=Math.sin(dLa/2)**2+Math.cos(lat*Math.PI/180)*Math.cos(la*Math.PI/180)*Math.sin(dLo/2)**2;
+  const j=2*R*Math.asin(Math.sqrt(a));
+  if(j<jarakMin){jarakMin=j;terdekat=k}
+ }
+ return terdekat;
+}
 function bukaModalKecamatan(){
- dialog(`<h3>Isi kecamatan</h3><p style="margin-top:8px;font-size:14px;color:#555">Kecamatan belum terisi otomatis. Isi dulu supaya kurir mudah menemukan alamatmu.</p>
- <select id="kecIsi" style="width:100%;margin-top:12px;height:42px;border:1px solid #ccc;border-radius:8px;padding:0 10px;font-size:15px;box-sizing:border-box;background:#fff"><option value="">Pilih kecamatan</option><option value="Anjatan">Anjatan</option><option value="Arahan">Arahan</option><option value="Balongan">Balongan</option><option value="Bangodua">Bangodua</option><option value="Bongas">Bongas</option><option value="Cantigi">Cantigi</option><option value="Cikedung">Cikedung</option><option value="Gabuswetan">Gabuswetan</option><option value="Gantar">Gantar</option><option value="Haurgeulis">Haurgeulis</option><option value="Indramayu">Indramayu</option><option value="Jatibarang">Jatibarang</option><option value="Juntinyuat">Juntinyuat</option><option value="Kandanghaur">Kandanghaur</option><option value="Karangampel">Karangampel</option><option value="Kedokan Bunder">Kedokan Bunder</option><option value="Kertasemaya">Kertasemaya</option><option value="Krangkeng">Krangkeng</option><option value="Kroya">Kroya</option><option value="Lelea">Lelea</option><option value="Lohbener">Lohbener</option><option value="Losarang">Losarang</option><option value="Pasekan">Pasekan</option><option value="Patrol">Patrol</option><option value="Sindang">Sindang</option><option value="Sliyeg">Sliyeg</option><option value="Sukagumiwang">Sukagumiwang</option><option value="Sukra">Sukra</option><option value="Terisi">Terisi</option><option value="Tukdana">Tukdana</option><option value="Widasari">Widasari</option></select>
+ const d=alamatDraft||{};
+ const tebak=(d.koor&&/indramayu/i.test(d.kota||''))?tebakKecamatan(d.koor[0],d.koor[1]):'';
+ dialog(`<h3>Isi kecamatan</h3><p style="margin-top:8px;font-size:14px;color:#555">Kecamatan belum terisi otomatis. Pilih kecamatanmu supaya kurir mudah menemukan alamatmu.</p>
+ ${tebak?`<p style="margin-top:8px;font-size:13px;color:#555">Disarankan: <b>${esc(tebak)}</b> dari titik di peta. Periksa lagi sebelum menyimpan.</p>`:''}
+ <select id="kecIsi" style="width:100%;margin-top:12px;height:42px;border:1px solid #ccc;border-radius:8px;padding:0 10px;font-size:15px;box-sizing:border-box;background:#fff"><option value="">Pilih kecamatan</option>${KEC_INDRAMAYU.map(k=>`<option value="${k}"${k===tebak?' selected':''}>${k}</option>`).join('')}</select>
  <button id="kecSimpan" style="margin-top:12px;width:100%;height:44px;border:0;border-radius:8px;background:#f57c20;color:#fff;font-size:15px;font-weight:700">Simpan kecamatan</button>`);
  const i=document.getElementById('kecIsi');
  document.getElementById('kecSimpan').onclick=()=>{
