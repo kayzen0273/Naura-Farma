@@ -8,7 +8,7 @@
 // Pengumuman : announcements, announcement_send (POST)                           fitur: pengumuman
 // Promo      : promo_get, promo_save (POST)  layer promo saat aplikasi dibuka      fitur: pengumuman
 // Developer  : roles, role_set (POST), features, feature_set (POST)              hanya developer
-const { cors, body, db, q, getSessionUser, fiturUntuk, FITUR, kirimPush } = require('../lib/shared');
+const { cors, body, db, q, getSessionUser, fiturUntuk, FITUR, kirimPush, kirimPushKePelanggan } = require('../lib/shared');
 const { cekAjakan, beriPoinBelanja, tarikPoinBelanja } = require('../lib/poin');
 
 const DEVELOPER_PHONE = '62895385486076';
@@ -102,8 +102,15 @@ module.exports = async (req, res) => {
         }
         if (typeof b.resi === 'string' && b.resi.trim()) perubahan.resi = b.resi.trim().slice(0, 60);
         await db('PATCH', 'orders', { query: `?id=eq.${id}`, body: perubahan, prefer: 'return=minimal' });
+        // Notifikasi ke pelanggan saat status berubah
+        if (lama && b.status === 'dikirim' && lama.status !== 'dikirim') {
+          const resiTeks = perubahan.resi ? ` Resi: ${perubahan.resi}` : '';
+          await kirimPushKePelanggan(lama.phone, 'Pesanan sedang dikirim', `Pesanan #${id} sedang dalam perjalanan.${resiTeks}`, { link: `lacak/${id}` });
+        }
         if (lama && b.status === 'selesai' && lama.status !== 'selesai') {
-          await beriPoinBelanja(id, lama.phone, lama.subtotal);
+          await kirimPushKePelanggan(lama.phone, 'Pesanan telah diterima', `Terima kasih! Pesanan #${id} sudah sampai. Kamu bisa memberi penilaian di rincian pesanan.`, { link: `rincian/${id}` });
+          const dapat = await beriPoinBelanja(id, lama.phone, lama.subtotal);
+          if (dapat > 0) await kirimPushKePelanggan(lama.phone, 'Poin bertambah', `Kamu dapat ${dapat} poin dari pesanan #${id}.`, { link: 'poin' });
           await cekAjakan(lama.phone);
         }
         // Pesanan yang tadinya selesai lalu berubah: poin belanjanya ditarik kembali
