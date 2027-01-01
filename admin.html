@@ -558,8 +558,8 @@ async function panelPelanggan(isi){
   pelangganJson=JSON.stringify(d.customers);
   const bisaRole=ME.role==='developer';
   isi.innerHTML=`<div class="card"><h2>Data pelanggan</h2><p class="sub">Daftar pengguna yang sudah mendaftar. Data diperbarui otomatis.</p><div class="scroll"><table>
-  <tr><th>Nama</th><th>Username</th><th>Nomor</th><th>Gmail</th><th>Daftar</th><th>Pesanan</th><th>Role</th></tr>
-  ${d.customers.map(c=>`<tr><td>${esc(c.name||'-')}</td><td>${esc(c.username||'-')}</td><td>${esc(c.phone)}</td><td>${esc(c.email||'-')}</td><td>${waktu(c.created_at)}</td><td>${c.pesanan}</td>
+  <tr><th>Nama</th><th>Username</th><th>Nomor</th><th>Gmail</th><th>Daftar</th><th>Pesanan</th><th>Total belanja</th><th>Role</th></tr>
+  ${d.customers.map(c=>`<tr><td>${esc(c.name||'-')}</td><td>${esc(c.username||'-')}</td><td>${esc(c.phone)}</td><td>${esc(c.email||'-')}</td><td>${waktu(c.created_at)}</td><td>${c.pesanan}</td><td>${rp(c.totalBelanja||0)}</td>
   <td>${bisaRole&&c.phone!=='62895385486076'?`<select onchange="aturRole('${c.phone}',this.value)">${['customer','admin'].map(r=>`<option ${r===c.role?'selected':''}>${r}</option>`).join('')}</select>`:`<span class="tag">${esc(c.role)}</span>`}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Belum ada pelanggan.</td></tr>'}
   </table></div></div>`;
 }

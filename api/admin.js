@@ -129,12 +129,16 @@ module.exports = async (req, res) => {
         const [users, roles, orders] = await Promise.all([
           db('GET', 'users', { query: '?select=phone,name,username,email,created_at&order=created_at.desc&limit=500' }),
           db('GET', 'user_roles', { query: '?select=phone,role' }),
-          db('GET', 'orders', { query: '?select=phone,total' }),
+          db('GET', 'orders', { query: '?select=phone,total,status' }),
         ]);
         const roleMap = Object.fromEntries(roles.map(r => [r.phone, r.role]));
         const jumlah = {};
-        orders.forEach(o => { jumlah[o.phone] = (jumlah[o.phone] || 0) + 1; });
-        const customers = users.map(u => ({ ...u, role: roleMap[u.phone] || 'customer', pesanan: jumlah[u.phone] || 0 }));
+        const totalBelanja = {};
+        orders.forEach(o => {
+          jumlah[o.phone] = (jumlah[o.phone] || 0) + 1;
+          if (o.status !== 'dibatalkan') totalBelanja[o.phone] = (totalBelanja[o.phone] || 0) + (Number(o.total) || 0);
+        });
+        const customers = users.map(u => ({ ...u, role: roleMap[u.phone] || 'customer', pesanan: jumlah[u.phone] || 0, totalBelanja: totalBelanja[u.phone] || 0 }));
         return kirim(res, 200, { ok: true, customers });
       }
 
