@@ -1409,29 +1409,42 @@ function bukaPilihLahir(){
  const pilih={t:awal[2]||'',b:awal[1]||'',th:awal[0]||''};
  const lapis=document.createElement('div');
  lapis.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9500;display:flex;align-items:flex-end;justify-content:center;font-family:inherit';
- const item=(k,v,label)=>`<div data-k="${k}" data-v="${v}" style="height:44px;line-height:44px;text-align:center;font-size:16px;cursor:pointer;color:${pilih[k]===v?'#f57c20':'#333'};font-weight:${pilih[k]===v?'800':'500'}">${label}</div>`;
- const kolom=(k,judul,daftar)=>`<div style="flex:1;min-width:0"><div style="text-align:center;font-size:12px;color:#888;margin-bottom:6px">${judul}</div><div class="kolLahir" data-kol="${k}" style="height:220px;overflow-y:auto;border-radius:12px;background:#f5f5f5"><div style="height:88px"></div>${daftar}<div style="height:88px"></div></div></div>`;
+ const item=(k,v,label)=>`<div data-k="${k}" data-v="${v}" style="height:36px;scroll-snap-align:center;line-height:36px;text-align:center;font-size:15px;cursor:pointer;color:${pilih[k]===v?'#f57c20':'#333'};font-weight:${pilih[k]===v?'800':'500'}">${label}</div>`;
+ const kolom=(k,judul,daftar)=>`<div style="flex:1;min-width:0"><div style="text-align:center;font-size:12px;color:#888;margin-bottom:6px">${judul}</div><div class="kolLahir" data-kol="${k}" style="height:180px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:12px;background:#f5f5f5"><div style="height:72px"></div>${daftar}<div style="height:72px"></div></div></div>`;
+ const tandai=k=>lapis.querySelectorAll(`.kolLahir[data-kol="${k}"] [data-v]`).forEach(el=>{const on=el.dataset.v===pilih[k];el.style.color=on?'#f57c20':'#333';el.style.fontWeight=on?'800':'500'});
+ const pesanError=t=>{lapis.querySelector('[data-pesan]').textContent=t||''};
  const gambar=pesan=>{
   const tgl=Array.from({length:31},(_,i)=>item('t',String(i+1).padStart(2,'0'),i+1)).join('');
   const bln=BULAN_ID.map((nm,i)=>item('b',String(i+1).padStart(2,'0'),nm)).join('');
   const thn=Array.from({length:tahunAkhir-1920+1},(_,i)=>{const y=String(tahunAkhir-i);return item('th',y,y)}).join('');
-  lapis.innerHTML=`<div style="background:#fff;width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:18px 16px 22px;box-sizing:border-box">
-   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><b style="font-size:17px;color:#111">Tanggal Lahir</b><button data-batal style="border:0;background:none;color:#888;font-size:15px;font-weight:700;cursor:pointer">Batal</button></div>
+  lapis.innerHTML=`<div style="background:#fff;width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:14px 14px 14px;box-sizing:border-box">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px;color:#111">Tanggal Lahir</b><button data-batal style="border:0;background:none;color:#888;font-size:15px;font-weight:700;cursor:pointer">Batal</button></div>
    <div style="display:flex;gap:8px">${kolom('t','Tanggal',tgl)}${kolom('b','Bulan',bln)}${kolom('th','Tahun',thn)}</div>
-   <p style="min-height:18px;margin:10px 0 0;font-size:13px;color:#e53935;text-align:center">${pesan||''}</p>
-   <button data-simpan style="margin-top:8px;width:100%;height:48px;border:0;border-radius:12px;background:#f57c20;color:#fff;font-size:16px;font-weight:800;cursor:pointer">Pilih</button>
+   <p data-pesan style="min-height:18px;margin:6px 0 0;font-size:12px;color:#e53935;text-align:center">${pesan||''}</p>
+   <button data-simpan style="margin-top:6px;width:100%;height:44px;border:0;border-radius:12px;background:#f57c20;color:#fff;font-size:15px;font-weight:800;cursor:pointer">Pilih</button>
   </div>`;
   // Gulir kolom ke pilihan yang sedang dipilih
   const posisi={t:(+pilih.t||1)-1,b:(+pilih.b||1)-1,th:pilih.th?tahunAkhir-(+pilih.th):0};
-  lapis.querySelectorAll('.kolLahir').forEach(k=>{k.scrollTop=posisi[k.dataset.kol]*44});
+  lapis.querySelectorAll('.kolLahir').forEach(k=>{
+   k.scrollTop=posisi[k.dataset.kol]*36;
+   let t;
+   k.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const el=k.querySelectorAll('[data-v]')[Math.round(k.scrollTop/36)];if(el){pilih[k.dataset.kol]=el.dataset.v;tandai(k.dataset.kol)}},120)},{passive:true});
+  });
  };
  lapis.addEventListener('click',e=>{
   const it=e.target.closest('[data-v]');
-  if(it){pilih[it.dataset.k]=it.dataset.v;gambar();return}
+  if(it){
+   pilih[it.dataset.k]=it.dataset.v;tandai(it.dataset.k);
+   const kol=lapis.querySelector(`.kolLahir[data-kol="${it.dataset.k}"]`);
+   kol.scrollTo({top:[...kol.querySelectorAll('[data-v]')].indexOf(it)*36,behavior:'smooth'});
+   return;
+  }
   if(e.target===lapis||e.target.closest('[data-batal]')){lapis.remove();return}
   if(e.target.closest('[data-simpan]')){
-   if(!pilih.t||!pilih.b||!pilih.th){gambar('Pilih tanggal, bulan, dan tahun dulu');return}
-   if(new Date(+pilih.th,+pilih.b-1,+pilih.t).getMonth()!==+pilih.b-1){gambar('Tanggal tidak valid untuk bulan itu');return}
+   if(!pilih.t||!pilih.b||!pilih.th){pesanError('Pilih tanggal, bulan, dan tahun dulu');return}
+   const tgl=new Date(+pilih.th,+pilih.b-1,+pilih.t);
+   if(tgl.getMonth()!==+pilih.b-1){pesanError('Tanggal tidak valid untuk bulan itu');return}
+   if(tgl>new Date()){pesanError('Tanggal lahir tidak boleh di masa depan');return}
    const nilai=`${pilih.th}-${pilih.b}-${pilih.t}`;
    document.getElementById('p_lahir').value=nilai;
    const btn=document.getElementById('btnLahir');
