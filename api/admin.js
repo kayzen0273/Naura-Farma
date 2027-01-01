@@ -18,6 +18,12 @@ const ROLE_YANG_BISA_DIATUR = ['customer', 'admin'];
 // Batas satu kali beri poin manual, supaya salah ketik tidak berakibat besar
 const MAKS_POIN_MANUAL = 1000000;
 
+// Nomor resi otomatis: NF + tanggal (WIB, YYMMDD) + nomor pesanan. Unik karena nomor pesanan unik.
+const resiOtomatis = id => {
+  const wib = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(2, 10).replace(/-/g, '');
+  return `NF${wib}${String(id).padStart(5, '0')}`;
+};
+
 const kirim = (res, code, data) => res.status(code).json(data);
 
 module.exports = async (req, res) => {
@@ -95,7 +101,7 @@ module.exports = async (req, res) => {
       case 'order_status': {
         if (!STATUS.includes(b.status)) return kirim(res, 400, { ok: false, error: 'Status tidak valid' });
         const id = Number(b.id);
-        const [lama] = await db('GET', 'orders', { query: `?id=eq.${id}&select=phone,status,poin_dipakai,subtotal,dibayar_at,dikirim_at,selesai_at` });
+        const [lama] = await db('GET', 'orders', { query: `?id=eq.${id}&select=phone,status,poin_dipakai,subtotal,dibayar_at,dikirim_at,selesai_at,metode,resi` });
         const sekarang = new Date().toISOString();
         const perubahan = { status: b.status };
         if (lama) {
@@ -103,7 +109,16 @@ module.exports = async (req, res) => {
           if (b.status === 'dikirim' && !lama.dikirim_at) perubahan.dikirim_at = sekarang;
           if (b.status === 'selesai' && !lama.selesai_at) perubahan.selesai_at = sekarang;
         }
-        if (typeof b.resi === 'string' && b.resi.trim()) perubahan.resi = b.resi.trim().slice(0, 60);
+        // Resi yang sudah ada tidak bisa diganti. Resi hanya bisa diisi kalau masih kosong.
+        const resiBaru = typeof b.resi === 'string' ? b.resi.trim().slice(0, 60) : '';
+        if (lama && lama.resi && resiBaru && resiBaru !== lama.resi) {
+          return kirim(res, 400, { ok: false, error: 'Nomor resi sudah ada dan tidak bisa diganti' });
+        }
+        if (resiBaru && !(lama && lama.resi)) perubahan.resi = resiBaru;
+        // Pesanan dikirim tanpa resi: nomor resi dibuat otomatis
+        if (b.status === 'dikirim' && lama && lama.metode === 'kirim' && !lama.resi && !perubahan.resi) {
+          perubahan.resi = resiOtomatis(id);
+        }
         await db('PATCH', 'orders', { query: `?id=eq.${id}`, body: perubahan, prefer: 'return=minimal' });
         // Notifikasi ke pelanggan saat status berubah
         if (lama && b.status === 'dikirim' && lama.status !== 'dikirim') {
