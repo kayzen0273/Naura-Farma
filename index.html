@@ -1178,6 +1178,15 @@ async function pinOk(){
  go(stack.pop()||'alamat');
  cekKecamatanSetelahIsi();
 }
+// Pesan error lokasi sesuai kode dari browser/WebView (1 izin, 2 posisi tidak ditemukan, 3 waktu habis)
+function pesanLokasi(err){
+ const kode=err&&err.code;
+ const detail=`<br><small style="color:#999">Kode ${kode||'?'}: ${esc(err&&err.message||'tanpa keterangan')}</small>`;
+ if(kode===1)return 'Izin lokasi untuk aplikasi belum diberikan. Buka pengaturan aplikasi, izinkan lokasi, lalu coba lagi.'+detail;
+ if(kode===2)return 'GPS belum bisa menemukan posisi. Coba di tempat terbuka, lalu ulangi.'+detail;
+ if(kode===3)return 'Pencarian lokasi terlalu lama. Coba lagi.'+detail;
+ return 'Pastikan lokasi perangkat aktif dan izin lokasi sudah diberikan.'+detail;
+}
 // Di aplikasi Android: minta GPS dinyalakan lewat dialog sistem kalau belum aktif. Di web langsung lanjut.
 async function pastikanLokasiAktif(){
  const c=window.Capacitor;
@@ -1582,7 +1591,7 @@ document.addEventListener('click',e=>{
    finally{sembunyiLoading()}
    go(stack.pop()||'alamat');
    cekKecamatanSetelahIsi();
-  },()=>{sembunyiLoading();dialog('<h3>Lokasi tidak tersedia</h3><p style="margin-top:8px">Pastikan lokasi perangkat aktif dan izin lokasi sudah diberikan.</p>')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  },err=>{sembunyiLoading();dialog(`<h3>Lokasi tidak tersedia</h3><p style="margin-top:8px">${pesanLokasi(err)}</p>`)},{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
   });
  }
  else if('simpan' in x){
