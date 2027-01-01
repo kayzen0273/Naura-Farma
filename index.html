@@ -429,7 +429,6 @@ details.more2 p{font-size:12.5px;line-height:17px;color:#555;margin-top:6px}
 .fld.salah{border-bottom-color:#e53935}
 .fld.salah small{color:#e53935}
 .fld.salah input::placeholder{color:#e53935}
-.tanda-seru{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e53935;color:#fff;font-size:12px;font-weight:800;margin-left:6px;vertical-align:middle;line-height:1}
 .utama{display:flex;align-items:center;gap:14px;padding:6px 15px 0;font-size:15px}
 .utama input{width:20px;height:20px;accent-color:var(--o)}
 .fld{cursor:text}
@@ -883,7 +882,7 @@ ${pesananSaya()}
 <h3 class="sec" style="font-family:Roboto">Bantuan</h3>${box([['Pusat Bantuan','headset','data-go="bantuan"'],['Sarankan Produk','kubus','data-info="Sarankan Produk"']])}
 <button class="hf" data-info="Logout" style="display:block;margin:30px auto 20px;color:#e8445a;font-weight:800;letter-spacing:1px">LOGOUT</button><p style="text-align:center;color:#777;padding-bottom:12px">Version 1.0.0</p>`}
 
-const profilLengkap=()=>{const p=getProfil();return !!(p.nama&&p.username&&p.email&&p.telp)};
+const profilLengkap=()=>{const p=getProfil();return !!(p.nama&&p.username&&p.email&&p.telp&&p.lahir&&p.kelamin)};
 const alamatAda=()=>daftarAlamat.length>0;
 const belumLengkap=()=>!profilLengkap()||!alamatAda();
 function pengaturanPage(){ambilProfilServer();return pengaturan()}
@@ -1403,17 +1402,15 @@ async function ambilProfilServer(){
 const MINI='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#f2f2ef"/><path d="M0 40 L64 22" stroke="#fff" stroke-width="4"/><path d="M30 0 L36 64" stroke="#fff" stroke-width="4"/><path d="M0 12 L64 30" stroke="#fff" stroke-width="3"/><path d="M32 16a6 6 0 00-6 6c0 5 6 12 6 12s6-7 6-12a6 6 0 00-6-6z" fill="#e53935"/></svg>';
 function profilPage(){
  const p=getProfil();
- const kosongNama=!String(p.nama||'').trim(), kosongUser=!String(p.username||'').trim();
- const tanda=belum=>belum?'<span class="tanda-seru" aria-label="Belum diisi">!</span>':'';
  return `<div class="prf">
   <h1>Ubah Profil Saya</h1>
-  <label class="fld${kosongNama?' salah':''}"><small>Nama${tanda(kosongNama)}</small><input id="p_nama" value="${esc(p.nama)}" placeholder="Tulis nama lengkap"></label>
-  <label class="fld${kosongUser?' salah':''}"><small>Username${tanda(kosongUser)}</small><input id="p_user" value="${esc(p.username||'')}" placeholder="contoh: budi_santoso" autocapitalize="off" autocomplete="off" maxlength="20"></label>
+  <label class="fld"><small>Nama</small><input id="p_nama" value="${esc(p.nama)}" placeholder="Tulis nama lengkap"></label>
+  <label class="fld"><small>Username</small><input id="p_user" value="${esc(p.username||'')}" placeholder="contoh: budi_santoso" autocapitalize="off" autocomplete="off" maxlength="20"></label>
   <small class="fldnote">3–20 karakter: huruf kecil, angka, titik, atau garis bawah.</small>
-  <div class="fldlbl">Jenis Kelamin${tanda(!p.kelamin)}</div>
+  <div class="fldlbl">Jenis Kelamin</div>
   <div class="rad">${[['L','Laki-Laki'],['P','Perempuan']].map(([k,t])=>`<button class="ropt" data-kelamin="${k}"><span class="rc${p.kelamin===k?' on':''}">${p.kelamin===k?'<i></i>':''}</span>${t}</button>`).join('')}</div>
-  <div class="fldlbl">Tanggal Lahir${tanda(!p.lahir)}</div>
-  <label class="fld${!p.lahir?' salah':''}"><input id="p_lahir" type="date" value="${esc(p.lahir)}"></label>
+  <div class="fldlbl">Tanggal Lahir</div>
+  <label class="fld"><input id="p_lahir" type="date" value="${esc(p.lahir)}"></label>
   <div class="fldlbl">Nomor WhatsApp</div>
   <label class="fld"><input id="p_telp" type="tel" value="${esc(p.telp)}" readonly aria-readonly="true"></label>
   <small class="fldnote">Nomor WhatsApp tidak bisa diubah.</small>
