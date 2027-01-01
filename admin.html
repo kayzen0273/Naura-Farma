@@ -467,7 +467,8 @@ async function panelPengumuman(isi){
     <label>Judul<input id="pjudul" maxlength="100" required></label>
     <label style="display:block;margin-top:10px">Isi<textarea id="pisi" rows="3" maxlength="1000" required></textarea></label>
     <label style="display:block;margin-top:10px">Link tujuan (opsional)<input id="plink" maxlength="300" placeholder="https://... atau nama halaman: pesanan, promo, keranjang"></label>
-    <p style="margin-top:12px"><button class="btn" type="submit" id="pkirim">Kirim pengumuman</button></p>
+    <p style="margin-top:12px"><button class="btn" type="submit" id="pkirim">Kirim pengumuman</button>
+    <button class="btn" type="button" onclick="isiUpdateAplikasi()" style="background:#fff;color:#333;border:1px solid #ccc;margin-left:8px">Isi contoh update aplikasi</button></p>
   </form></div>
   <div class="card"><h2>Promo saat aplikasi dibuka</h2><p class="sub">Layer promo tampil setiap kali pengguna membuka aplikasi. Matikan centang untuk menyembunyikan.</p>
   <form id="fPromo" onsubmit="simpanPromo(event)">
@@ -501,6 +502,12 @@ async function kirimPengumuman(e){
   finally{pengumumanKirim=false;btn.disabled=false}
 }
 
+// Isi form pengumuman dengan contoh pemberitahuan update aplikasi (tinggal dikirim)
+function isiUpdateAplikasi(){
+  document.getElementById('pjudul').value='Update aplikasi tersedia';
+  document.getElementById('pisi').value='Versi baru aplikasi Naura Farma sudah tersedia. Pasang versi terbaru untuk fitur dan perbaikan terbaru.';
+  document.getElementById('plink').value='https://github.com/kayzen0273/Naura-Farma/releases/download/apk-terbaru/naura-farma.apk';
+}
 // Promo: gambar diperkecil dulu di browser supaya tidak terlalu besar untuk disimpan
 function kecilkanGambar(file){
   return new Promise((ok,gagal)=>{
