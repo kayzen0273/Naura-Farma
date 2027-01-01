@@ -1178,6 +1178,13 @@ async function pinOk(){
  go(stack.pop()||'alamat');
  cekKecamatanSetelahIsi();
 }
+// Di aplikasi Android: minta GPS dinyalakan lewat dialog sistem kalau belum aktif. Di web langsung lanjut.
+async function pastikanLokasiAktif(){
+ const c=window.Capacitor;
+ const pl=c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.LokasiAplikasi;
+ if(!pl)return true;
+ try{const r=await pl.pastikanAktif();return !!(r&&r.aktif)}catch{return false}
+}
 // Setelah lokasi diisi, kalau kecamatan belum terisi dari peta, langsung minta diisi
 function cekKecamatanSetelahIsi(){
  if(alamatDraft&&!(alamatDraft.kec||'').trim())setTimeout(bukaModalKecamatan,350);
@@ -1567,13 +1574,16 @@ document.addEventListener('click',e=>{
  else if('wback' in x){go(stack.pop()||'alamat')}
  else if('wgps' in x){
   if(!navigator.geolocation){dialog('<h3>Lokasi tidak tersedia</h3><p style="margin-top:8px">Perangkat ini tidak mendukung lokasi.</p>');return}
+  pastikanLokasiAktif().then(aktif=>{
+  if(!aktif){dialog('<h3>Lokasi belum aktif</h3><p style="margin-top:8px">Nyalakan lokasi perangkat dulu, lalu coba lagi.</p>');return}
   tampilLoading('Mencari lokasi Anda…');
   navigator.geolocation.getCurrentPosition(async pos=>{
    try{if(alamatDraft){alamatDraft.koor=[pos.coords.latitude,pos.coords.longitude];await isiAlamatDariPeta(pos.coords.latitude,pos.coords.longitude)}}
    finally{sembunyiLoading()}
    go(stack.pop()||'alamat');
    cekKecamatanSetelahIsi();
-  },()=>{sembunyiLoading();dialog('<h3>Lokasi tidak tersedia</h3><p style="margin-top:8px">Izinkan akses lokasi di pengaturan browser.</p>')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  },()=>{sembunyiLoading();dialog('<h3>Lokasi tidak tersedia</h3><p style="margin-top:8px">Pastikan lokasi perangkat aktif dan izin lokasi sudah diberikan.</p>')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  });
  }
  else if('simpan' in x){
  syncDraftDariForm();
