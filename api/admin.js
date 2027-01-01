@@ -7,13 +7,16 @@
 // Chat       : chats, chat_thread (?phone=), chat_reply (POST)                   fitur: chat
 // Pengumuman : announcements, announcement_send (POST)                           fitur: pengumuman
 // Promo      : promo_get, promo_save (POST)  layer promo saat aplikasi dibuka      fitur: pengumuman
+// Poin     : pelanggan_cari (?phone=), poin_beri (POST) beri poin manual          fitur: pelanggan
 // Developer  : roles, role_set (POST), features, feature_set (POST)              hanya developer
-const { cors, body, db, q, getSessionUser, fiturUntuk, FITUR, kirimPush, kirimPushKePelanggan } = require('../lib/shared');
-const { cekAjakan, beriPoinBelanja, tarikPoinBelanja } = require('../lib/poin');
+const { cors, body, db, q, getSessionUser, getUser, fiturUntuk, FITUR, kirimPush, kirimPushKePelanggan } = require('../lib/shared');
+const { cekAjakan, beriPoinBelanja, tarikPoinBelanja, saldoPoin } = require('../lib/poin');
 
 const DEVELOPER_PHONE = '62895385486076';
 const STATUS = ['baru', 'diproses', 'dikirim', 'selesai', 'dibatalkan'];
 const ROLE_YANG_BISA_DIATUR = ['customer', 'admin'];
+// Batas satu kali beri poin manual, supaya salah ketik tidak berakibat besar
+const MAKS_POIN_MANUAL = 1000000;
 
 const kirim = (res, code, data) => res.status(code).json(data);
 
@@ -34,7 +37,7 @@ module.exports = async (req, res) => {
     const butuh = {
       products: 'produk', product_save: 'produk', product_delete: 'produk',
       orders: 'pesanan', order_status: 'pesanan',
-      customers: 'pelanggan',
+      customers: 'pelanggan', pelanggan_cari: 'pelanggan', poin_beri: 'pelanggan',
       settings: 'pengaturan', settings_save: 'pengaturan',
       chats: 'chat', chat_thread: 'chat', chat_reply: 'chat',
       announcements: 'pengumuman', announcement_send: 'pengumuman', promo_get: 'pengumuman', promo_save: 'pengumuman',
@@ -140,6 +143,27 @@ module.exports = async (req, res) => {
         });
         const customers = users.map(u => ({ ...u, role: roleMap[u.phone] || 'customer', pesanan: jumlah[u.phone] || 0, totalBelanja: totalBelanja[u.phone] || 0 }));
         return kirim(res, 200, { ok: true, customers });
+      }
+
+      // ---------- Poin manual dari admin ----------
+      case 'pelanggan_cari': {
+        const phone = String(req.query.phone || '').replace(/\D/g, '');
+        if (!/^62\d{8,13}$/.test(phone)) return kirim(res, 400, { ok: false, error: 'Nomor tidak valid' });
+        const u = await getUser(phone);
+        if (!u) return kirim(res, 404, { ok: false, error: 'Pelanggan tidak ditemukan' });
+        return kirim(res, 200, { ok: true, pelanggan: { phone, name: u.name || '', username: u.username || '', saldo: await saldoPoin(phone) } });
+      }
+      case 'poin_beri': {
+        const phone = String(b.phone || '').replace(/\D/g, '');
+        const jumlah = Number(b.jumlah);
+        if (!/^62\d{8,13}$/.test(phone)) return kirim(res, 400, { ok: false, error: 'Nomor tidak valid' });
+        if (!Number.isInteger(jumlah) || jumlah < 1 || jumlah > MAKS_POIN_MANUAL) {
+          return kirim(res, 400, { ok: false, error: `Jumlah poin harus bilangan bulat 1 sampai ${MAKS_POIN_MANUAL.toLocaleString('id-ID')}` });
+        }
+        if (!(await getUser(phone))) return kirim(res, 404, { ok: false, error: 'Pelanggan tidak ditemukan' });
+        await db('POST', 'point_ledger', { body: { phone, amount: jumlah, alasan: 'admin' }, prefer: 'return=minimal' });
+        await kirimPushKePelanggan(phone, 'Poin dari apotek', `Kamu dapat ${jumlah.toLocaleString('id-ID')} poin dari Apotek Naura Farma.`, { link: 'poin' });
+        return kirim(res, 200, { ok: true, saldo: await saldoPoin(phone) });
       }
 
       // ---------- Pengaturan toko ----------
