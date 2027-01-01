@@ -1465,7 +1465,7 @@ function profilPage(){
   <div class="fldlbl">Jenis Kelamin</div>
   <div class="rad">${[['L','Laki-Laki'],['P','Perempuan']].map(([k,t])=>`<button class="ropt" data-kelamin="${k}"><span class="rc${p.kelamin===k?' on':''}">${p.kelamin===k?'<i></i>':''}</span>${t}</button>`).join('')}</div>
   <div class="fldlbl">Tanggal Lahir</div>
-  <button type="button" id="btnLahir" onclick="bukaPilihLahir()" style="all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;height:48px;border-bottom:1px solid #ddd;font-size:16px;color:${formatLahir(p.lahir)?'#111':'#aaa'};cursor:pointer"><span class="nilai">${esc(formatLahir(p.lahir)||'Pilih tanggal lahir')}</span><span style="color:#aaa;font-size:18px">›</span></button>
+  <div class="fld" style="cursor:pointer" onclick="bukaPilihLahir()"><button type="button" id="btnLahir" tabindex="-1" style="all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;height:30px;font-size:16px;color:${formatLahir(p.lahir)?'#111':'#aaa'};cursor:pointer"><span class="nilai">${esc(formatLahir(p.lahir)||'Pilih tanggal lahir')}</span><span style="color:#aaa;font-size:18px">›</span></button></div>
   <input id="p_lahir" type="hidden" value="${esc(p.lahir||'')}">
   <div class="fldlbl">Nomor WhatsApp</div>
   <label class="fld"><input id="p_telp" type="tel" value="${esc(p.telp)}" readonly aria-readonly="true"></label>
