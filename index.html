@@ -1400,6 +1400,29 @@ async function ambilProfilServer(){
  }catch{return false}
 }
 const MINI='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#f2f2ef"/><path d="M0 40 L64 22" stroke="#fff" stroke-width="4"/><path d="M30 0 L36 64" stroke="#fff" stroke-width="4"/><path d="M0 12 L64 30" stroke="#fff" stroke-width="3"/><path d="M32 16a6 6 0 00-6 6c0 5 6 12 6 12s6-7 6-12a6 6 0 00-6-6z" fill="#e53935"/></svg>';
+const BULAN_ID=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+// Tanggal lahir dipilih lewat tiga daftar (tanggal, bulan, tahun), supaya tahun mudah dicari
+function gantiLahir(){
+ const t=document.getElementById('lahir_t').value, b=document.getElementById('lahir_b').value, th=document.getElementById('lahir_th').value;
+ let nilai='';
+ if(t&&b&&th){const tgl=new Date(+th,+b-1,+t);if(tgl.getMonth()===+b-1)nilai=`${th}-${b}-${t}`}
+ document.getElementById('p_lahir').value=nilai;
+}
+function pilihanLahir(p){
+ const [th0,b0,t0]=(p.lahir||'').split('-');
+ const sel=(v,n)=>v===n?' selected':'';
+ const tgl=['<option value="">Tgl</option>',...Array.from({length:31},(_,i)=>{const n=String(i+1).padStart(2,'0');return `<option value="${n}"${sel(t0,n)}>${i+1}</option>`})].join('');
+ const bln=['<option value="">Bulan</option>',...BULAN_ID.map((nm,i)=>{const n=String(i+1).padStart(2,'0');return `<option value="${n}"${sel(b0,n)}>${nm}</option>`})].join('');
+ const tahunAkhir=new Date().getFullYear();
+ const thn=['<option value="">Tahun</option>',...Array.from({length:tahunAkhir-1920+1},(_,i)=>{const y=String(tahunAkhir-i);return `<option value="${y}"${sel(th0,y)}>${y}</option>`})].join('');
+ const gaya='flex:1;min-width:0;height:44px;border:0;border-bottom:1px solid #ddd;background:transparent;font-size:16px;color:#111';
+ return `<div style="display:flex;gap:8px;margin-bottom:8px">
+  <select id="lahir_t" onchange="gantiLahir()" style="${gaya}">${tgl}</select>
+  <select id="lahir_b" onchange="gantiLahir()" style="${gaya}">${bln}</select>
+  <select id="lahir_th" onchange="gantiLahir()" style="${gaya}">${thn}</select>
+ </div>
+ <input id="p_lahir" type="hidden" value="${esc(p.lahir||'')}">`;
+}
 function profilPage(){
  const p=getProfil();
  return `<div class="prf">
@@ -1410,7 +1433,7 @@ function profilPage(){
   <div class="fldlbl">Jenis Kelamin</div>
   <div class="rad">${[['L','Laki-Laki'],['P','Perempuan']].map(([k,t])=>`<button class="ropt" data-kelamin="${k}"><span class="rc${p.kelamin===k?' on':''}">${p.kelamin===k?'<i></i>':''}</span>${t}</button>`).join('')}</div>
   <div class="fldlbl">Tanggal Lahir</div>
-  <label class="fld"><input id="p_lahir" type="date" value="${esc(p.lahir)}"></label>
+  ${pilihanLahir(p)}
   <div class="fldlbl">Nomor WhatsApp</div>
   <label class="fld"><input id="p_telp" type="tel" value="${esc(p.telp)}" readonly aria-readonly="true"></label>
   <small class="fldnote">Nomor WhatsApp tidak bisa diubah.</small>
