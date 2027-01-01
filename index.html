@@ -1201,11 +1201,11 @@ function cekKecamatanSetelahIsi(){
 // Dipanggil saat alamat mau disimpan tapi kecamatan belum terisi otomatis
 function bukaModalKecamatan(){
  dialog(`<h3>Isi kecamatan</h3><p style="margin-top:8px;font-size:14px;color:#555">Kecamatan belum terisi otomatis. Isi dulu supaya kurir mudah menemukan alamatmu.</p>
- <input id="kecIsi" maxlength="60" placeholder="Nama kecamatan" style="width:100%;margin-top:12px;height:42px;border:1px solid #ccc;border-radius:8px;padding:0 10px;font-size:15px;box-sizing:border-box">
+ <select id="kecIsi" style="width:100%;margin-top:12px;height:42px;border:1px solid #ccc;border-radius:8px;padding:0 10px;font-size:15px;box-sizing:border-box;background:#fff"><option value="">Pilih kecamatan</option><option value="Anjatan">Anjatan</option><option value="Arahan">Arahan</option><option value="Balongan">Balongan</option><option value="Bangodua">Bangodua</option><option value="Bongas">Bongas</option><option value="Cantigi">Cantigi</option><option value="Cikedung">Cikedung</option><option value="Gabuswetan">Gabuswetan</option><option value="Gantar">Gantar</option><option value="Haurgeulis">Haurgeulis</option><option value="Indramayu">Indramayu</option><option value="Jatibarang">Jatibarang</option><option value="Juntinyuat">Juntinyuat</option><option value="Kandanghaur">Kandanghaur</option><option value="Karangampel">Karangampel</option><option value="Kedokan Bunder">Kedokan Bunder</option><option value="Kertasemaya">Kertasemaya</option><option value="Krangkeng">Krangkeng</option><option value="Kroya">Kroya</option><option value="Lelea">Lelea</option><option value="Lohbener">Lohbener</option><option value="Losarang">Losarang</option><option value="Pasekan">Pasekan</option><option value="Patrol">Patrol</option><option value="Sindang">Sindang</option><option value="Sliyeg">Sliyeg</option><option value="Sukagumiwang">Sukagumiwang</option><option value="Sukra">Sukra</option><option value="Terisi">Terisi</option><option value="Tukdana">Tukdana</option><option value="Widasari">Widasari</option></select>
  <button id="kecSimpan" style="margin-top:12px;width:100%;height:44px;border:0;border-radius:8px;background:#f57c20;color:#fff;font-size:15px;font-weight:700">Simpan kecamatan</button>`);
  const i=document.getElementById('kecIsi');
  document.getElementById('kecSimpan').onclick=()=>{
-  const nilai=namaWil(i.value.trim());
+  const nilai=i.value;
   if(!nilai){i.style.borderColor='#e53935';i.focus();return}
   if(alamatDraft)alamatDraft.kec=nilai;
   $('dlg').close();
