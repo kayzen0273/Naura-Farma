@@ -1141,14 +1141,13 @@ function produk(i){
  const [n,h,img,,,f={}]=P[i];
  const lain=OD.filter(k=>k!==i);
  const merk=MERK[n];
- const aksi=f.habis?'<button class="fill hf" disabled>Stok Habis</button>':'<button class="outl hf" data-beli="'+i+'">Beli Sekarang</button><button class="fill hf" data-add="'+i+'">+ Keranjang</button>';
+ const tanyaBtn='<button class="outl hf" data-tanyaprod="'+i+'">💬 Tanya</button>';const aksi=f.habis?'<button class="fill hf" disabled>Stok Habis</button>'+tanyaBtn:'<button class="outl hf" data-beli="'+i+'">Beli Sekarang</button><button class="fill hf" data-add="'+i+'">+ Keranjang</button>'+tanyaBtn;
  return `<div class="pdp">
   <div class="pdpic"><img src="${img}" alt="">${f.rx?'<span class="rx"><b>Gratis!</b>Konsultasi Dokter</span><i class="k">K</i>':''}<span class="cnt">1/1</span></div>
   <div class="pdpbox">
    ${merk?`<div class="merk">${merk}</div>`:''}
    <div class="pdpnama"><h1>${n}</h1><button class="ib" data-wish="${i}" aria-label="Wishlist" style="font-size:22px;line-height:1">${wish.includes(i)?'♥':'♡'}</button></div>
    <div class="pdpharga">${rp(h)}<small>/Pcs</small></div>
-   <button class="outl hf" data-tanyaprod="${i}" style="width:100%;margin:8px 0 4px">💬 Tanya apoteker</button>
    <div class="stok">${f.habis?'<b style="color:#e53945">Stok Habis</b>':(f.terbatas?`<b style="color:#f59e0b">Stok terbatas, tinggal ${f.stok}</b>`:'')}</div>
   </div>
   <div class="pdpsec"><h3>Kirim Dari</h3><p><b>${TOKO}</b> <span style="color:#777">• Indramayu</span></p><p class="ciri" style="margin-top:8px"><span>Dijamin Ori</span><span>Instan</span><span>Garansi 7 Hari</span></p></div>
