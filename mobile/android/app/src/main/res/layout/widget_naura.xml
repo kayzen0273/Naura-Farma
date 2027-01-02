@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="10dp"
+    android:background="@drawable/widget_latar">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Apotek Naura Farma"
+            android:textColor="#1b7f3b"
+            android:textStyle="bold"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/wSegar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="4dp"
+            android:text="↻"
+            android:textColor="#1b7f3b"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/wPoinTeks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="#111111"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/wPesananTeks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#555555"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/wBelanja"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="2dp"
+            android:layout_marginRight="2dp"
+            android:gravity="center"
+            android:padding="6dp"
+            android:background="@drawable/widget_tombol"
+            android:textColor="#1b7f3b"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:text="Belanja" />
+
+        <TextView
+            android:id="@+id/wPesanan"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="2dp"
+            android:layout_marginRight="2dp"
+            android:gravity="center"
+            android:padding="6dp"
+            android:background="@drawable/widget_tombol"
+            android:textColor="#1b7f3b"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:text="Pesanan" />
+
+        <TextView
+            android:id="@+id/wPoin"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="2dp"
+            android:layout_marginRight="2dp"
+            android:gravity="center"
+            android:padding="6dp"
+            android:background="@drawable/widget_tombol"
+            android:textColor="#1b7f3b"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:text="Poin" />
+
+        <TextView
+            android:id="@+id/wPromo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="2dp"
+            android:layout_marginRight="2dp"
+            android:gravity="center"
+            android:padding="6dp"
+            android:background="@drawable/widget_tombol"
+            android:textColor="#1b7f3b"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:text="Promo" />
+    </LinearLayout>
+</LinearLayout>

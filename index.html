@@ -1748,7 +1748,7 @@ else if(x.belilagi!==undefined){if(!masukSudah)minta('Kamu perlu masuk dulu untu
  else if(x.go){if(x.go!==page){stack.push(page);go(x.go)}else go(page)}
  else if(x.scroll)$(x.scroll).scrollIntoView({behavior:'smooth'});
  else if(x.search){query=x.search.toLowerCase();qraw=x.search;render();scrollTo(0,0)}
- else if(x.info==='Logout'){batalPush();try{localStorage.removeItem('naura_token')}catch{};akunKey=null;try{localStorage.removeItem('naura_akun')}catch{};masukSudah=false;cart={};wish=[];daftarAlamat=[];bayar=null;alamatIdx=-1;alamat=null;profil=null;save();stack.length=0;go('masuk')}
+ else if(x.info==='Logout'){batalPush();try{localStorage.removeItem('naura_token')}catch{};widgetHapus();akunKey=null;try{localStorage.removeItem('naura_akun')}catch{};masukSudah=false;cart={};wish=[];daftarAlamat=[];bayar=null;alamatIdx=-1;alamat=null;profil=null;save();stack.length=0;go('masuk')}
  else if(x.info)dialog(`<h3>${x.info}</h3><p style="margin-top:8px">${x.info==='Notifikasi'?'Belum ada notifikasi.':'Bagian ini belum diisi di contoh ini.'}</p>`);
 });
 const sah=v=>/^(08\d{8,11}|[^\s@]+@[^\s@]+\.[^\s@]+)$/.test(v.trim());
@@ -1759,7 +1759,7 @@ const apiPost=async(path,body)=>{const r=await fetch(path,{method:'POST',headers
 const telValid=v=>/^08\d{8,11}$/.test(v.trim());
 const gmailValid=v=>/^[a-z0-9._%+-]+@gmail\.com$/.test(v.trim().toLowerCase());
 let pindahAktif=false;
-const sesiBaru=async(token,phone)=>{try{localStorage.setItem('naura_token',token)}catch{};setTimeout(daftarPush,500);const akunSiap=masukAkun(phone);save();stack.length=0;$('dlg').close();pindahAktif=true;setTimeout(()=>{pindahAktif=false;document.getElementById('main')?.classList.remove('pindah')},1100);go('akun');await akunSiap};
+const sesiBaru=async(token,phone)=>{try{localStorage.setItem('naura_token',token)}catch{};widgetSimpan(token);setTimeout(daftarPush,500);const akunSiap=masukAkun(phone);save();stack.length=0;$('dlg').close();pindahAktif=true;setTimeout(()=>{pindahAktif=false;document.getElementById('main')?.classList.remove('pindah')},1100);go('akun');await akunSiap};
 const formNomor=purpose=>{const reg=purpose==='register';dialog(`<h3 class="hf">${reg?'Daftar Akun Baru':'Lupa Kata Sandi'}</h3><form id="fdaf" data-purpose="${purpose}">${reg?`<p style="margin-top:8px">Isi Gmail dulu, lalu nomor WhatsApp untuk verifikasi.</p><input id="dafEmail" type="email" autocomplete="email" placeholder="Alamat Gmail (nama@gmail.com)" aria-label="Gmail" style="${FIELD}">`:'<p style="margin-top:8px">Masukkan nomor WhatsApp. Kode verifikasi akan dikirim ke sana.</p>'}<input id="dafPhone" type="tel" inputmode="tel" placeholder="Nomor WhatsApp 08xxxxxxxxxx" aria-label="Nomor WhatsApp" style="${FIELD}"><p id="dafErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="${BTN}">${reg?'Kirim Kode WhatsApp':'Kirim Kode'}</button></form>`)};
 const formKodeReset=phone=>dialog(`<h3 class="hf">Atur Kata Sandi Baru</h3><p style="margin-top:8px">Kode 6 digit sudah dikirim ke ${phone}.</p><form id="fkode"><input id="kode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Kode 6 digit" aria-label="Kode verifikasi" style="${FIELD};letter-spacing:6px;text-align:center;font-size:20px"><input id="kataBaru" type="password" autocomplete="new-password" placeholder="Kata sandi baru (min. 8 karakter)" aria-label="Kata sandi baru" style="${FIELD}"><p id="kodeErr" style="color:#c0362c;min-height:18px;margin-top:6px"></p><button class="hf" style="${BTN}">Simpan</button></form>`);
 
@@ -2200,6 +2200,18 @@ function batalPush(){
 }
 setTimeout(daftarPush,1500);
 setTimeout(pasangLinkPengumuman,1000);
+
+// Widget layar utama (Android): sesi disimpan untuk widget, dan tombol widget membuka halaman naura://<halaman>
+const pluginWidget=()=>{try{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()?c.Plugins.WidgetAplikasi:null}catch{return null}};
+function widgetSimpan(token){try{const p=pluginWidget();if(p&&token)p.simpanSesi({token}).catch(()=>{})}catch{}}
+function widgetHapus(){try{const p=pluginWidget();if(p)p.hapusSesi().catch(()=>{})}catch{}}
+async function pasangWidget(){
+  try{const c=window.Capacitor;if(!c||!c.isNativePlatform||!c.isNativePlatform())return;
+    await c.Plugins.App.addListener('appUrlOpen',ev=>{const m=/^naura:\/\/([a-z]+)/i.exec((ev&&ev.url)||'');if(m)bukaLinkPengumuman(m[1].toLowerCase())});
+  }catch{}
+}
+setTimeout(pasangWidget,1000);
+setTimeout(()=>{const t=tokenMasuk();if(t)widgetSimpan(t)},3000);
 
 // ===== Cek pembaruan aplikasi (Android) =====
 // Kalau ada APK yang lebih baru di release, tampilkan modal. APK diunduh lewat browser, lalu pasang sendiri.
