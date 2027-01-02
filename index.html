@@ -1141,7 +1141,7 @@ function produk(i){
  const [n,h,img,,,f={}]=P[i];
  const lain=OD.filter(k=>k!==i);
  const merk=MERK[n];
- const aksi=f.habis?'<button class="fill hf" disabled>Stok Habis</button>':'<button class="outl hf" data-beli="'+i+'">Beli Sekarang</button><button class="fill hf" data-add="'+i+'">+ Keranjang</button>';
+ const tanyaBtn='<button class="outl hf" data-tanyaprod="'+i+'">💬 Tanya</button>';const aksi=f.habis?'<button class="fill hf" disabled>Stok Habis</button>'+tanyaBtn:'<button class="outl hf" data-beli="'+i+'">Beli Sekarang</button><button class="fill hf" data-add="'+i+'">+ Keranjang</button>'+tanyaBtn;
  return `<div class="pdp">
   <div class="pdpic"><img src="${img}" alt="">${f.rx?'<span class="rx"><b>Gratis!</b>Konsultasi Dokter</span><i class="k">K</i>':''}<span class="cnt">1/1</span></div>
   <div class="pdpbox">
@@ -1157,7 +1157,6 @@ function produk(i){
   <div class="pdpsec"><h3>Produk Serupa</h3><div class="rail">${lain.slice(0,6).map(card).join('')}</div></div>
   <div class="pdpsec"><div class="head"><h3>Lainnya Dari Brand Ini</h3><button class="more hf" data-go="cat/diabetes">Lihat semua</button></div><div class="rail">${lain.slice(6,12).map(card).join('')}</div></div>
   ${populer(false)}${footer()}
-  <div style="padding:12px 16px 0"><button class="outl hf" data-tanyaprod="${i}" style="width:100%">💬 Tanya apoteker</button></div>
   <div class="bar">${aksi}</div>
  </div>`;
 }
