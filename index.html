@@ -578,7 +578,7 @@ body:has(.spl) #head,body:has(.spl) .tabs{display:none}
 .spl .pudar{display:none}
 .spl .titik{top:auto;bottom:28px;left:28px;right:auto}
 .spl .titik button[aria-current=true]::before{background:#fff}
-.spl .merek{left:78%;right:auto;top:36%;margin:0;transform:translate(-50%,-50%);width:min(15cqw,24cqh)}
+.spl .merek{left:78%;right:auto;top:36%;width:min(15cqw,24cqh);margin:calc(min(15cqw,24cqh) * -0.409) 0 0 calc(min(15cqw,24cqh) * -0.5)}
 .spl .nama{font-size:min(2.6cqw,4cqh);white-space:nowrap}
 .spl .aksi{left:61%;right:9%;bottom:12%;gap:14px}
 .spl .aksi button{height:max(48px,7cqh);font-size:15px}
@@ -1066,8 +1066,9 @@ function splashMulai(){
   tampilFoto(0);
   if(!reduce){
     const m=sp, merek=sp.querySelector('.merek'), bulan=sp.querySelector('.bulan');
+    const dx=m.clientWidth*.5-(merek.offsetLeft+merek.offsetWidth/2);
     const dy=m.clientHeight*.5-(merek.offsetTop+merek.offsetHeight/2)-24;
-    go(merek,[{transform:`translateY(${dy}px) scale(1.15)`},{transform:'none'}],2150,650,'cubic-bezier(.4,0,.2,1)');
+    go(merek,[{transform:`translate(${dx}px,${dy}px) scale(1.15)`},{transform:'none'}],2150,650,'cubic-bezier(.4,0,.2,1)');
     go(sp.querySelector('.apotek'),[{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'none'}],650,450);
     go(sp.querySelector('.naura'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],850,700);
     go(sp.querySelector('.cawan'),[{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],1100,650);
