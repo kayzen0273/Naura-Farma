@@ -177,6 +177,9 @@ main.tabbed{padding-bottom:56px}
 .cat{display:flex;flex-direction:column;align-items:center;gap:13px;font-size:11.6px;line-height:13px;min-width:0}
 .ico{width:37px;height:37px;border-radius:9px;background:#f2f7fc;border:1px solid #edf2f7;display:grid;place-items:center}
 .ico svg{width:29px;height:29px}.ico.red{border-color:#e0575c}.ico.big{width:54px;height:54px;border-radius:50%}.ico.big svg{width:38px;height:38px}.ico.big.red{border-radius:14px}
+@keyframes icoBergerak{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-3px) rotate(-5deg)}60%{transform:translateY(1px) rotate(4deg)}}
+.ico svg{transform-origin:50% 60%;animation:icoBergerak 2.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.ico svg{animation:none}}
 .box{border:1px solid var(--line);border-radius:8px}
 .brand{width:131px;height:134px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#146b63;text-align:center!important;padding:8px}
 .perks{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;color:#555;gap:4px;padding:0 6px}.perks svg{width:46px;height:46px;margin:0 auto 9px}
