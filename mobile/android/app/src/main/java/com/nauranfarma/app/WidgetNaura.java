@@ -9,6 +9,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -71,12 +72,14 @@ public class WidgetNaura extends AppWidgetProvider {
             String pesanan = "";
             if (token != null && !token.isEmpty()) {
                 try {
-                    JSONObject d = ambilJson(BASE + "/api/orders?aksi=poin", token);
+                    JSONObject d = ambilDenganUlang(BASE + "/api/orders?aksi=poin", token);
                     poin = java.text.NumberFormat.getInstance(new java.util.Locale("id", "ID")).format(d.optLong("saldo", 0)) + " poin";
-                    JSONArray daftar = ambilJson(BASE + "/api/orders", token).optJSONArray("orders");
+                    JSONArray daftar = ambilDenganUlang(BASE + "/api/orders", token).optJSONArray("orders");
                     pesanan = daftar != null && daftar.length() > 0 ? statusPesanan(daftar.optJSONObject(0)) : "Belum ada pesanan";
                 } catch (Exception e) {
-                    poin = "Buka aplikasi untuk memuat ulang";
+                    // Hanya sesi yang ditolak server (401) yang butuh login ulang. Selain itu coba lagi nanti.
+                    Log.e("WidgetNaura", "gagal memuat data widget", e);
+                    poin = "http 401".equals(e.getMessage()) ? "Masuk ulang di aplikasi" : "Gagal memuat, ketuk ↻";
                 }
             }
             String info = "";
@@ -149,6 +152,25 @@ public class WidgetNaura extends AppWidgetProvider {
             default: teks = s;
         }
         return "Pesanan terakhir: " + teks;
+    }
+
+    // Coba ulang sampai 3 kali kalau gagal karena jaringan. 401 langsung dilaporkan tanpa ulang.
+    static JSONObject ambilDenganUlang(String alamat, String token) throws Exception {
+        Exception terakhir = null;
+        for (int percobaan = 1; percobaan <= 3; percobaan++) {
+            try {
+                return ambilJson(alamat, token);
+            } catch (Exception e) {
+                terakhir = e;
+                if ("http 401".equals(e.getMessage())) break;
+                try {
+                    Thread.sleep(3000);
+                } catch (InterruptedException ie) {
+                    break;
+                }
+            }
+        }
+        throw terakhir;
     }
 
     static byte[] ambilBytes(String alamat) throws Exception {
