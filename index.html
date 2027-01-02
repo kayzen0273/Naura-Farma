@@ -826,9 +826,12 @@ const pesanan=()=>`<div class="rtabs rtabs-geser hf">${TAB_PESANAN.map(([t],i)=>
 const rekomendasiPesanan=()=>{const ids=(SECTIONS.rek?SECTIONS.rek[1]:[0,1,2,3]).slice(0,6);return `<div class="sisip"><span></span><b>Kamu mungkin juga suka</b><span></span></div><div class="grid">${ids.map(card).join('')}</div>`};
 const nomorWA=()=>KONTAK.wa.replace(/\D/g,'').replace(/^0/,'62');
 const TANYA_CHAT=['Apakah obat ini tersedia?','Saya mau tanya soal resep','Kapan pesanan saya dikirim?'];
-let chatDraft='';
-const chatPage=()=>{const dr=chatDraft;chatDraft='';return `<div class="chat"><div class="cbanner"><i>!</i><span>Pesan kamu akan diteruskan ke tim apotek. Balasan akan muncul di sini.</span></div><div class="cwrap" id="riwayatChat"><div class="crow"><div class="bub2"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div></div><div class="cwrap"><div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div></div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off" value="${esc(dr)}"><button class="hf">Kirim</button></form></div>`};
-document.addEventListener('submit',e=>{if(e.target.id!=='fchat')return;e.preventDefault();const i=document.getElementById('chatTeks');const t=i.value.trim();if(!t)return;kirimChat(t,i)});
+let chatProduk=null;
+const PRODUK_TAG='[produk] ';
+function kartuProdukChat(nama){const pr=P.find(x=>x[0]===nama);if(!pr)return `<p>${esc(nama)}</p>`;return `<div style="display:flex;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:6px;margin-bottom:6px"><img src="${pr[2]}" alt="" style="width:56px;height:56px;object-fit:contain;flex:none"><div><b style="font-size:13px">${esc(pr[0])}</b><div style="font-size:13px;color:#e8445a;font-weight:700">${rp(pr[1])}</div></div></div>`}
+function isiBubble(t){if(!t.startsWith(PRODUK_TAG))return `<p>${esc(t)}</p>`;const [baris,...sisa]=t.split('\n');const tanya=sisa.join('\n');return kartuProdukChat(baris.slice(PRODUK_TAG.length))+(tanya?`<p>${esc(tanya)}</p>`:'')}
+const chatPage=()=>{return `<div class="chat"><div class="cbanner"><i>!</i><span>Pesan kamu akan diteruskan ke tim apotek. Balasan akan muncul di sini.</span></div><div class="cwrap" id="riwayatChat"><div class="crow"><div class="bub2"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div></div><div class="cwrap"><div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div></div>${chatProduk!=null&&P[chatProduk]?`<div class="cwrap"><div style="display:flex;align-items:center;gap:8px">${kartuProdukChat(P[chatProduk][0])}<button class="hf" data-hapusproduk="1" style="margin-left:auto">✕</button></div></div>`:''}<form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off"><button class="hf">Kirim</button></form></div>`};
+document.addEventListener('submit',e=>{if(e.target.id!=='fchat')return;e.preventDefault();const i=document.getElementById('chatTeks');const t0=i.value.trim();if(!t0)return;const t=chatProduk!=null&&P[chatProduk]?PRODUK_TAG+P[chatProduk][0]+'\n'+t0:t0;chatProduk=null;kirimChat(t,i)});
 async function ambilPoin(){
  const token=tokenMasuk(); if(!token)return;
  try{
@@ -1722,7 +1725,8 @@ else if(x.metode){metode=x.metode;save();render()}
 else if(x.pilihbayar){pilihanBayar=x.pilihbayar;const y=scrollY;render();scrollTo(0,y)}
 else if(x.pesanan!==undefined){pesananTab=+x.pesanan;try{localStorage.setItem('naura-tab-pesanan',pesananTab)}catch{};if(page==='pesanan')render();else{stack.push(page);go('pesanan')}}
 else if(x.tanya){const i=document.getElementById('chatTeks');i.value=x.tanya;i.focus()}
-else if(x.tanyaprod!==undefined){if(!masukSudah){minta('Kamu perlu masuk dulu untuk bertanya ke apoteker.')}else{const pr=P[+x.tanyaprod];chatDraft='Halo, saya mau tanya tentang produk '+pr[0]+' ('+rp(pr[1])+'). ';$('dlg').close();stack.push(page);go('chat')}}
+else if(x.tanyaprod!==undefined){if(!masukSudah){minta('Kamu perlu masuk dulu untuk bertanya ke apoteker.')}else{chatProduk=+x.tanyaprod;$('dlg').close();stack.push(page);go('chat')}}
+else if(x.hapusproduk){chatProduk=null;render()}
 else if(x.bayarlangsung){bayar=x.bayarlangsung;save();const y=scrollY;render();scrollTo(0,y)}
 else if('okbayar' in x){bayar=pilihanBayar||bayarAktif();pilihanBayar=null;save();go(stack.pop()||'checkout')}
 else if('pesan' in x){kirimPesanan()}
@@ -1883,7 +1887,7 @@ async function kirimChat(t,input){
  const el=document.getElementById('riwayatChat');
  const gelembung=document.createElement('div');
  gelembung.className='crow me';
- gelembung.innerHTML='<div class="bub2"><p>'+esc(t)+'</p><span class="jam">Mengirim…</span></div>';
+ gelembung.innerHTML='<div class="bub2">'+isiBubble(t)+'<span class="jam">Mengirim…</span></div>';
  if(el){el.appendChild(gelembung);el.scrollTop=el.scrollHeight}
  input.value='';input.focus();
  const gagal=pesan=>{
@@ -1902,7 +1906,7 @@ function tampilChat(d,el){
   const jam=t=>new Date(t).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'});
   el.innerHTML=`<div class="crow"><div class="bub2"><b>${esc(TOKO)}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div>`+d.messages.map(m=>m.sender==='store'
     ?`<div class="crow"><div class="bub2"><p>${esc(m.body)}</p><span class="jam">${jam(m.created_at)}</span></div></div>`
-    :`<div class="crow me"><div class="bub2"><p>${esc(m.body)}</p><span class="jam">${jam(m.created_at)}</span></div></div>`).join('');
+    :`<div class="crow me"><div class="bub2">${isiBubble(m.body)}<span class="jam">${jam(m.created_at)}</span></div></div>`).join('');
   // Foto admin terakhir yang membalas, tampil di samping nama toko di atas
   const terakhir=[...d.messages].reverse().find(m=>m.sender==='store'&&m.admin_phone&&d.avatars&&d.avatars[m.admin_phone]);
   fotoHeaderChat=terakhir?d.avatars[terakhir.admin_phone]:null;
