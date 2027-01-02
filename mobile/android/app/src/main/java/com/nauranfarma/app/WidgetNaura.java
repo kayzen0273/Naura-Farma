@@ -1,6 +1,8 @@
 package com.nauranfarma.app;
 
 import android.app.PendingIntent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
@@ -78,6 +80,7 @@ public class WidgetNaura extends AppWidgetProvider {
                 }
             }
             String info = "";
+            String gambarUrl = "";
             PendingIntent bukaInfo = null;
             try {
                 JSONObject pg = ambilJson(BASE + "/api/store?pengumuman=1", "").optJSONObject("pengumuman");
@@ -85,6 +88,7 @@ public class WidgetNaura extends AppWidgetProvider {
                     String judul = pg.optString("judul", "");
                     String isi = pg.optString("isi", "");
                     info = isi.isEmpty() ? judul : judul + ": " + isi;
+                    gambarUrl = pg.optString("gambar_url", "");
                     String link = pg.optString("link", "");
                     if (link.startsWith("https://")) {
                         Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
@@ -95,8 +99,28 @@ public class WidgetNaura extends AppWidgetProvider {
                 }
             } catch (Exception e) {
                 info = "";
+                gambarUrl = "";
+            }
+            // Foto pengumuman diperkecil dulu (RemoteViews membatasi ukuran data)
+            Bitmap gambarInfo = null;
+            if (!gambarUrl.isEmpty()) {
+                try {
+                    byte[] bytes = ambilBytes(BASE + gambarUrl);
+                    BitmapFactory.Options opt = new BitmapFactory.Options();
+                    opt.inPreferredConfig = Bitmap.Config.RGB_565;
+                    Bitmap asli = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opt);
+                    if (asli != null) {
+                        int lebar = 360;
+                        int tinggi = Math.round(asli.getHeight() * (lebar / (float) asli.getWidth()));
+                        gambarInfo = Bitmap.createScaledBitmap(asli, lebar, Math.max(1, tinggi), true);
+                    }
+                } catch (Exception e) {
+                    gambarInfo = null;
+                }
             }
             RemoteViews hasil = new RemoteViews(app.getPackageName(), R.layout.widget_naura);
+            hasil.setViewVisibility(R.id.wInfoGambar, gambarInfo == null ? View.GONE : View.VISIBLE);
+            if (gambarInfo != null) hasil.setImageViewBitmap(R.id.wInfoGambar, gambarInfo);
             hasil.setViewVisibility(R.id.wInfoTeks, info.isEmpty() ? View.GONE : View.VISIBLE);
             hasil.setTextViewText(R.id.wInfoTeks, info);
             if (bukaInfo != null) hasil.setOnClickPendingIntent(R.id.wInfoTeks, bukaInfo);
@@ -125,6 +149,24 @@ public class WidgetNaura extends AppWidgetProvider {
             default: teks = s;
         }
         return "Pesanan terakhir: " + teks;
+    }
+
+    static byte[] ambilBytes(String alamat) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(alamat).openConnection();
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(10000);
+        try {
+            if (c.getResponseCode() != 200) throw new Exception("http " + c.getResponseCode());
+            InputStream in = c.getInputStream();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            in.close();
+            return out.toByteArray();
+        } finally {
+            c.disconnect();
+        }
     }
 
     static JSONObject ambilJson(String alamat, String token) throws Exception {

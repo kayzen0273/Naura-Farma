@@ -472,6 +472,7 @@ async function panelPengumuman(isi){
     <label>Judul<input id="pjudul" maxlength="100" required></label>
     <label style="display:block;margin-top:10px">Isi<textarea id="pisi" rows="3" maxlength="1000" required></textarea></label>
     <label style="display:block;margin-top:10px">Link tujuan (opsional)<input id="plink" maxlength="300" placeholder="https://... atau nama halaman: pesanan, promo, keranjang"></label>
+    <label style="display:block;margin-top:10px">Foto (opsional)<input type="file" id="pfoto" accept="image/*"></label>
     <p style="margin-top:12px"><button class="btn" type="submit" id="pkirim">Kirim pengumuman</button>
     <button class="btn" type="button" onclick="isiUpdateAplikasi()" style="background:#fff;color:#333;border:1px solid #ccc;margin-left:8px">Isi contoh update aplikasi</button></p>
   </form></div>
@@ -500,7 +501,9 @@ async function kirimPengumuman(e){
   const btn=document.getElementById('pkirim');
   pengumumanKirim=true;btn.disabled=true;
   try{
-    const r=await kirimAksi('announcement_send',{title:judul,body:isiTeks,link});
+    const fotoEl=document.getElementById('pfoto');
+    const gambar=fotoEl&&fotoEl.files[0]?await kecilkanGambar(fotoEl.files[0]):undefined;
+    const r=await kirimAksi('announcement_send',{title:judul,body:isiTeks,link,gambar});
     alert(`Terkirim ke ${r.berhasil} perangkat${r.gagal?`, gagal ${r.gagal}`:''}.`);
     await buka('pengumuman');
   }catch(err){alert(err.message)}

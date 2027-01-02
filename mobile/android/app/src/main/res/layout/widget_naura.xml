@@ -47,6 +47,14 @@
         android:textColor="#555555"
         android:textSize="12sp" />
 
+    <ImageView
+        android:id="@+id/wInfoGambar"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:layout_marginTop="6dp"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/wInfoTeks"
         android:layout_width="match_parent"
