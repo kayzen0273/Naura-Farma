@@ -47,6 +47,19 @@
         android:textColor="#555555"
         android:textSize="12sp" />
 
+    <TextView
+        android:id="@+id/wInfoTeks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:padding="6dp"
+        android:background="@drawable/widget_info_bg"
+        android:textColor="#7a4b00"
+        android:textSize="12sp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

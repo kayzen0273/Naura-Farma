@@ -1,6 +1,7 @@
 // GET /api/store                -> pengaturan toko dan produk aktif (publik)
 // GET /api/store?image=<id>     -> foto satu produk (publik)
 // GET /api/store?promo_gambar=1 -> gambar layer promo (publik)
+// GET /api/store?pengumuman=1   -> pengumuman terbaru 7 hari terakhir (publik, untuk widget)
 // Promo aktif ikut di respons utama sebagai 'promo'
 // Digabung jadi satu function karena batas function Vercel (paket Hobby: 12).
 const { cors, db } = require('../lib/shared');
@@ -29,6 +30,14 @@ module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });
 
   try {
+    // Pengumuman terbaru untuk widget layar utama
+    if (req.query && req.query.pengumuman !== undefined) {
+      const sejak = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const [p] = await db('GET', 'pengumuman', { query: `?select=judul,isi,link,created_at&created_at=gte.${encodeURIComponent(sejak)}&order=created_at.desc&limit=1` });
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.status(200).json({ ok: true, pengumuman: p || null });
+    }
+
     // Versi APK terbaru untuk cek pembaruan di aplikasi (dibaca dari release GitHub)
     if (req.query && req.query.versi !== undefined) {
       const r = await fetch('https://github.com/kayzen0273/Naura-Farma/releases/download/apk-terbaru/version.json');

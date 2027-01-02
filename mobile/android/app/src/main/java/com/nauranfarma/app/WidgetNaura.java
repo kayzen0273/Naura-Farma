@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import org.json.JSONArray;
@@ -69,14 +70,36 @@ public class WidgetNaura extends AppWidgetProvider {
             if (token != null && !token.isEmpty()) {
                 try {
                     JSONObject d = ambilJson(BASE + "/api/orders?aksi=poin", token);
-                    poin = d.optLong("saldo", 0) + " poin";
+                    poin = java.text.NumberFormat.getInstance(new java.util.Locale("id", "ID")).format(d.optLong("saldo", 0)) + " poin";
                     JSONArray daftar = ambilJson(BASE + "/api/orders", token).optJSONArray("orders");
                     pesanan = daftar != null && daftar.length() > 0 ? statusPesanan(daftar.optJSONObject(0)) : "Belum ada pesanan";
                 } catch (Exception e) {
                     poin = "Buka aplikasi untuk memuat ulang";
                 }
             }
+            String info = "";
+            PendingIntent bukaInfo = null;
+            try {
+                JSONObject pg = ambilJson(BASE + "/api/store?pengumuman=1", "").optJSONObject("pengumuman");
+                if (pg != null) {
+                    String judul = pg.optString("judul", "");
+                    String isi = pg.optString("isi", "");
+                    info = isi.isEmpty() ? judul : judul + ": " + isi;
+                    String link = pg.optString("link", "");
+                    if (link.startsWith("https://")) {
+                        Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
+                        bukaInfo = PendingIntent.getActivity(app, 6, web, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    } else {
+                        bukaInfo = bukaHalaman(app, link.isEmpty() ? "home" : link.replaceFirst("^#", ""), 6);
+                    }
+                }
+            } catch (Exception e) {
+                info = "";
+            }
             RemoteViews hasil = new RemoteViews(app.getPackageName(), R.layout.widget_naura);
+            hasil.setViewVisibility(R.id.wInfoTeks, info.isEmpty() ? View.GONE : View.VISIBLE);
+            hasil.setTextViewText(R.id.wInfoTeks, info);
+            if (bukaInfo != null) hasil.setOnClickPendingIntent(R.id.wInfoTeks, bukaInfo);
             hasil.setOnClickPendingIntent(R.id.wBelanja, bukaHalaman(app, "home", 1));
             hasil.setOnClickPendingIntent(R.id.wPesanan, bukaHalaman(app, "pesanan", 2));
             hasil.setOnClickPendingIntent(R.id.wPoin, bukaHalaman(app, "poin", 3));
@@ -108,7 +131,7 @@ public class WidgetNaura extends AppWidgetProvider {
         HttpURLConnection c = (HttpURLConnection) new URL(alamat).openConnection();
         c.setConnectTimeout(10000);
         c.setReadTimeout(10000);
-        c.setRequestProperty("Authorization", "Bearer " + token);
+        if (token != null && !token.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + token);
         try {
             if (c.getResponseCode() != 200) throw new Exception("http " + c.getResponseCode());
             InputStream in = c.getInputStream();
