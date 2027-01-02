@@ -693,12 +693,24 @@ async function panelChat(isi){
   if(CHAT_AKTIF)bukaChat(CHAT_AKTIF);
 }
 let timerChat=null, isiChatTerakhir='';
+async function pastikanProduk(){if(!PRODUK||!PRODUK.length){try{const d=await aksi('products');PRODUK=d.products||[]}catch{}}}
+function isiBubAdmin(body){
+  if(!body.startsWith('[produk] '))return esc(body);
+  const [baris,...sisa]=body.split('\n');
+  const nama=baris.slice(9);
+  const p=(PRODUK||[]).find(x=>x.name===nama);
+  const img=p&&p.has_image?`<img src="/api/store?image=${p.id}" alt="" style="width:48px;height:48px;object-fit:contain;flex:none;background:#fff;border-radius:8px">`:'';
+  const kartu=`<div style="display:flex;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:6px;margin-bottom:6px;color:#111">${img}<div><b>${esc(nama)}</b>${p?`<div style="color:#e8445a;font-weight:700">${rp(p.price)}</div>`:''}</div></div>`;
+  const tanya=sisa.join('\n');
+  return kartu+(tanya?esc(tanya):'');
+}
 async function segarkanChat(){
   if(!CHAT_AKTIF||document.hidden)return;
   const box=document.getElementById('isiChat');if(!box)return;
   try{
     const d=await aksi('chat_thread','&phone='+encodeURIComponent(CHAT_AKTIF));
-    const html=d.messages.map(m=>`<div class="bub ${m.sender==='store'?'store':''}">${esc(m.body)}<div class="muted">${waktu(m.created_at)}</div></div>`).join('')||'<p class="muted">Belum ada pesan.</p>';
+    await pastikanProduk();
+    const html=d.messages.map(m=>`<div class="bub ${m.sender==='store'?'store':''}">${isiBubAdmin(m.body)}<div class="muted">${waktu(m.created_at)}</div></div>`).join('')||'<p class="muted">Belum ada pesan.</p>';
     if(html===isiChatTerakhir)return;
     const dekat=box.scrollTop+box.clientHeight>=box.scrollHeight-40;
     isiChatTerakhir=html;box.innerHTML=html;
@@ -709,7 +721,8 @@ async function bukaChat(phone){
   CHAT_AKTIF=phone;
   const box=document.getElementById('thread');
   const d=await aksi('chat_thread','&phone='+encodeURIComponent(phone));
-  box.innerHTML=`<h2>${esc(phone)}</h2><div class="thread" id="isiChat">${d.messages.map(m=>`<div class="bub ${m.sender==='store'?'store':''}">${esc(m.body)}<div class="muted">${waktu(m.created_at)}</div></div>`).join('')||'<p class="muted">Belum ada pesan.</p>'}</div>
+  await pastikanProduk();
+  box.innerHTML=`<h2>${esc(phone)}</h2><div class="thread" id="isiChat">${d.messages.map(m=>`<div class="bub ${m.sender==='store'?'store':''}">${isiBubAdmin(m.body)}<div class="muted">${waktu(m.created_at)}</div></div>`).join('')||'<p class="muted">Belum ada pesan.</p>'}</div>
   <div class="row" style="margin-top:10px;grid-template-columns:1fr auto"><input id="balas" placeholder="Tulis balasan..."><button class="btn" onclick="kirimBalasan()">Kirim</button></div><p class="msg" id="pesanChat"></p>`;
   const k=document.getElementById('isiChat');k.scrollTop=k.scrollHeight;
   isiChatTerakhir=k.innerHTML;
