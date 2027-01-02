@@ -3,7 +3,8 @@
 // GET /api/store?promo_gambar=1 -> gambar layer promo (publik)
 // GET /api/store?pengumuman=1   -> pengumuman terbaru 7 hari terakhir (publik, untuk widget)
 // GET /api/store?pengumuman_gambar=<id> -> gambar satu pengumuman (publik)
-// Promo aktif ikut di respons utama sebagai 'promo'
+// Promo aktif ikut di respons utama sebagai 'promo' (promo terjadwal didahulukan)
+// GET /api/store?promo_jadwal_gambar=<id> -> gambar satu promo terjadwal (publik)
 // Digabung jadi satu function karena batas function Vercel (paket Hobby: 12).
 const { cors, db } = require('../lib/shared');
 
@@ -22,6 +23,15 @@ async function kirimGambarPromo(res) {
   if (!m) return res.status(404).end();
   res.setHeader('Content-Type', m[1]);
   res.setHeader('Cache-Control', 'public, max-age=86400');
+  return res.status(200).send(Buffer.from(m[2], 'base64'));
+}
+
+async function kirimGambarPromoJadwal(res, id) {
+  const [j] = await db('GET', 'promo_jadwal', { query: `?id=eq.${id}&aktif=eq.true&select=gambar` });
+  const m = j && j.gambar && /^data:(image\/[a-z+]+);base64,(.+)$/i.exec(j.gambar);
+  if (!m) return res.status(404).end();
+  res.setHeader('Content-Type', m[1]);
+  res.setHeader('Cache-Control', 'public, max-age=3600');
   return res.status(200).send(Buffer.from(m[2], 'base64'));
 }
 
@@ -61,16 +71,24 @@ module.exports = async (req, res) => {
 
     if (req.query && req.query.promo_gambar !== undefined) return await kirimGambarPromo(res);
 
+    if (req.query && req.query.promo_jadwal_gambar !== undefined) {
+      const id = Number(req.query.promo_jadwal_gambar);
+      if (!Number.isInteger(id) || id <= 0) return res.status(400).end();
+      return await kirimGambarPromoJadwal(res, id);
+    }
+
     if (req.query && req.query.image !== undefined) {
       const id = Number(req.query.image);
       if (!Number.isInteger(id) || id <= 0) return res.status(400).end();
       return await kirimFoto(req, res, id);
     }
 
-    const [settingRows, products] = await Promise.all([
+    const sekarang = new Date().toISOString();
+    const [settingRows, products, jadwal] = await Promise.all([
       // Gambar promo tidak ikut di sini (ukurannya besar). Dimuat lewat ?promo_gambar=1
       db('GET', 'store_settings', { query: '?select=key,value&key=neq.promo_gambar' }),
       db('GET', 'products', { query: '?active=eq.true&select=id,name,price,stock,category,description,has_image&order=id.asc' }),
+      db('GET', 'promo_jadwal', { query: `?aktif=eq.true&mulai=lte.${encodeURIComponent(sekarang)}&selesai=gte.${encodeURIComponent(sekarang)}&select=id,judul,isi,link,ada_gambar&order=mulai.desc&limit=1` }),
     ]);
     const settings = Object.fromEntries(settingRows.filter(r => r.key !== 'promo').map(r => [r.key, r.value]));
     let promo = null;
@@ -78,6 +96,7 @@ module.exports = async (req, res) => {
       const p = JSON.parse((settingRows.find(r => r.key === 'promo') || {}).value || 'null');
       if (p && p.aktif) promo = { id: p.id, judul: p.judul, isi: p.isi, link: p.link || '', gambar: p.ada_gambar ? `/api/store?promo_gambar=1&v=${p.id}` : null };
     } catch { promo = null; }
+    if (jadwal && jadwal[0]) { const j = jadwal[0]; promo = { id: 'j' + j.id, judul: j.judul, isi: j.isi, link: j.link || '', gambar: j.ada_gambar ? `/api/store?promo_jadwal_gambar=${j.id}&v=${j.id}` : null }; }
     // Foto tidak ikut di daftar. Dimuat lewat /api/store?image=ID
     const ringan = products.map(p => ({ ...p, image: p.has_image ? `/api/store?image=${p.id}` : null, has_image: undefined }));
     return res.status(200).json({ ok: true, settings, products: ringan, promo });

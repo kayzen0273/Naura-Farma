@@ -486,10 +486,12 @@ async function panelPengumuman(isi){
     ${p&&p.gambar?'<img src="'+p.gambar+'" alt="" style="max-width:200px;border-radius:10px;margin-top:8px;display:block"><label style="display:block;margin-top:6px"><input type="checkbox" id="promoHapusFoto"> Hapus gambar yang sekarang</label>':''}
     <p style="margin-top:12px"><button class="btn" type="submit" id="promoSimpan">Simpan promo</button></p>
   </form></div>
+  <div class="card" id="promoJadwalKartu"></div>
   <div class="card"><h2>Riwayat</h2><div class="scroll"><table>
   <tr><th>Waktu</th><th>Judul</th><th>Isi</th><th>Link</th><th>Terkirim</th></tr>
   ${d.announcements.map(p=>`<tr><td>${waktu(p.created_at)}</td><td>${esc(p.judul)}</td><td>${esc(p.isi)}</td><td>${p.link?esc(p.link):'<span class="muted">-</span>'}</td><td>${p.terkirim}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Belum ada pengumuman.</td></tr>'}
   </table></div></div>`;
+  muatPromoJadwal();
 }
 async function kirimPengumuman(e){
   e.preventDefault();
@@ -558,6 +560,72 @@ async function simpanPromo(e){
     await buka('pengumuman');
   }catch(err){alert(err.message)}
   finally{btn.disabled=false}
+}
+
+// ===== Promo terjadwal =====
+let promoJadwalCache=[];
+async function muatPromoJadwal(){
+  const box=document.getElementById('promoJadwalKartu');if(!box)return;
+  try{
+    const d=await aksi('promo_jadwal_list');promoJadwalCache=d.promo||[];
+    box.innerHTML=`<h2>Promo terjadwal <button class="btn sm" onclick="formPromoJadwal(0)">+ Tambah promo</button></h2>
+      <p class="sub">Promo tampil sebagai pop-up saat aplikasi dibuka, selama masih dalam rentang tanggal. Kalau ada lebih dari satu yang sedang tayang, yang paling baru dimulai yang tampil.</p>
+      <div class="scroll"><table>
+      <tr><th>Judul</th><th>Mulai</th><th>Selesai</th><th>Status</th><th></th></tr>
+      ${promoJadwalCache.map(p=>`<tr><td>${esc(p.judul)}</td><td>${waktu(p.mulai)}</td><td>${waktu(p.selesai)}</td><td>${statusPromoJadwal(p)}</td><td><button class="btn ghost sm" onclick="formPromoJadwal(${p.id})">Ubah</button> <button class="btn bad sm" onclick="hapusPromoJadwal(${p.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Belum ada promo terjadwal.</td></tr>'}
+      </table></div><div id="formPromoJadwal"></div>`;
+  }catch(e){box.innerHTML='<p class="muted">Gagal memuat promo terjadwal: '+esc(e.message)+'</p>'}
+}
+function statusPromoJadwal(p){
+  if(!p.aktif)return '<span class="tag">Nonaktif</span>';
+  const now=Date.now();
+  if(now<new Date(p.mulai))return 'Belum tayang';
+  if(now>new Date(p.selesai))return 'Sudah lewat';
+  return '<span class="tag">Sedang tayang</span>';
+}
+function formPromoJadwal(id){
+  const p=id?promoJadwalCache.find(x=>x.id===id):null;
+  // Tampilkan waktu WIB di kolom tanggal (UTC+7)
+  const wib=t=>t?new Date(new Date(t).getTime()+7*3600000).toISOString().slice(0,16):'';
+  document.getElementById('formPromoJadwal').innerHTML=`<form id="fPromoJ" style="margin-top:16px;border-top:1px solid #eee;padding-top:12px">
+    <h3>${p?'Ubah promo':'Promo baru'}</h3>
+    <label style="display:block;margin-top:8px">Judul<input id="pjJudul" maxlength="100" value="${esc(p?p.judul:'')}"></label>
+    <label style="display:block;margin-top:8px">Isi<textarea id="pjIsi" rows="3" maxlength="500">${esc(p?p.isi:'')}</textarea></label>
+    <label style="display:block;margin-top:8px">Link tujuan (opsional)<input id="pjLink" maxlength="300" value="${esc(p?p.link:'')}" placeholder="https://... atau nama halaman: pesanan, promo"></label>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+      <label>Mulai (WIB)<input type="datetime-local" id="pjMulai" value="${wib(p&&p.mulai)}"></label>
+      <label>Selesai (WIB)<input type="datetime-local" id="pjSelesai" value="${wib(p&&p.selesai)}"></label>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="pjAktif" ${!p||p.aktif?'checked':''}> Aktif</label>
+    <label style="display:block;margin-top:8px">Gambar (opsional)<input type="file" id="pjFoto" accept="image/*"></label>
+    ${p&&p.gambar?`<img src="${p.gambar}" alt="" style="max-width:200px;border-radius:10px;margin-top:8px;display:block"><label style="display:block;margin-top:6px"><input type="checkbox" id="pjHapusFoto"> Hapus gambar yang sekarang</label>`:''}
+    <p style="margin-top:12px"><button class="btn" type="submit" id="pjSimpan">Simpan promo</button> <button class="btn ghost" type="button" onclick="document.getElementById('formPromoJadwal').innerHTML=''">Batal</button></p>
+  </form>`;
+  document.getElementById('fPromoJ').addEventListener('submit',e=>simpanPromoJadwal(e,id||0));
+}
+async function simpanPromoJadwal(e,id){
+  e.preventDefault();
+  const judul=document.getElementById('pjJudul').value.trim();
+  const mulaiV=document.getElementById('pjMulai').value, selesaiV=document.getElementById('pjSelesai').value;
+  if(!judul)return alert('Judul wajib diisi');
+  if(!mulaiV||!selesaiV)return alert('Tanggal mulai dan selesai wajib diisi');
+  const payload={id,judul,isi:document.getElementById('pjIsi').value.trim(),link:document.getElementById('pjLink').value.trim(),aktif:document.getElementById('pjAktif').checked,mulai:new Date(mulaiV+':00+07:00').toISOString(),selesai:new Date(selesaiV+':00+07:00').toISOString()};
+  const fileEl=document.getElementById('pjFoto'), hapusEl=document.getElementById('pjHapusFoto');
+  try{
+    if(fileEl.files[0])payload.gambar=await kecilkanGambar(fileEl.files[0]);
+    else if(hapusEl&&hapusEl.checked)payload.gambar=null;
+  }catch(err){return alert(err.message)}
+  const btn=document.getElementById('pjSimpan');btn.disabled=true;
+  try{
+    await kirimAksi('promo_jadwal_save',payload);
+    alert('Promo terjadwal disimpan.');
+    await buka('pengumuman');
+  }catch(err){alert(err.message)}
+  finally{btn.disabled=false}
+}
+async function hapusPromoJadwal(id){
+  if(!confirm('Hapus promo ini?'))return;
+  try{await kirimAksi('promo_jadwal_hapus',{id});await buka('pengumuman')}catch(err){alert(err.message)}
 }
 
 // ===== Pelanggan =====

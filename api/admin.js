@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
       customers: 'pelanggan', pelanggan_cari: 'pelanggan', poin_beri: 'pelanggan',
       settings: 'pengaturan', settings_save: 'pengaturan',
       chats: 'chat', chat_thread: 'chat', chat_reply: 'chat',
-      announcements: 'pengumuman', announcement_send: 'pengumuman', promo_get: 'pengumuman', promo_save: 'pengumuman',
+      announcements: 'pengumuman', announcement_send: 'pengumuman', promo_get: 'pengumuman', promo_save: 'pengumuman', promo_jadwal_list: 'pengumuman', promo_jadwal_save: 'pengumuman', promo_jadwal_hapus: 'pengumuman',
     };
     const developerSaja = ['roles', 'role_set', 'features', 'feature_set'];
 
@@ -291,6 +291,46 @@ module.exports = async (req, res) => {
             prefer: 'resolution=merge-duplicates,return=minimal',
           });
         }
+        return kirim(res, 200, { ok: true });
+      }
+
+      // ---------- Promo terjadwal (banyak promo, masing-masing punya jadwal) ----------
+      case 'promo_jadwal_list': {
+        const rows = await db('GET', 'promo_jadwal', { query: '?select=id,judul,isi,link,ada_gambar,mulai,selesai,aktif&order=mulai.desc&limit=100' });
+        return kirim(res, 200, { ok: true, promo: rows.map(r => ({ ...r, gambar: r.ada_gambar ? `/api/store?promo_jadwal_gambar=${r.id}&v=${r.id}` : null })) });
+      }
+      case 'promo_jadwal_save': {
+        const id = Number(b.id) || 0;
+        const judul = String(b.judul || '').trim().slice(0, 100);
+        const isi = String(b.isi || '').trim().slice(0, 500);
+        const link = String(b.link || '').trim().slice(0, 300);
+        const linkValid = !link || /^https:\/\/[^\s]+$/.test(link) || /^[a-z]+(\/[A-Za-z0-9_-]{1,80})?$/.test(link);
+        if (!linkValid) return kirim(res, 400, { ok: false, error: 'Link tidak valid. Pakai https://... atau nama halaman aplikasi' });
+        if (!judul) return kirim(res, 400, { ok: false, error: 'Judul promo wajib diisi' });
+        const mulai = new Date(b.mulai);
+        const selesai = new Date(b.selesai);
+        if (isNaN(mulai) || isNaN(selesai) || selesai <= mulai) return kirim(res, 400, { ok: false, error: 'Jadwal tidak valid: tanggal selesai harus setelah tanggal mulai' });
+        // gambar: undefined = tidak diubah, null = dihapus, teks = foto baru (jpeg/png/webp)
+        let gambarBaru;
+        if (b.gambar === null) gambarBaru = '';
+        else if (typeof b.gambar === 'string') {
+          if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.gambar)) return kirim(res, 400, { ok: false, error: 'Format gambar tidak didukung' });
+          if (b.gambar.length > 400000) return kirim(res, 400, { ok: false, error: 'Gambar terlalu besar' });
+          gambarBaru = b.gambar;
+        }
+        const data = { judul, isi, link, aktif: b.aktif !== false, mulai: mulai.toISOString(), selesai: selesai.toISOString() };
+        if (gambarBaru !== undefined) { data.gambar = gambarBaru || null; data.ada_gambar = gambarBaru !== ''; }
+        if (id) {
+          await db('PATCH', 'promo_jadwal', { query: `?id=eq.${id}`, body: data, prefer: 'return=minimal' });
+        } else {
+          await db('POST', 'promo_jadwal', { body: { gambar: null, ada_gambar: false, ...data }, prefer: 'return=minimal' });
+        }
+        return kirim(res, 200, { ok: true });
+      }
+      case 'promo_jadwal_hapus': {
+        const id = Number(b.id);
+        if (!Number.isInteger(id) || id <= 0) return kirim(res, 400, { ok: false, error: 'ID promo tidak valid' });
+        await db('DELETE', 'promo_jadwal', { query: `?id=eq.${id}`, prefer: 'return=minimal' });
         return kirim(res, 200, { ok: true });
       }
 
