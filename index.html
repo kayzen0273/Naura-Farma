@@ -2215,15 +2215,18 @@ async function cekUpdate(){
     const lapis=document.createElement('div');
     lapis.id='lapisUpdate';
     lapis.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';
-    lapis.innerHTML=`<div style="background:#fff;color:#111;border-radius:14px;padding:20px;max-width:340px;width:100%;font-family:system-ui,sans-serif">
-      <h3 style="margin:0 0 8px;font-size:18px">Ada pembaruan aplikasi</h3>
-      <p style="margin:0 0 16px;font-size:14px;line-height:1.5">Versi baru tersedia. Unduh sekarang, lalu pilih Instal saat diminta.</p>
-      <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button id="updNanti" style="padding:10px 14px;border:0;background:#eee;border-radius:8px">Nanti</button>
-        <button id="updUnduh" style="padding:10px 14px;border:0;background:#1b7f3b;color:#fff;border-radius:8px">Unduh</button>
-      </div></div>`;
+    // Gambar modal sudah berisi tombol. Area klik transparan diletakkan di atas tombol-tombol itu.
+    const area=(kiri,atas,lebar,tinggi)=>`position:absolute;left:${kiri}%;top:${atas}%;width:${lebar}%;height:${tinggi}%;background:transparent;border:0;padding:0;cursor:pointer`;
+    lapis.innerHTML=`<div style="position:relative;width:100%;max-width:420px">
+      <img src="/update-aplikasi.jpg" alt="Ada pembaruan aplikasi. Versi baru tersedia, unduh sekarang lalu pilih Instal." style="display:block;width:100%;height:auto;border-radius:14px">
+      <button id="updTutup" aria-label="Tutup" style="${area(84.5,12.5,11.5,17)}"></button>
+      <button id="updNanti" aria-label="Nanti" style="${area(18.5,81.5,31,13)}"></button>
+      <button id="updUnduh" aria-label="Unduh" style="${area(50.5,79.5,37,16)}"></button>
+    </div>`;
     document.body.appendChild(lapis);
-    document.getElementById('updNanti').onclick=()=>lapis.remove();
+    const tutup=()=>lapis.remove();
+    document.getElementById('updTutup').onclick=tutup;
+    document.getElementById('updNanti').onclick=tutup;
     document.getElementById('updUnduh').onclick=()=>{c.Plugins.Browser.open({url:d.url})};
   }catch{}
 }
