@@ -259,13 +259,15 @@ async function mulai(){
   if(ME.role==='developer')tabs.push(['akses','Role & Akses']);
   tabs.push(['profil','Profil saya']);
   document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" onclick="buka('${k}')">${ikon(k)}<span>${esc(n)}</span></button>`).join('');
-  buka(tabs[0]?tabs[0][0]:null);
+  // Kembali ke tab terakhir yang dibuka (setelah refresh), kalau tab itu masih boleh diakses
+  const ingat=localStorage.getItem('naura-tab-admin');
+  buka(tabs.some(([k])=>k===ingat)?ingat:(tabs[0]?tabs[0][0]:null));
   segarBadge();
   if(!timerBadge)timerBadge=setInterval(()=>{if(!document.hidden)segarBadge()},5000);
 }
 
 function keluar(diam){
-  localStorage.removeItem('naura_token');ME=null;
+  localStorage.removeItem('naura_token');localStorage.removeItem('naura-tab-admin');ME=null;
   document.querySelector('header').hidden=false;
   document.getElementById('app').hidden=true;document.getElementById('masuk').hidden=false;
   tutupMenu();
@@ -307,6 +309,7 @@ async function segarBadge(){
 let timerBadge=null; let timerPelanggan=null, pelangganJson='';
 async function buka(k){
   tandai(k);tutupMenu();
+  try{if(k)localStorage.setItem('naura-tab-admin',k)}catch{}
   document.getElementById('judul').textContent=JUDUL[k]||'Admin';
   if(timerChat){clearInterval(timerChat);timerChat=null}
   if(k==='chat')timerChat=setInterval(segarkanChat,4000);
