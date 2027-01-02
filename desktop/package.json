@@ -1,0 +1,27 @@
+{
+  "name": "naura-farma-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi Windows untuk Apotek Naura Farma (membuka situs toko di jendela aplikasi)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.nauranfarma.desktop",
+    "productName": "Naura Farma",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "icon.png", "package.json"],
+    "win": { "target": ["nsis"], "icon": "icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "naura-farma-setup.exe"
+    }
+  }
+}
