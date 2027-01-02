@@ -2230,7 +2230,7 @@ async function cekUpdate(){
     // Gambar modal sudah berisi tombol. Area klik transparan diletakkan di atas tombol-tombol itu.
     const area=(kiri,atas,lebar,tinggi)=>`position:absolute;left:${kiri}%;top:${atas}%;width:${lebar}%;height:${tinggi}%;background:transparent;border:0;padding:0;cursor:pointer`;
     lapis.innerHTML=`<div style="position:relative;width:100%;max-width:420px">
-      <img src="/update-aplikasi.jpg" alt="Ada pembaruan aplikasi. Versi baru tersedia, unduh sekarang lalu pilih Instal." style="display:block;width:100%;height:auto;border-radius:14px">
+      <img src="/update-aplikasi.webp" alt="Ada pembaruan aplikasi. Versi baru tersedia, unduh sekarang lalu pilih Instal." style="display:block;width:100%;height:auto">
       <button id="updTutup" aria-label="Tutup" style="${area(84.5,12.5,11.5,17)}"></button>
       <button id="updNanti" aria-label="Nanti" style="${area(18.5,81.5,31,13)}"></button>
       <button id="updUnduh" aria-label="Unduh" style="${area(50.5,79.5,37,16)}"></button>
