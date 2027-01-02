@@ -826,7 +826,8 @@ const pesanan=()=>`<div class="rtabs rtabs-geser hf">${TAB_PESANAN.map(([t],i)=>
 const rekomendasiPesanan=()=>{const ids=(SECTIONS.rek?SECTIONS.rek[1]:[0,1,2,3]).slice(0,6);return `<div class="sisip"><span></span><b>Kamu mungkin juga suka</b><span></span></div><div class="grid">${ids.map(card).join('')}</div>`};
 const nomorWA=()=>KONTAK.wa.replace(/\D/g,'').replace(/^0/,'62');
 const TANYA_CHAT=['Apakah obat ini tersedia?','Saya mau tanya soal resep','Kapan pesanan saya dikirim?'];
-const chatPage=()=>`<div class="chat"><div class="cbanner"><i>!</i><span>Pesan kamu akan diteruskan ke tim apotek. Balasan akan muncul di sini.</span></div><div class="cwrap" id="riwayatChat"><div class="crow"><div class="bub2"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div></div><div class="cwrap"><div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div></div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off"><button class="hf">Kirim</button></form></div>`;
+let chatDraft='';
+const chatPage=()=>{const dr=chatDraft;chatDraft='';return `<div class="chat"><div class="cbanner"><i>!</i><span>Pesan kamu akan diteruskan ke tim apotek. Balasan akan muncul di sini.</span></div><div class="cwrap" id="riwayatChat"><div class="crow"><div class="bub2"><b>${TOKO}</b><p>Halo! Ada yang bisa kami bantu? Tulis pertanyaanmu di bawah.</p></div></div></div><div class="cwrap"><div class="ccepat">${TANYA_CHAT.map(t=>`<button class="hf" data-tanya="${t}">${t}</button>`).join('')}</div></div><form class="ckirim" id="fchat"><input id="chatTeks" placeholder="Tulis pesan..." autocomplete="off" value="${esc(dr)}"><button class="hf">Kirim</button></form></div>`};
 document.addEventListener('submit',e=>{if(e.target.id!=='fchat')return;e.preventDefault();const i=document.getElementById('chatTeks');const t=i.value.trim();if(!t)return;kirimChat(t,i)});
 async function ambilPoin(){
  const token=tokenMasuk(); if(!token)return;
@@ -1634,7 +1635,7 @@ function go(p){if(p!=='bayar')pilihanBayar=null;if(p==='masuk')lgView='splash';h
  render();scrollTo(0,0)}
 const stack=[];
 const dialog=html=>{$('dlg').className='';$('dBody').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()};
-function detail(i){const f=P[i][5]||{};dialog(`${f.rx?'<p style="color:#c0362c;font-weight:700">Obat keras: wajib resep dokter, diverifikasi apoteker.</p>':''}<img src="${P[i][2]}" alt="" style="display:block;margin:auto;height:170px;max-width:100%;object-fit:contain"><p style="margin-top:12px">${P[i][0]}</p><h3>${rp(P[i][1])}</h3><p style="display:flex;gap:8px;margin-top:12px"><button class="btn hf" ${f.habis?'disabled style="background:#c8c9cd"':`data-add="${i}"`}>${f.habis?'Stok Habis':'+ Keranjang'}</button><button class="btn hf" data-wish="${i}" style="background:var(--b)">${wish.includes(i)?'♥ Tersimpan':'♡ Wishlist'}</button></p>`)}
+function detail(i){const f=P[i][5]||{};dialog(`${f.rx?'<p style="color:#c0362c;font-weight:700">Obat keras: wajib resep dokter, diverifikasi apoteker.</p>':''}<img src="${P[i][2]}" alt="" style="display:block;margin:auto;height:170px;max-width:100%;object-fit:contain"><p style="margin-top:12px">${P[i][0]}</p><h3>${rp(P[i][1])}</h3><p style="display:flex;gap:8px;margin-top:12px"><button class="btn hf" ${f.habis?'disabled style="background:#c8c9cd"':`data-add="${i}"`}>${f.habis?'Stok Habis':'+ Keranjang'}</button><button class="btn hf" data-wish="${i}" style="background:var(--b)">${wish.includes(i)?'♥ Tersimpan':'♡ Wishlist'}</button></p><p style="margin-top:8px"><button class="btn hf" data-tanyaprod="${i}" style="background:#fff;color:var(--b);border:1px solid var(--b);width:100%">💬 Tanya apoteker</button></p>`)}
 
 const refAwal=(()=>{try{return (new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20)}catch{return ''}})();
 async function bagikanKode(kode,btn){
@@ -1721,6 +1722,7 @@ else if(x.metode){metode=x.metode;save();render()}
 else if(x.pilihbayar){pilihanBayar=x.pilihbayar;const y=scrollY;render();scrollTo(0,y)}
 else if(x.pesanan!==undefined){pesananTab=+x.pesanan;try{localStorage.setItem('naura-tab-pesanan',pesananTab)}catch{};if(page==='pesanan')render();else{stack.push(page);go('pesanan')}}
 else if(x.tanya){const i=document.getElementById('chatTeks');i.value=x.tanya;i.focus()}
+else if(x.tanyaprod!==undefined){if(!masukSudah){minta('Kamu perlu masuk dulu untuk bertanya ke apoteker.')}else{const pr=P[+x.tanyaprod];chatDraft='Halo, saya mau tanya tentang produk '+pr[0]+' ('+rp(pr[1])+'). ';$('dlg').close();stack.push(page);go('chat')}}
 else if(x.bayarlangsung){bayar=x.bayarlangsung;save();const y=scrollY;render();scrollTo(0,y)}
 else if('okbayar' in x){bayar=pilihanBayar||bayarAktif();pilihanBayar=null;save();go(stack.pop()||'checkout')}
 else if('pesan' in x){kirimPesanan()}
