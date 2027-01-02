@@ -1,6 +1,8 @@
 // GET /api/store                -> pengaturan toko dan produk aktif (publik)
 // GET /api/store?image=<id>     -> foto satu produk (publik)
 // GET /api/store?promo_gambar=1 -> gambar layer promo (publik)
+// GET /api/store?pengumuman=1   -> pengumuman terbaru 7 hari terakhir (publik, untuk widget)
+// GET /api/store?pengumuman_gambar=<id> -> gambar satu pengumuman (publik)
 // Promo aktif ikut di respons utama sebagai 'promo'
 // Digabung jadi satu function karena batas function Vercel (paket Hobby: 12).
 const { cors, db } = require('../lib/shared');
@@ -29,6 +31,25 @@ module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan' });
 
   try {
+    // Pengumuman terbaru untuk widget layar utama
+    if (req.query && req.query.pengumuman_gambar !== undefined) {
+      const id = Math.trunc(Number(req.query.pengumuman_gambar));
+      const [g] = id > 0 ? await db('GET', 'pengumuman', { query: `?id=eq.${id}&select=gambar` }) : [];
+      const m = g && g.gambar && /^data:(image\/[a-z+]+);base64,(.+)$/i.exec(g.gambar);
+      if (!m) return res.status(404).end();
+      res.setHeader('Content-Type', m[1]);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.status(200).send(Buffer.from(m[2], 'base64'));
+    }
+    if (req.query && req.query.pengumuman !== undefined) {
+      const sejak = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const [p] = await db('GET', 'pengumuman', { query: `?select=id,judul,isi,link,ada_gambar,created_at&created_at=gte.${encodeURIComponent(sejak)}&order=created_at.desc&limit=1` });
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      if (!p) return res.status(200).json({ ok: true, pengumuman: null });
+      const gambar_url = p.ada_gambar ? `/api/store?pengumuman_gambar=${p.id}` : '';
+      return res.status(200).json({ ok: true, pengumuman: { judul: p.judul, isi: p.isi, link: p.link, gambar_url } });
+    }
+
     // Versi APK terbaru untuk cek pembaruan di aplikasi (dibaca dari release GitHub)
     if (req.query && req.query.versi !== undefined) {
       const r = await fetch('https://github.com/kayzen0273/Naura-Farma/releases/download/apk-terbaru/version.json');

@@ -217,7 +217,7 @@ module.exports = async (req, res) => {
 
       // ---------- Pengumuman (push ke aplikasi) ----------
       case 'announcements': {
-        const rows = await db('GET', 'pengumuman', { query: '?select=*&order=created_at.desc&limit=50' });
+        const rows = await db('GET', 'pengumuman', { query: '?select=id,judul,isi,link,dibuat_oleh,terkirim,created_at,ada_gambar&order=created_at.desc&limit=50' });
         return kirim(res, 200, { ok: true, announcements: rows });
       }
       case 'announcement_send': {
@@ -226,6 +226,11 @@ module.exports = async (req, res) => {
         if (!judul || !isi) return kirim(res, 400, { ok: false, error: 'Judul dan isi wajib diisi' });
         // Link opsional: alamat web (https://...) atau halaman aplikasi (contoh: pesanan, promo, cat/obat)
         const link = String(b.link || '').trim().slice(0, 300);
+        // Gambar opsional (data URL jpeg/png/webp, hasil kecilkan di browser)
+        const gambar = typeof b.gambar === 'string' ? b.gambar : '';
+        if (gambar && (!/^data:image\/(jpeg|png|webp);base64,/.test(gambar) || gambar.length > 400000)) {
+          return kirim(res, 400, { ok: false, error: 'Gambar tidak valid atau terlalu besar' });
+        }
         const linkValid = !link || /^https:\/\/[^\s]+$/.test(link) || /^[a-z]+(\/[A-Za-z0-9_-]{1,80})?$/.test(link);
         if (!linkValid) return kirim(res, 400, { ok: false, error: 'Link tidak valid. Pakai https://... atau nama halaman aplikasi' });
         const perangkat = await db('GET', 'push_tokens', { query: '?select=token' });
@@ -237,7 +242,7 @@ module.exports = async (req, res) => {
           await db('DELETE', 'push_tokens', { query: `?token=in.(${daftar})`, prefer: 'return=minimal' });
         }
         await db('POST', 'pengumuman', {
-          body: { judul, isi, link: link || null, dibuat_oleh: me.phone, terkirim: hasil.berhasil },
+          body: { judul, isi, link: link || null, gambar: gambar || null, ada_gambar: !!gambar, dibuat_oleh: me.phone, terkirim: hasil.berhasil },
           prefer: 'return=minimal',
         });
         return kirim(res, 200, { ok: true, berhasil: hasil.berhasil, gagal: hasil.gagal, perangkatDihapus: hasil.tidakValid.length });
