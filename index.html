@@ -902,6 +902,7 @@ const kartu=(judul,isi)=>`<div style="margin:12px 16px 0;border:1px solid #e5e9f
   ${kartu('Riwayat poin',isiRiwayat)}
  </div>`;
 }
+const sedangDiAplikasiNative=()=>{const c=window.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform())};
 function akun(){
  const qr=QRP;
  const box=list=>`<div class="list boxed">${list.map(([t,k,a,bang])=>row(line(IC[k]),t,a,bang)).join('')}</div>`;
@@ -912,7 +913,7 @@ function akun(){
 ${ajakanBlk()}
 ${pesananSaya()}
 
-<h3 class="sec" style="font-family:Roboto">Akun</h3>${box([['Pengaturan Akun','orang','data-go="pengaturan"',belumLengkap()],['Wishlist','hati','data-go="wishlist"'],['Unduh Aplikasi Android','kubus','data-unduh="1"']])}
+<h3 class="sec" style="font-family:Roboto">Akun</h3>${box([['Pengaturan Akun','orang','data-go="pengaturan"',belumLengkap()],['Wishlist','hati','data-go="wishlist"'],['Unduh Aplikasi Android','kubus','data-unduh="1"'],...(sedangDiAplikasiNative()?[]:[['Unduh Aplikasi Windows','kubus','data-unduhwin="1"']])])}
 <h3 class="sec" style="font-family:Roboto">Bantuan</h3>${box([['Pusat Bantuan','headset','data-go="bantuan"'],['Sarankan Produk','kubus','data-info="Sarankan Produk"']])}
 <button class="hf" data-info="Logout" style="display:block;margin:30px auto 20px;color:#e8445a;font-weight:800;letter-spacing:1px">LOGOUT</button><p style="text-align:center;color:#777;padding-bottom:12px">Version 1.0.0</p>`}
 
@@ -1764,6 +1765,7 @@ else if(x.belilagi!==undefined){if(!masukSudah)minta('Kamu perlu masuk dulu untu
  else if(x.beli){if(!masukSudah)minta('Kamu perlu masuk dulu untuk membeli produk.');else{cart[x.beli]=(cart[x.beli]||0)+1;save();stack.push(page);go('keranjang')}}
  else if(x.rev){revTab=+x.rev;render()}
  else if('unduh' in x){window.location.href='https://github.com/kayzen0273/Naura-Farma/releases/latest/download/naura-farma.apk'}
+else if('unduhwin' in x){window.location.href='https://github.com/kayzen0273/Naura-Farma/releases/download/desktop-terbaru/naura-farma-setup.exe'}
  else if(x.nilai!==undefined){const b=ulasanData&&ulasanData.belum[+x.nilai];if(b)bukaNilai({orderId:b.orderId,produk:b.produk})}
  else if(x.ubahnilai!==undefined){const u=ulasanData&&ulasanData.sudah[+x.ubahnilai];if(u)bukaNilai({orderId:u.orderId,produk:u.produk,bintang:u.bintang,komentar:u.komentar})}
  else if(x.bint!==undefined){if(nilaiDraft){nilaiDraft.komentar=$('u_kom')?.value||'';nilaiDraft.bintang=+x.bint;tampilNilai()}}
