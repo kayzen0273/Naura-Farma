@@ -1157,6 +1157,7 @@ function produk(i){
   <div class="pdpsec"><h3>Produk Serupa</h3><div class="rail">${lain.slice(0,6).map(card).join('')}</div></div>
   <div class="pdpsec"><div class="head"><h3>Lainnya Dari Brand Ini</h3><button class="more hf" data-go="cat/diabetes">Lihat semua</button></div><div class="rail">${lain.slice(6,12).map(card).join('')}</div></div>
   ${populer(false)}${footer()}
+  <div style="padding:12px 16px 0"><button class="outl hf" data-tanyaprod="${i}" style="width:100%">💬 Tanya apoteker</button></div>
   <div class="bar">${aksi}</div>
  </div>`;
 }
